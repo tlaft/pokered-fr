@@ -1,6 +1,6 @@
 ; Pokémon Reverse: after the Hall of Fame, Prof. Oak can be fought in his lab
-; with his original (unused) team from Red/Blue: TAUROS 66, EXEGGUTOR 67,
-; ARCANINE 68, the starter that beats the player's 69 and GYARADOS 70.
+; with his original (unused) team from Red/Blue, at level 100: TAUROS,
+; EXEGGUTOR, ARCANINE, the remaining starter and GYARADOS.
 ; Returns carry if the battle was accepted.
 ProfOakBattle::
 	ld hl, .ChallengeText
@@ -19,16 +19,16 @@ ProfOakBattle::
 	set BIT_PRINT_END_BATTLE_TEXT, [hl]
 	ld a, OPP_PROF_OAK
 	ld [wCurOpponent], a
-; same choice as the rival: Oak has the starter strong against the player's
+; Oak has the starter that neither the player nor the rival took
 	ld a, [wRivalStarter]
-	cp STARTER2
-	ld a, 1 ; BLASTOISE
-	jr z, .gotTeam
-	ld a, [wRivalStarter]
-	cp STARTER3
+	cp STARTER2 ; rival BLASTOISE, player CHARIZARD
 	ld a, 2 ; VENUSAUR
 	jr z, .gotTeam
+	ld a, [wRivalStarter]
+	cp STARTER3 ; rival VENUSAUR, player BLASTOISE
 	ld a, 3 ; CHARIZARD
+	jr z, .gotTeam
+	ld a, 1 ; BLASTOISE (rival CHARIZARD, player VENUSAUR)
 .gotTeam
 	ld [wTrainerNo], a
 	scf
