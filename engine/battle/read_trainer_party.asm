@@ -14,8 +14,8 @@ ReadTrainer:
 	dec a
 	ld [hl], a
 
-; after the first Hall of Fame, the Elite Four and the Champion pick a
-; random team of level 100 Pokémon in their first stage
+; after the first Hall of Fame, the Elite Four, the Champion and the gym
+; leaders pick a random team of level 100 Pokémon in their first stage
 	ld a, [wNumHoFTeams]
 	and a
 	jp z, .notLeagueRematch
@@ -123,6 +123,23 @@ ReadTrainer:
 	db DRATINI, CHARMANDER, PIDGEY, SPEAROW, DODUO, AERODACTYL, LAPRAS
 	db RIVAL3, 8
 	db PIDGEY, ABRA, RHYHORN, GROWLITHE, EXEGGCUTE, SNORLAX, LAPRAS, DRATINI
+; gym leader rematches
+	db BROCK, 9
+	db GEODUDE, ONIX, RHYHORN, OMANYTE, KABUTO, AERODACTYL, SANDSHREW, DIGLETT, CUBONE
+	db MISTY, 8
+	db STARYU, SHELLDER, LAPRAS, SQUIRTLE, POLIWAG, SEEL, HORSEA, PSYDUCK
+	db LT_SURGE, 6
+	db PIKACHU, VOLTORB, MAGNEMITE, ELECTABUZZ, EEVEE, ZAPDOS
+	db ERIKA, 6
+	db BULBASAUR, ODDISH, BELLSPROUT, EXEGGCUTE, TANGELA, PARAS
+	db KOGA, 10
+	db GASTLY, KOFFING, GRIMER, EKANS, NIDORAN_F, NIDORAN_M, ZUBAT, TENTACOOL, VENONAT, WEEDLE
+	db SABRINA, 7
+	db ABRA, DROWZEE, SLOWPOKE, EXEGGCUTE, MR_MIME, JYNX, STARYU
+	db BLAINE, 6
+	db CHARMANDER, VULPIX, GROWLITHE, PONYTA, MAGMAR, EEVEE
+	db GIOVANNI, 8
+	db RHYHORN, GEODUDE, DIGLETT, SANDSHREW, CUBONE, NIDORAN_M, NIDORAN_F, ONIX
 	db -1 ; end
 
 .notLeagueRematch
