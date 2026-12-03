@@ -25,7 +25,7 @@ FollowerEnterMap::
 	ld [wFollowerMap], a
 	; fallthrough
 
-FollowerResetPosition:
+FollowerResetPosition::
 ; Put the follower under the player: it comes out with the next step.
 	xor a
 	ld hl, wFollowerFromX
@@ -72,6 +72,9 @@ FollowerCheckInFront::
 ; If the follower stands in front of the player, set [hTextID] to
 ; TEXT_FOLLOWER: pressing A then shows its name and plays its cry.
 	ld a, [wWalkBikeSurfState]
+	and a
+	ret nz
+	ld a, [wFollowerHidden]
 	and a
 	ret nz
 	ld a, [wFollowerGfx]
@@ -128,6 +131,9 @@ DrawFollower:
 	jp FollowerResetPosition
 
 .walking
+	ld a, [wFollowerHidden]
+	and a
+	ret nz ; put back in its Poké Ball
 	ld a, [wFollowerGfx]
 	and a
 	ret z

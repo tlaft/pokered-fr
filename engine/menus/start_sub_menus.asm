@@ -129,6 +129,8 @@ StartMenu_Pokemon::
 	dw .dig
 	dw .teleport
 	dw .softboiled
+	dw .toggleFollower
+	dw .toggleFollower
 .fly
 	bit BIT_THUNDERBADGE, a
 	jp z, .newBadgeRequired
@@ -233,6 +235,13 @@ StartMenu_Pokemon::
 .cannotFlyHereText
 	text_far _CannotFlyHereText
 	text_end
+.toggleFollower
+; put the follower back in its Poké Ball, or let it out again
+	ld a, [wFollowerHidden]
+	xor 1
+	ld [wFollowerHidden], a
+	farcall FollowerResetPosition ; it comes out from under the player
+	jp StartMenu_Pokemon
 .softboiled
 	ld hl, wPartyMon1MaxHP
 	ld a, [wWhichPokemon]

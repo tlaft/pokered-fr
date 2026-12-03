@@ -1933,7 +1933,7 @@ wToggleableObjectList:: ds 16 * 2 + 1
 wGameProgressFlags::
 wOaksLabCurScript:: db
 wPalletTownCurScript:: db
-	ds 1
+wFollowerHidden:: db ; nz: the follower is put back in its Poké Ball
 wBluesHouseCurScript:: db
 wViridianCityCurScript:: db
 	ds 2
