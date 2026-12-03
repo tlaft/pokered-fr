@@ -4,25 +4,34 @@ _VermilionDockUnusedText::
 
 _VermilionDockMiyazawaBattleText::
 	text "Je suis MIYAZAWA,"
-	line "champion du"
-	cont "tournoi de 1997!"
+	line "le premier"
+	cont "champion #MON"
+	cont "au monde, en 1997!"
 
-	para "Ce camion cache"
-	line "un secret..."
+	para "Je pensais être"
+	line "assez agile pour"
+	cont "capturer ce"
+	cont "#MON..."
 
-	para "Montre-moi que tu"
-	line "le mérites!"
+	para "Mais je dois"
+	line "avouer qu'il est"
+	cont "bien plus fort"
+	cont "que moi."
+
+	para "Si tu me bats, je"
+	line "te laisse prendre"
+	cont "ma place!"
 	done
 
 _VermilionDockMiyazawaEndBattleText::
 	text "Incroyable!"
-	line "Tu es un vrai"
-	cont "champion!"
+	line "La place est à"
+	cont "toi!"
 	prompt
 
 _VermilionDockMiyazawaAfterBattleText::
-	text "Le secret est"
-	line "sous ce camion..."
+	text "Il se cache sous"
+	line "ce camion..."
 
 	para "Essaie donc de le"
 	line "pousser avec"
