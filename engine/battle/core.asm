@@ -817,6 +817,16 @@ FaintEnemyPokemon:
 	ld [wBattleResult], a
 	ld b, EXP_ALL
 	call IsItemInBag
+	jr z, .gotExpAll ; no exp all
+; exp all only works with a second party mon
+	ld a, [wPartyCount]
+	cp 2
+	jr nc, .expAllWorks
+	xor a ; act as if there was no exp all
+	jr .gotExpAll
+.expAllWorks
+	and a ; nz
+.gotExpAll
 	push af
 	jr z, .giveExpToMonsThatFought ; if no exp all, then jump
 
@@ -842,18 +852,11 @@ FaintEnemyPokemon:
 	ret z ; return if no exp all
 
 ; the player has exp all
-; now, set the gain exp flag for every party member
-; half of the total stat exp and normal exp will divided evenly amongst every party member
+; now, set the gain exp flag for the second party member only:
+; it gets the other half of the stat exp and normal exp
 	ld a, TRUE
 	ld [wBoostExpByExpAll], a
-	ld a, [wPartyCount]
-	ld b, 0
-.gainExpFlagsLoop
-	scf
-	rl b
-	dec a
-	jr nz, .gainExpFlagsLoop
-	ld a, b
+	ld a, 1 << 1 ; second party mon
 	ld [wPartyGainExpFlags], a
 	jpfar GainExperience
 
