@@ -39,6 +39,11 @@ INCLUDE "engine/pokemon/remove_mon.asm"
 INCLUDE "engine/events/display_pokedex.asm"
 
 
+SECTION "Reverse Comfort", ROMX
+
+INCLUDE "engine/items/repel_prompt.asm"
+
+
 SECTION "bank3", ROMX
 
 INCLUDE "engine/joypad.asm"

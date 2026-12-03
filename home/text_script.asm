@@ -217,8 +217,7 @@ PlayerBlackedOutText::
 	text_end
 
 DisplayRepelWoreOffText::
-	ld hl, RepelWoreOffText
-	call PrintText
+	farcall RepelWoreOffScript ; offers to use another Repel
 	jp AfterDisplayingTextID
 
 RepelWoreOffText::
