@@ -14,6 +14,103 @@ ReadTrainer:
 	dec a
 	ld [hl], a
 
+; after the first Hall of Fame, the Elite Four and the Champion pick a
+; random team of level 100 Pokémon in their first stage
+	ld a, [wNumHoFTeams]
+	and a
+	jp z, .notLeagueRematch
+	ld a, [wCurOpponent]
+	sub OPP_ID_OFFSET
+	ld b, a
+	ld hl, LeagueRematchPools
+.findPool
+	ld a, [hli]
+	cp -1
+	jr z, .notLeagueRematch
+	cp b
+	jr z, .foundPool
+	ld e, [hl]
+	inc hl
+	ld d, 0
+	add hl, de
+	jr .findPool
+.foundPool
+	ld a, 100
+	ld [wCurEnemyLevel], a
+	ld d, PARTY_LENGTH
+	ld a, b
+	cp RIVAL3
+	jr nz, .gotTeamSize
+	dec d ; the Champion's last Pokémon is his starter
+.gotTeamSize
+	ld a, [hli]
+	ld c, a ; pool size, hl = pool
+.leagueMonLoop
+	ld a, [wEnemyPartyCount]
+	cp d
+	jr nc, .leagueTeamDone
+.pickLeagueMon
+	call Random
+.modulo
+	cp c
+	jr c, .gotPoolIndex
+	sub c
+	jr .modulo
+.gotPoolIndex
+	push hl
+	add l
+	ld l, a
+	jr nc, .noCarry
+	inc h
+.noCarry
+	ld a, [hl]
+	pop hl
+; pick again if it is already in the team
+	push hl
+	ld e, a
+	ld hl, wEnemyPartySpecies
+.checkDuplicate
+	ld a, [hli]
+	cp $ff
+	jr z, .notDuplicate
+	cp e
+	jr nz, .checkDuplicate
+	pop hl
+	jr .pickLeagueMon
+.notDuplicate
+	pop hl
+	ld a, e
+	push hl
+	push bc
+	push de
+	call .addLeagueMon
+	pop de
+	pop bc
+	pop hl
+	jr .leagueMonLoop
+.leagueTeamDone
+	ld a, b
+	cp RIVAL3
+	jp nz, .FinishUp
+	ld a, [wRivalStarter]
+	ld b, CHARMANDER
+	cp STARTER1
+	jr z, .gotRivalStarter
+	ld b, SQUIRTLE
+	cp STARTER2
+	jr z, .gotRivalStarter
+	ld b, BULBASAUR
+.gotRivalStarter
+	ld a, b
+	call .addLeagueMon
+	jp .FinishUp
+.addLeagueMon
+	ld [wCurPartySpecies], a
+	ld a, ENEMY_PARTY_DATA
+	ld [wMonDataLocation], a
+	jp AddPartyMon
+
+.notLeagueRematch
 ; get the pointer to trainer data for this class
 	ld a, [wCurOpponent]
 	sub OPP_ID_OFFSET + 1 ; convert value from pokemon to trainer
@@ -164,3 +261,18 @@ ReadTrainer:
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLevel times
 	ret
+
+; 2nd League: each member picks 6 Pokémon (the Champion 5 + his starter)
+; at random from the first stage of the strongest lines of his types
+LeagueRematchPools:
+	db LORELEI, 8
+	db SHELLDER, STARYU, SEEL, LAPRAS, JYNX, POLIWAG, SQUIRTLE, HORSEA
+	db BRUNO, 9
+	db MACHOP, MANKEY, HITMONLEE, HITMONCHAN, GEODUDE, RHYHORN, OMANYTE, KABUTO, AERODACTYL
+	db AGATHA, 8
+	db GASTLY, KOFFING, GRIMER, EKANS, NIDORAN_F, NIDORAN_M, ZUBAT, TENTACOOL
+	db LANCE, 7
+	db DRATINI, CHARMANDER, PIDGEY, SPEAROW, DODUO, AERODACTYL, LAPRAS
+	db RIVAL3, 8
+	db PIDGEY, ABRA, RHYHORN, GROWLITHE, EXEGGCUTE, SNORLAX, LAPRAS, DRATINI
+	db -1 ; end
