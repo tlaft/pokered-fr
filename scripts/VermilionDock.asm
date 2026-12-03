@@ -1,5 +1,113 @@
 VermilionDock_Script:
 	call EnableAutoTextBoxDrawing
+	ld hl, wCurrentMapScriptFlags
+	bit BIT_CUR_MAP_LOADED_1, [hl]
+	res BIT_CUR_MAP_LOADED_1, [hl]
+	call nz, VermilionDockMapLoadedScript
+	ld a, [wVermilionDockCurScript]
+	and a
+	call z, VermilionDockShipScript
+	ld hl, VermilionDockTrainerHeaders
+	ld de, VermilionDock_ScriptPointers
+	ld a, [wVermilionDockCurScript]
+	call ExecuteCurMapScriptInTable
+	ld [wVermilionDockCurScript], a
+	ret
+
+VermilionDock_ScriptPointers:
+	def_script_pointers
+	dw_const CheckFightingMapTrainers,              SCRIPT_VERMILIONDOCK_DEFAULT
+	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_VERMILIONDOCK_START_BATTLE
+	dw_const EndTrainerBattle,                      SCRIPT_VERMILIONDOCK_END_BATTLE
+
+VermilionDockMapLoadedScript:
+; After the S.S. Anne left: remove the ship, put the truck where it was
+; pushed, and show Miyazawa (after the League) and Mew (after the push).
+; Miyazawa: only once the player has entered the Hall of Fame
+	ld a, [wNumHoFTeams]
+	and a
+	ld a, TOGGLE_VERMILION_DOCK_MIYAZAWA
+	call VermilionDockShowObjectIfNZ
+; Mew: where the truck was, once it has been pushed
+	ld a, TOGGLE_VERMILION_DOCK_MEW1
+	ld [wToggleableObjectIndex], a
+	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	jr z, .hideMew1
+	CheckEvent EVENT_BEAT_VERMILION_DOCK_MEW1
+	jr nz, .hideMew1
+	predef ShowObject
+	jr .mew2
+.hideMew1
+	predef HideObject
+.mew2
+	ld a, TOGGLE_VERMILION_DOCK_MEW2
+	ld [wToggleableObjectIndex], a
+	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_LEFT
+	jr z, .hideMew2
+	CheckEvent EVENT_BEAT_VERMILION_DOCK_MEW2
+	jr nz, .hideMew2
+	predef ShowObject
+	jr VermilionDockUpdateBlocks
+.hideMew2
+	predef HideObject
+	; fallthrough
+
+VermilionDockUpdateBlocks:
+	CheckEvent EVENT_SS_ANNE_LEFT
+	ret z
+	hlowcoord 5, 1, VERMILION_DOCK_WIDTH
+	ld a, $1 ; water block under the dock
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	hlowcoord 5, 2, VERMILION_DOCK_WIDTH
+	ld a, $d ; water block
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld a, [wNumberOfWarps]
+	cp 2
+	jr nz, .removedShipWarp
+	dec a ; remove the warp to the S.S. Anne
+	ld [wNumberOfWarps], a
+.removedShipWarp
+	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	jr z, .notMovedRight
+	hlowcoord 10, 0, VERMILION_DOCK_WIDTH
+	ld a, $c ; dock block
+	ld [hli], a
+	ld [hl], $3 ; truck block
+.notMovedRight
+	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_LEFT
+	jr z, .notMovedLeft
+	hlowcoord 9, 0, VERMILION_DOCK_WIDTH
+	ld a, $3 ; truck block
+	ld [hli], a
+	ld [hl], $c ; dock block
+.notMovedLeft
+; redraw the map view with the new blocks: ReplaceTileBlock redraws it
+; if the block is on screen (the ship's place, or the truck's place)
+	hlowcoord 8, 2, VERMILION_DOCK_WIDTH
+	ld a, [hl]
+	ld [wNewTileBlockID], a
+	lb bc, 2, 8
+	predef ReplaceTileBlock
+	hlowcoord 10, 0, VERMILION_DOCK_WIDTH
+	ld a, [hl]
+	ld [wNewTileBlockID], a
+	lb bc, 0, 10
+	predef_jump ReplaceTileBlock
+
+VermilionDockShowObjectIfNZ:
+	ld [wToggleableObjectIndex], a
+	jr z, .hide
+	predef_jump ShowObject
+.hide
+	predef_jump HideObject
+
+VermilionDockShipScript:
 	CheckEventHL EVENT_STARTED_WALKING_OUT_OF_DOCK
 	jr nz, .walking_out_of_dock
 	CheckEventReuseHL EVENT_GOT_HM01
@@ -210,7 +318,117 @@ VermilionDock_EraseSSAnne:
 
 VermilionDock_TextPointers:
 	def_text_pointers
-	dw_const VermilionDockUnusedText, TEXT_VERMILIONDOCK_UNUSED
+	dw_const VermilionDockUnusedText,   TEXT_VERMILIONDOCK_UNUSED
+	dw_const VermilionDockMiyazawaText, TEXT_VERMILIONDOCK_MIYAZAWA
+	dw_const VermilionDockMew1Text,     TEXT_VERMILIONDOCK_MEW1
+	dw_const VermilionDockMew2Text,     TEXT_VERMILIONDOCK_MEW2
+	dw_const VermilionDockTruckText,    TEXT_VERMILIONDOCK_TRUCK
+
+VermilionDockTrainerHeaders:
+	def_trainers
+MiyazawaTrainerHeader:
+	trainer EVENT_BEAT_MIYAZAWA, 0, VermilionDockMiyazawaBattleText, VermilionDockMiyazawaEndBattleText, VermilionDockMiyazawaAfterBattleText
+Mew1TrainerHeader:
+	trainer EVENT_BEAT_VERMILION_DOCK_MEW1, 0, VermilionDockMewBattleText, VermilionDockMewBattleText, VermilionDockMewBattleText
+Mew2TrainerHeader:
+	trainer EVENT_BEAT_VERMILION_DOCK_MEW2, 0, VermilionDockMewBattleText, VermilionDockMewBattleText, VermilionDockMewBattleText
+	db -1 ; end
+
+VermilionDockMiyazawaText:
+	text_asm
+	ld hl, MiyazawaTrainerHeader
+	jr VermilionDockTalkToTrainer
+
+VermilionDockMew1Text:
+	text_asm
+	ld hl, Mew1TrainerHeader
+	jr VermilionDockTalkToTrainer
+
+VermilionDockMew2Text:
+	text_asm
+	ld hl, Mew2TrainerHeader
+VermilionDockTalkToTrainer:
+	call TalkToTrainer
+	ld a, [wCurMapScript]
+	ld [wVermilionDockCurScript], a
+	jp TextScriptEnd
+
+VermilionDockMiyazawaBattleText:
+	text_far _VermilionDockMiyazawaBattleText
+	text_end
+
+VermilionDockMiyazawaEndBattleText:
+	text_far _VermilionDockMiyazawaEndBattleText
+	text_end
+
+VermilionDockMiyazawaAfterBattleText:
+	text_far _VermilionDockMiyazawaAfterBattleText
+	text_end
+
+VermilionDockMewBattleText:
+	text_far _VermilionDockMewBattleText
+	text_asm
+	ld a, MEW
+	call PlayCry
+	call WaitForSoundToFinish
+	jp TextScriptEnd
+
+VermilionDockTruckText:
+; Once Miyazawa is beaten, the truck can be pushed aside with Strength,
+; from its left or right side, to reveal Mew.
+	text_asm
+	ld hl, .OldTruckText
+	CheckEvent EVENT_BEAT_MIYAZAWA
+	jr z, .print
+	ld hl, .NeedStrengthText
+	ld a, [wStatusFlags1]
+	bit BIT_STRENGTH_ACTIVE, a
+	jr z, .print
+	ld a, [wSpritePlayerStateData1FacingDirection]
+	cp SPRITE_FACING_RIGHT
+	jr z, .pushRight
+	cp SPRITE_FACING_LEFT
+	jr z, .pushLeft
+	ld hl, .PushFromSideText
+.print
+	call PrintText
+	jp TextScriptEnd
+
+.pushRight
+	SetEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	jr .pushed
+.pushLeft
+	SetEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_LEFT
+.pushed
+	ld hl, .PushedTruckText
+	call PrintText
+	ld a, SFX_PUSH_BOULDER
+	call PlaySound
+	call WaitForSoundToFinish
+	call VermilionDockMapLoadedScript
+	ld hl, .MewAppearedText
+	call PrintText
+	jp TextScriptEnd
+
+.OldTruckText:
+	text_far _VermilionDockOldTruckText
+	text_end
+
+.NeedStrengthText:
+	text_far _VermilionDockTruckNeedStrengthText
+	text_end
+
+.PushFromSideText:
+	text_far _VermilionDockTruckPushFromSideText
+	text_end
+
+.PushedTruckText:
+	text_far _VermilionDockPushedTruckText
+	text_end
+
+.MewAppearedText:
+	text_far _VermilionDockMewAppearedText
+	text_end
 
 VermilionDockUnusedText:
 	text_far _VermilionDockUnusedText
