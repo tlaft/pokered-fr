@@ -26,7 +26,7 @@ ReadTrainer:
 .findPool
 	ld a, [hli]
 	cp -1
-	jr z, .notLeagueRematch
+	jp z, .notLeagueRematch
 	cp b
 	jr z, .foundPool
 	ld e, [hl]
