@@ -65,10 +65,5 @@ _VermilionDockPushedTruckText::
 	text "<PLAYER> pousse"
 	line "le camion de"
 	cont "toutes ses forces!"
-	prompt
-
-_VermilionDockMewAppearedText::
-	text "Quelque chose se"
-	line "cachait sous le"
-	cont "camion!"
 	done
+

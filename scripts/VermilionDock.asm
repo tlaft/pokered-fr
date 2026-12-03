@@ -19,6 +19,55 @@ VermilionDock_ScriptPointers:
 	dw_const CheckFightingMapTrainers,              SCRIPT_VERMILIONDOCK_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_VERMILIONDOCK_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_VERMILIONDOCK_END_BATTLE
+	dw_const VermilionDockPushTruckScript,          SCRIPT_VERMILIONDOCK_PUSH_TRUCK
+
+DEF VERMILION_DOCK_TRUCK_HALF_LEFT  EQU $17 ; dock, then the left half of the truck
+DEF VERMILION_DOCK_TRUCK_HALF_RIGHT EQU $18 ; the right half of the truck, then dock
+
+VermilionDockPushTruckScript:
+; the truck slides one step, then another, with Strength dust, then Mew
+; (hidden under it) attacks right away
+	ld a, PAD_BUTTONS | PAD_CTRL_PAD
+	ld [wJoyIgnore], a
+	ld a, SFX_PUSH_BOULDER
+	call PlaySound
+	callfar AnimateBoulderDust
+; halfway
+	lb bc, 0, 10 ; pushed right: truck across blocks 10 and 11
+	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	jr nz, .gotHalfway
+	lb bc, 0, 9 ; pushed left: across blocks 9 and 10
+.gotHalfway
+	push bc
+	ld a, VERMILION_DOCK_TRUCK_HALF_LEFT
+	ld [wNewTileBlockID], a
+	predef ReplaceTileBlock
+	pop bc
+	inc c
+	ld a, VERMILION_DOCK_TRUCK_HALF_RIGHT
+	ld [wNewTileBlockID], a
+	predef ReplaceTileBlock
+	ld c, 8
+	call DelayFrames
+	ld a, SFX_PUSH_BOULDER
+	call PlaySound
+	callfar AnimateBoulderDust
+; final position, and Mew appears
+	call VermilionDockMapLoadedScript
+	call UpdateSprites
+	ld a, SFX_CUT
+	call PlaySound
+	call WaitForSoundToFinish
+	xor a
+	ld [wJoyIgnore], a
+	ld [wCurMapScript], a ; SCRIPT_VERMILIONDOCK_DEFAULT
+	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	ld a, VERMILIONDOCK_MEW1
+	jr nz, .gotMew
+	ld a, VERMILIONDOCK_MEW2
+.gotMew
+	ldh [hSpriteIndex], a
+	jp DisplayTextID ; as if the player talked to Mew: the battle starts
 
 VermilionDockMapLoadedScript:
 ; After the S.S. Anne left: remove the ship, put the truck where it was
@@ -402,12 +451,8 @@ VermilionDockTruckText:
 .pushed
 	ld hl, .PushedTruckText
 	call PrintText
-	ld a, SFX_PUSH_BOULDER
-	call PlaySound
-	call WaitForSoundToFinish
-	call VermilionDockMapLoadedScript
-	ld hl, .MewAppearedText
-	call PrintText
+	ld a, SCRIPT_VERMILIONDOCK_PUSH_TRUCK
+	ld [wVermilionDockCurScript], a
 	jp TextScriptEnd
 
 .OldTruckText:
@@ -426,9 +471,6 @@ VermilionDockTruckText:
 	text_far _VermilionDockPushedTruckText
 	text_end
 
-.MewAppearedText:
-	text_far _VermilionDockMewAppearedText
-	text_end
 
 VermilionDockUnusedText:
 	text_far _VermilionDockUnusedText
