@@ -95,6 +95,10 @@ OverworldLoopLessDelay::
 	call IsSpriteOrSignInFrontOfPlayer
 	ldh a, [hTextID]
 	and a
+	jr nz, .displayDialogue
+	farcall FollowerCheckInFront ; talking to the Pokémon following the player?
+	ldh a, [hTextID]
+	and a
 	jp z, OverworldLoop
 .displayDialogue
 	predef GetTileAndCoordsInFrontOfPlayer

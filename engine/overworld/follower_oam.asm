@@ -68,13 +68,64 @@ FollowerStartStep::
 	add a
 	ret
 
+FollowerCheckInFront::
+; If the follower stands in front of the player, set [hTextID] to
+; TEXT_FOLLOWER: pressing A then shows its name and plays its cry.
+	ld a, [wWalkBikeSurfState]
+	and a
+	ret nz
+	ld a, [wFollowerGfx]
+	and a
+	ret z
+	ld a, [wWalkCounter]
+	and a
+	ret nz
+	ld hl, wPartyMon1HP
+	ld a, [hli]
+	or [hl]
+	ret z
+; b, c = offset of the tile in front of the player
+	ld a, [wSpritePlayerStateData1FacingDirection]
+	lb bc, 0, 16
+	cp SPRITE_FACING_DOWN
+	jr z, .gotFront
+	lb bc, 0, -16
+	cp SPRITE_FACING_UP
+	jr z, .gotFront
+	lb bc, -16, 0
+	cp SPRITE_FACING_LEFT
+	jr z, .gotFront
+	lb bc, 16, 0
+.gotFront
+	ld a, [wFollowerToX]
+	cp b
+	ret nz
+	ld a, [wFollowerToY]
+	cp c
+	ret nz
+	ld a, TEXT_FOLLOWER
+	ldh [hTextID], a
+	ret
+
+FollowerText::
+	ld hl, .NameText
+	call PrintText
+	ld a, [wPartySpecies]
+	call PlayCry
+	jp WaitForSoundToFinish
+
+.NameText:
+	text_ram wPartyMon1Nick
+	text "!"
+	done
+
 DrawFollower:
 ; Add the follower's 4 OAM entries after the map sprites.
 	ld a, [wWalkBikeSurfState]
 	and a
 	jr z, .walking
 ; riding a bike or surfing: hidden, it comes back out from under the player
-	jr FollowerResetPosition
+	jp FollowerResetPosition
 
 .walking
 	ld a, [wFollowerGfx]
