@@ -1983,11 +1983,20 @@ LoadSurfingPlayerSpriteGraphics::
 LoadBikePlayerSpriteGraphics::
 	ld de, RedBikeSprite
 	ld hl, vNPCSprites
+	ld a, [wPlayerOnSkateboard]
+	and a
+	jr z, LoadPlayerSpriteGraphicsCommon
+	ld de, RedSkateboardSprite
+	ld b, BANK(RedSkateboardSprite)
+	jr LoadPlayerSpriteGraphicsFromBank
 
 LoadPlayerSpriteGraphicsCommon::
+	ld b, BANK(RedSprite)
+LoadPlayerSpriteGraphicsFromBank:
+	push bc
 	push de
 	push hl
-	lb bc, BANK(RedSprite), $0c
+	ld c, $0c
 	call CopyVideoData
 	pop hl
 	pop de
@@ -1998,7 +2007,8 @@ LoadPlayerSpriteGraphicsCommon::
 	inc d
 .noCarry
 	set 3, h ; add $800 ($80 tiles) to hl (1 << 3 == $8)
-	lb bc, BANK(RedSprite), $0c
+	pop bc
+	ld c, $0c
 	jp CopyVideoData
 
 ; function to load data from the map header
