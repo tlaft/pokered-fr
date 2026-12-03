@@ -110,6 +110,21 @@ ReadTrainer:
 	ld [wMonDataLocation], a
 	jp AddPartyMon
 
+; 2nd League: each member picks 6 Pokémon (the Champion 5 + his starter)
+; at random from the first stage of the strongest lines of his types
+LeagueRematchPools:
+	db LORELEI, 8
+	db SHELLDER, STARYU, SEEL, LAPRAS, JYNX, POLIWAG, SQUIRTLE, HORSEA
+	db BRUNO, 9
+	db MACHOP, MANKEY, HITMONLEE, HITMONCHAN, GEODUDE, RHYHORN, OMANYTE, KABUTO, AERODACTYL
+	db AGATHA, 8
+	db GASTLY, KOFFING, GRIMER, EKANS, NIDORAN_F, NIDORAN_M, ZUBAT, TENTACOOL
+	db LANCE, 7
+	db DRATINI, CHARMANDER, PIDGEY, SPEAROW, DODUO, AERODACTYL, LAPRAS
+	db RIVAL3, 8
+	db PIDGEY, ABRA, RHYHORN, GROWLITHE, EXEGGCUTE, SNORLAX, LAPRAS, DRATINI
+	db -1 ; end
+
 .notLeagueRematch
 ; get the pointer to trainer data for this class
 	ld a, [wCurOpponent]
@@ -261,18 +276,3 @@ ReadTrainer:
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLevel times
 	ret
-
-; 2nd League: each member picks 6 Pokémon (the Champion 5 + his starter)
-; at random from the first stage of the strongest lines of his types
-LeagueRematchPools:
-	db LORELEI, 8
-	db SHELLDER, STARYU, SEEL, LAPRAS, JYNX, POLIWAG, SQUIRTLE, HORSEA
-	db BRUNO, 9
-	db MACHOP, MANKEY, HITMONLEE, HITMONCHAN, GEODUDE, RHYHORN, OMANYTE, KABUTO, AERODACTYL
-	db AGATHA, 8
-	db GASTLY, KOFFING, GRIMER, EKANS, NIDORAN_F, NIDORAN_M, ZUBAT, TENTACOOL
-	db LANCE, 7
-	db DRATINI, CHARMANDER, PIDGEY, SPEAROW, DODUO, AERODACTYL, LAPRAS
-	db RIVAL3, 8
-	db PIDGEY, ABRA, RHYHORN, GROWLITHE, EXEGGCUTE, SNORLAX, LAPRAS, DRATINI
-	db -1 ; end
