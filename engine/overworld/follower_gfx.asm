@@ -18,6 +18,18 @@ FollowerLoadTiles::
 	srl a
 	cp ICON_QUADRUPED + 1
 	ret nc
+	ld [wFollowerIcon], a
+	call FollowerDirectionalSprite
+	jr c, .notDirectional
+; Pokémon with an overworld sprite in 4 directions (monster, fairy, bird, seel)
+	ld a, FOLLOWER_GFX_DIRECTIONAL
+	ld [wFollowerGfx], a
+	ld a, $ff ; force loading the frame
+	ld [wFollowerFacing], a
+	jp FollowerUpdateFacing
+
+.notDirectional
+	ld a, [wFollowerIcon]
 	push af
 ; hl = FollowerIconTiles + icon * 12
 	ld l, a
@@ -77,6 +89,115 @@ FollowerLoadTiles::
 .done
 	ld [wFollowerGfx], a
 	ret
+
+FollowerDirectionalSprite:
+; hl = overworld sprite of icon [wFollowerIcon], b = its bank
+; carry if this icon has no 4-direction sprite
+	ld a, [wFollowerIcon]
+	ld c, a
+	ld hl, FollowerDirectionalSprites
+.find
+	ld a, [hli]
+	cp -1
+	jr z, .none
+	cp c
+	jr z, .found
+	inc hl
+	inc hl
+	inc hl
+	jr .find
+.none
+	scf
+	ret
+.found
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	and a
+	ret
+
+FollowerDirectionalSprites:
+	db ICON_MON,   BANK(MonsterSprite)
+	dw MonsterSprite
+	db ICON_FAIRY, BANK(FairySprite)
+	dw FairySprite
+	db ICON_BIRD,  BANK(BirdSprite)
+	dw BirdSprite
+	db ICON_WATER, BANK(SeelSprite)
+	dw SeelSprite
+	db -1
+
+FollowerUpdateFacing::
+; Turn the follower in the direction it walks: it goes to the tile the
+; player just left, so it moves by -wFollowerFrom (or -wFollowerTo when it
+; comes out from under the player). Loads the frame if the facing changed.
+	ld a, [wFollowerFromX]
+	ld b, a
+	ld a, [wFollowerFromY]
+	ld c, a
+	or b
+	jr nz, .gotVector
+	ld a, [wFollowerToX]
+	ld b, a
+	ld a, [wFollowerToY]
+	ld c, a
+	or b
+	jr nz, .gotVector
+; not moving: keep the current facing
+	ld a, [wFollowerFacing]
+	cp $ff
+	ret nz
+	ld a, FOLLOWER_FACING_DOWN
+	jr .gotFacing
+.gotVector
+	ld a, c
+	and a
+	jr z, .horizontal
+	bit 7, a ; offset up: it walks down
+	ld a, FOLLOWER_FACING_DOWN
+	jr nz, .gotFacing
+	ld a, FOLLOWER_FACING_UP
+	jr .gotFacing
+.horizontal
+	bit 7, b ; offset left: it walks right
+	ld a, FOLLOWER_FACING_RIGHT
+	jr nz, .gotFacing
+	ld a, FOLLOWER_FACING_LEFT
+.gotFacing
+	ld hl, wFollowerFacing
+	cp [hl]
+	ret z
+	ld [hl], a
+; frame: 0 = down, 1 = up, 2 = left (flipped for right)
+	cp FOLLOWER_FACING_RIGHT
+	jr nz, .gotFrame
+	ld a, FOLLOWER_FACING_LEFT
+.gotFrame
+	swap a
+	add a
+	add a ; 4 tiles of 16 bytes per frame
+	ld e, a
+	ld d, 0
+	push de
+	call FollowerDirectionalSprite
+	pop de
+	ret c
+	add hl, de ; b:hl = source
+	ldh a, [rLCDC]
+	bit B_LCDC_ENABLE, a
+	jr nz, .lcdOn
+	ld a, b
+	ld de, vNPCSprites2 tile $78
+	ld bc, 4 * TILE_SIZE
+	jp FarCopyData2
+.lcdOn
+	ld d, h
+	ld e, l
+	ld hl, vNPCSprites2 tile $78
+	ld c, 4
+	jp CopyVideoData
 
 MACRO follower_tile
 	dw \1 tile (\2)

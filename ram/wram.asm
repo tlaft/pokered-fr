@@ -2265,6 +2265,8 @@ wFollowerToY:: db
 wFollowerGfx:: db
 wFollowerAnimCounter:: db
 wFollowerMap:: db
+wFollowerIcon:: db ; ICON_* of the follower
+wFollowerFacing:: db ; FOLLOWER_FACING_* (4-direction sprites only)
 
 
 SECTION "Stack", WRAM0

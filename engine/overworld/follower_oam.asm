@@ -8,6 +8,12 @@
 
 DEF FOLLOWER_GFX_SYMMETRIC  EQU 1
 DEF FOLLOWER_GFX_ASYMMETRIC EQU 2
+DEF FOLLOWER_GFX_DIRECTIONAL EQU 3 ; overworld sprite with 4 directions
+	const_def
+	const FOLLOWER_FACING_DOWN  ; 0
+	const FOLLOWER_FACING_UP    ; 1
+	const FOLLOWER_FACING_LEFT  ; 2
+	const FOLLOWER_FACING_RIGHT ; 3
 DEF FOLLOWER_FIRST_TILE     EQU $f8 ; vNPCSprites2 tile $78, unused by map sprites
 
 FollowerEnterMap::
@@ -57,7 +63,10 @@ FollowerStartStep::
 	ld a, 8
 	ld [wWalkCounter], a
 	ei
-	ret
+	ld a, [wFollowerGfx]
+	cp FOLLOWER_GFX_DIRECTIONAL
+	ret nz
+	farjp FollowerUpdateFacing ; turn the follower where it walks
 
 .timesMinus16
 	cpl
@@ -212,6 +221,8 @@ DrawFollower:
 	ld l, a
 	ld h, HIGH(wShadowOAM)
 	ld a, [wFollowerGfx]
+	cp FOLLOWER_GFX_DIRECTIONAL
+	jr z, .directional
 	cp FOLLOWER_GFX_ASYMMETRIC
 	jr z, .asymmetric
 
@@ -227,8 +238,32 @@ DrawFollower:
 	call .writeSymmetricRow
 	jr .done
 
+.directional
+; 4-direction sprite (only the frame of the current direction is loaded):
+; it hops a little while walking
+	ld a, [wWalkCounter]
+	and a
+	jr z, .noHop
+	ld a, c
+	and a
+	jr z, .noHop
+	dec e
+.noHop
+	ld b, FOLLOWER_FIRST_TILE
+	ld a, [wFollowerFacing]
+	cp FOLLOWER_FACING_RIGHT
+	jr nz, .asymmetricRows
+; facing right: the left frame flipped
+	call .writeFlippedRow
+	ld a, e
+	add 8
+	ld e, a
+	call .writeFlippedRow
+	jr .done
+
 .asymmetric
 	ld b, FOLLOWER_FIRST_TILE
+.asymmetricRows
 	call .writeAsymmetricRow
 	ld a, e
 	add 8
@@ -279,6 +314,29 @@ DrawFollower:
 	ld [hli], a
 	xor a
 	ld [hli], a
+	inc b
+	ret
+
+.writeFlippedRow
+	ld a, e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+	ld a, b
+	inc a
+	ld [hli], a
+	ld a, OAM_XFLIP
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	ld a, d
+	add 8
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	ld a, OAM_XFLIP
+	ld [hli], a
+	inc b
 	inc b
 	ret
 
