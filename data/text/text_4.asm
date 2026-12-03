@@ -230,3 +230,17 @@ ENDC
 	line "ami et revenez"
 	cont "plus tard!"
 	done
+
+_GymLeaderRematchText::
+	text "Tu reviens me"
+	line "défier?"
+
+	para "Cette fois, je"
+	line "donne tout!"
+	done
+
+_GymLeaderRematchEndText::
+	text "Bravo! Tu es"
+	line "vraiment très"
+	cont "fort!"
+	prompt

@@ -6453,6 +6453,7 @@ CalculateModifiedStat:
 	ret
 
 ApplyBadgeStatBoosts:
+	ret ; badge stat boosts disabled: badges no longer raise any stat
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	ret z ; return if link battle
