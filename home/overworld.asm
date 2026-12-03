@@ -278,7 +278,13 @@ OverworldLoopLessDelay::
 	res BIT_TURNING, [hl]
 	ld a, [wWalkBikeSurfState]
 	dec a ; riding a bike?
+	jr z, .bikeOrRun
+	inc a ; walking?
 	jr nz, .normalPlayerSpriteAdvancement
+	ldh a, [hJoyHeld]
+	bit B_PAD_B, a ; running: hold B to walk as fast as on a bike
+	jr z, .normalPlayerSpriteAdvancement
+.bikeOrRun
 	ld a, [wMovementFlags]
 	bit BIT_LEDGE_OR_FISHING, a
 	jr nz, .normalPlayerSpriteAdvancement
