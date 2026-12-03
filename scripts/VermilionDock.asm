@@ -105,10 +105,12 @@ VermilionDockUpdateBlocks:
 	CheckEvent EVENT_SS_ANNE_LEFT
 	ret z
 	hlowcoord 5, 1, VERMILION_DOCK_WIDTH
-	ld a, $1 ; water block under the dock
+	ld a, $1 ; water along the dock's edge (under the dock)
+	ld [hli], a
+	ld a, $d ; open water (under the pier, no dock edge)
 	ld [hli], a
 	ld [hli], a
-	ld [hli], a
+	ld a, $1
 	ld [hl], a
 	hlowcoord 5, 2, VERMILION_DOCK_WIDTH
 	ld a, $d ; water block
