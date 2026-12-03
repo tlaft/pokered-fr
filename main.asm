@@ -42,6 +42,7 @@ INCLUDE "engine/events/display_pokedex.asm"
 SECTION "Reverse Comfort", ROMX
 
 INCLUDE "engine/items/repel_prompt.asm"
+INCLUDE "engine/overworld/field_moves_overworld.asm"
 
 
 SECTION "bank3", ROMX

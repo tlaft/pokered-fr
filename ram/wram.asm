@@ -2111,7 +2111,7 @@ wDungeonWarpDestinationMap:: db
 ; which dungeon warp within the source map was used
 wWhichDungeonWarp:: db
 
-wUnusedCardKeyGateID:: db
+wSearchedMove:: db ; move searched in the party (field moves from the overworld)
 
 	ds 8
 

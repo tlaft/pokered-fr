@@ -87,10 +87,14 @@ OverworldLoopLessDelay::
 	jp nz, .noDirectionButtonsPressed
 	call IsPlayerCharacterBeingControlledByGame
 	jr nz, .checkForOpponent
+	ld a, [wWalkBikeSurfState]
+	cp 2 ; surfing: no "the water is calm" text
+	jr z, .checkSpriteOrSign
 	call CheckForHiddenEventOrBookshelfOrCardKeyDoor
 	ldh a, [hItemAlreadyFound]
 	and a
 	jp z, OverworldLoop ; jump if a hidden event or bookshelf was found, but not if a card key door was found
+.checkSpriteOrSign
 	call IsSpriteOrSignInFrontOfPlayer
 	ldh a, [hTextID]
 	and a
