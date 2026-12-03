@@ -240,6 +240,7 @@ ClefairyEvosMoves:
 ; Learnset
 	db 13, SING
 	db 18, DOUBLESLAP
+	db 31, METRONOME
 	db 0
 
 SpearowEvosMoves:
@@ -248,6 +249,7 @@ SpearowEvosMoves:
 	db 0
 ; Learnset
 	db 15, FURY_ATTACK
+	db 22, MIRROR_MOVE
 	db 29, DRILL_PECK
 	db 0
 
@@ -275,6 +277,7 @@ SlowbroEvosMoves:
 ; Evolutions
 	db 0
 ; Learnset
+	db 18, DISABLE
 	db 22, HEADBUTT
 	db 33, WATER_GUN
 	db 55, PSYCHIC_M
@@ -305,6 +308,7 @@ LickitungEvosMoves:
 	db 0
 ; Learnset
 	db 7, STOMP
+	db 15, DISABLE
 	db 31, SLAM
 	db 0
 
@@ -400,7 +404,9 @@ MewEvosMoves:
 ; Evolutions
 	db 0
 ; Learnset
+	db 10, TRANSFORM
 	db 20, MEGA_PUNCH
+	db 30, METRONOME
 	db 40, PSYCHIC_M
 	db 0
 
@@ -534,6 +540,7 @@ FearowEvosMoves:
 	db 0
 ; Learnset
 	db 15, FURY_ATTACK
+	db 25, MIRROR_MOVE
 	db 34, DRILL_PECK
 	db 0
 
@@ -544,6 +551,7 @@ PidgeyEvosMoves:
 ; Learnset
 	db 12, QUICK_ATTACK
 	db 28, WING_ATTACK
+	db 44, MIRROR_MOVE
 	db 0
 
 SlowpokeEvosMoves:
@@ -551,6 +559,7 @@ SlowpokeEvosMoves:
 	db EVOLVE_LEVEL, 37, SLOWBRO
 	db 0
 ; Learnset
+	db 18, DISABLE
 	db 22, HEADBUTT
 	db 33, WATER_GUN
 	db 48, PSYCHIC_M
@@ -562,6 +571,7 @@ KadabraEvosMoves:
 	db 0
 ; Learnset
 	db 16, CONFUSION
+	db 20, DISABLE
 	db 27, PSYBEAM
 	db 31, RECOVER
 	db 38, PSYCHIC_M
@@ -650,6 +660,7 @@ PsyduckEvosMoves:
 	db EVOLVE_LEVEL, 33, GOLDUCK
 	db 0
 ; Learnset
+	db 31, DISABLE
 	db 36, CONFUSION
 	db 43, FURY_SWIPES
 	db 52, HYDRO_PUMP
@@ -660,6 +671,7 @@ DrowzeeEvosMoves:
 	db EVOLVE_LEVEL, 26, HYPNO
 	db 0
 ; Learnset
+	db 12, DISABLE
 	db 17, CONFUSION
 	db 24, HEADBUTT
 	db 29, POISON_GAS
@@ -1106,6 +1118,7 @@ JigglypuffEvosMoves:
 	db 0
 ; Learnset
 	db 9, POUND
+	db 14, DISABLE
 	db 24, DOUBLESLAP
 	db 29, REST
 	db 34, BODY_SLAM
@@ -1365,6 +1378,7 @@ GolduckEvosMoves:
 ; Evolutions
 	db 0
 ; Learnset
+	db 31, DISABLE
 	db 39, CONFUSION
 	db 48, FURY_SWIPES
 	db 59, HYDRO_PUMP
@@ -1374,6 +1388,7 @@ HypnoEvosMoves:
 ; Evolutions
 	db 0
 ; Learnset
+	db 12, DISABLE
 	db 17, CONFUSION
 	db 24, HEADBUTT
 	db 33, POISON_GAS
@@ -1535,6 +1550,7 @@ AlakazamEvosMoves:
 	db 0
 ; Learnset
 	db 16, CONFUSION
+	db 20, DISABLE
 	db 27, PSYBEAM
 	db 31, RECOVER
 	db 38, PSYCHIC_M
@@ -1547,6 +1563,7 @@ PidgeottoEvosMoves:
 ; Learnset
 	db 12, QUICK_ATTACK
 	db 31, WING_ATTACK
+	db 49, MIRROR_MOVE
 	db 0
 
 PidgeotEvosMoves:
@@ -1555,6 +1572,7 @@ PidgeotEvosMoves:
 ; Learnset
 	db 12, QUICK_ATTACK
 	db 31, WING_ATTACK
+	db 54, MIRROR_MOVE
 	db 0
 
 StarmieEvosMoves:
