@@ -5221,6 +5221,105 @@ AIGetTypeEffectiveness:
 	ld [wTypeEffectiveness], a ; store damage multiplier
 	ret
 
+; Estimates how much damage the enemy move in wEnemyMove* would do to the
+; player's mon: power x type effectiveness (both of the player's types)
+; x STAB x accuracy. Result in [hProduct + 1] (high) and [hProduct + 2]
+; (low); 0 if the move does no damage (or is Explosion/Self-Destruct).
+AIGetMoveDamageScore:
+	xor a
+	ldh [hProduct], a
+	ldh [hProduct + 1], a
+	ldh [hProduct + 2], a
+	ld a, [wEnemyMoveEffect]
+	cp EXPLODE_EFFECT
+	ret z
+	ld a, [wEnemyMovePower]
+	and a
+	ret z
+	cp 1 ; fixed damage moves (Seismic Toss, Dragon Rage, ...) and OHKO moves
+	jr nz, .gotPower
+	ld a, [wEnemyMonLevel]
+.gotPower
+	ld b, a
+	ld a, [wEnemyMoveEffect]
+	cp CHARGE_EFFECT
+	jr z, .twoTurnMove
+	cp FLY_EFFECT
+	jr nz, .gotPowerB
+.twoTurnMove
+	srl b ; half as good, since they take two turns
+.gotPowerB
+; c = type effectiveness, 10 = neutral
+	ld a, [wEnemyMoveType]
+	ld d, a
+	ld c, 10
+	ld hl, TypeEffects
+.typeLoop
+	ld a, [hli]
+	cp $ff
+	jr z, .gotEffectiveness
+	cp d
+	jr nz, .skipDefender
+	ld a, [hli]
+	ld e, a
+	ld a, [wBattleMonType1]
+	cp e
+	jr z, .typeMatch
+	ld a, [wBattleMonType2]
+	cp e
+	jr nz, .skipMultiplier
+.typeMatch
+	ld a, [hl]
+	and a ; NO_EFFECT
+	jr z, .noEffect
+	cp SUPER_EFFECTIVE
+	jr z, .superEffective
+	srl c ; NOT_VERY_EFFECTIVE
+	jr .skipMultiplier
+.superEffective
+	sla c
+	jr .skipMultiplier
+.noEffect
+	ld c, 0
+	jr .skipMultiplier
+.skipDefender
+	inc hl
+.skipMultiplier
+	inc hl
+	jr .typeLoop
+.gotEffectiveness
+	ld a, c
+	and a
+	ret z ; no effect
+; power x effectiveness
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, b
+	ldh [hMultiplicand + 2], a
+	ld a, c
+	ldh [hMultiplier], a
+	call Multiply
+; x 3 with STAB, x 2 without
+	ld c, 2
+	ld a, [wEnemyMoveType]
+	ld hl, wEnemyMonType1
+	cp [hl]
+	jr z, .stab
+	inc hl
+	cp [hl]
+	jr nz, .gotStab
+.stab
+	ld c, 3
+.gotStab
+	ld a, c
+	ldh [hMultiplier], a
+	call Multiply
+; x accuracy (out of 255), then / 256
+	ld a, [wEnemyMoveAccuracy]
+	ldh [hMultiplier], a
+	jp Multiply
+
 INCLUDE "data/types/type_matchups.asm"
 
 ; some tests that need to pass for a move to hit
