@@ -75,10 +75,18 @@ _BikeShopYoungsterCoolBikeText::
 	cont "super cool!"
 	done
 
-_BikeShopClerkSwapText::
+_BikeShopClerkSwapBicycleText::
 	text "Tu veux échanger"
-	line "ta BICYCLETTE et"
-	cont "ton SKATEBOARD?"
+	line "ta BICYCLETTE"
+	cont "contre un"
+	cont "SKATEBOARD?"
+	done
+
+_BikeShopClerkSwapSkateboardText::
+	text "Tu veux échanger"
+	line "ton SKATEBOARD"
+	cont "contre une"
+	cont "BICYCLETTE?"
 	done
 
 _BikeShopSwappedText::

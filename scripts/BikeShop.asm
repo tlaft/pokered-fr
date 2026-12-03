@@ -12,7 +12,12 @@ BikeShopClerkText:
 	CheckEvent EVENT_GOT_BICYCLE
 	jr z, .dontHaveBike
 ; swap the bicycle and the skateboard
-	ld hl, BikeShopClerkSwapText
+	ld b, BICYCLE
+	call IsItemInBag
+	ld hl, BikeShopClerkSwapBicycleText
+	jr nz, .gotSwapText
+	ld hl, BikeShopClerkSwapSkateboardText
+.gotSwapText
 	call PrintText
 	call YesNoChoice
 	ld a, [wCurrentMenuItem]
@@ -213,8 +218,12 @@ BikeShopGiveVehicle:
 	scf
 	ret
 
-BikeShopClerkSwapText:
-	text_far _BikeShopClerkSwapText
+BikeShopClerkSwapBicycleText:
+	text_far _BikeShopClerkSwapBicycleText
+	text_end
+
+BikeShopClerkSwapSkateboardText:
+	text_far _BikeShopClerkSwapSkateboardText
 	text_end
 
 BikeShopSwappedText:
