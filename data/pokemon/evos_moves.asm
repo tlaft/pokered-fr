@@ -299,7 +299,7 @@ SlowbroEvosMoves:
 
 IvysaurEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 32, VENUSAUR
+	db EVOLVE_LEVEL, 41, BULBASAUR
 	db 0
 ; Learnset
 	db 7, LEECH_SEED
@@ -513,6 +513,7 @@ StaryuEvosMoves:
 
 BlastoiseEvosMoves:
 ; Evolutions
+	db EVOLVE_LEVEL, 25, WARTORTLE
 	db 0
 ; Learnset
 	db 8, BUBBLE
@@ -1752,7 +1753,6 @@ StarmieEvosMoves:
 
 BulbasaurEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, IVYSAUR
 	db 0
 ; Learnset
 	db 7, LEECH_SEED
@@ -1766,6 +1766,7 @@ BulbasaurEvosMoves:
 
 VenusaurEvosMoves:
 ; Evolutions
+	db EVOLVE_LEVEL, 25, IVYSAUR
 	db 0
 ; Learnset
 	db 7, LEECH_SEED
@@ -1984,7 +1985,6 @@ MissingNoAFEvosMoves:
 
 CharmanderEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, CHARMELEON
 	db 0
 ; Learnset
 	db 9, EMBER
@@ -1997,7 +1997,6 @@ CharmanderEvosMoves:
 
 SquirtleEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, WARTORTLE
 	db 0
 ; Learnset
 	db 8, BUBBLE
@@ -2010,7 +2009,7 @@ SquirtleEvosMoves:
 
 CharmeleonEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 36, CHARIZARD
+	db EVOLVE_LEVEL, 45, CHARMANDER
 	db 0
 ; Learnset
 	db 9, EMBER
@@ -2023,7 +2022,7 @@ CharmeleonEvosMoves:
 
 WartortleEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 36, BLASTOISE
+	db EVOLVE_LEVEL, 45, SQUIRTLE
 	db 0
 ; Learnset
 	db 8, BUBBLE
@@ -2036,6 +2035,7 @@ WartortleEvosMoves:
 
 CharizardEvosMoves:
 ; Evolutions
+	db EVOLVE_LEVEL, 25, CHARMELEON
 	db 0
 ; Learnset
 	db 9, EMBER
