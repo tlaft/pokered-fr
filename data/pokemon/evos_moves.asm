@@ -299,7 +299,7 @@ SlowbroEvosMoves:
 
 IvysaurEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 41, BULBASAUR
+	db EVOLVE_LEVEL, 45, BULBASAUR
 	db 0
 ; Learnset
 	db 7, LEECH_SEED
