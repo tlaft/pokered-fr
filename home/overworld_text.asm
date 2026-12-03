@@ -18,16 +18,6 @@ BoulderText::
 	farcall BoulderTextScript ; can use Strength (engine/overworld/field_moves_overworld.asm)
 	jp TextScriptEnd
 
-CalmWaterText::
-	text_asm
-	farcall CalmWaterTextScript
-	jp TextScriptEnd
-
-CutTreeText::
-	text_asm
-	farcall CutTreeTextScript
-	jp TextScriptEnd
-
 MartSignText::
 	text_far _MartSignText
 	text_end

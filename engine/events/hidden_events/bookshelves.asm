@@ -5,6 +5,9 @@ PrintBookshelfText::
 	ld [wTilePlayerStandingOn], a
 	predef GetTileAndCoordsInFrontOfPlayer
 	call UpdateSprites
+	ld a, [wWalkBikeSurfState]
+	cp 2 ; surfing: no "the water is calm" text
+	jr z, .checkIfCutTreeMap
 	farcall IsNextTileShoreOrWater
 	jr c, .checkIfCutTreeMap
 ; facing water: c = tile in front of the player
@@ -75,5 +78,16 @@ PrintBookshelfText::
 	ld a, $ff
 	ldh [hInteractedWithBookshelf], a
 	farjp PrintCardKeyText
+
+; predef texts run in this bank (PrintPredefTextID doesn't switch banks)
+CalmWaterText::
+	text_asm
+	farcall CalmWaterTextScript
+	jp TextScriptEnd
+
+CutTreeText::
+	text_asm
+	farcall CutTreeTextScript
+	jp TextScriptEnd
 
 INCLUDE "data/tilesets/bookshelf_tile_ids.asm"

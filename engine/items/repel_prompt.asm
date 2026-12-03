@@ -13,7 +13,7 @@ RepelWoreOffScript::
 	call IsItemInBag
 	lb de, REPEL, 100
 	jr nz, .found
-	ld hl, RepelWoreOffText
+	ld hl, .RepelWoreOffText
 	jp PrintText
 
 .found
@@ -39,6 +39,10 @@ RepelWoreOffScript::
 	call PlaySound
 	ld hl, .UsedAnotherText
 	jp PrintText
+
+.RepelWoreOffText:
+	text_far _RepelWoreOffText
+	text_end
 
 .UseAnotherText:
 	text_far _RepelWoreOffUseAnotherText

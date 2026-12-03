@@ -219,7 +219,3 @@ PlayerBlackedOutText::
 DisplayRepelWoreOffText::
 	farcall RepelWoreOffScript ; offers to use another Repel
 	jp AfterDisplayingTextID
-
-RepelWoreOffText::
-	text_far _RepelWoreOffText
-	text_end
