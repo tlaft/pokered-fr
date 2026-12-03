@@ -22,7 +22,7 @@ ReadTrainer:
 	ld a, [wCurOpponent]
 	sub OPP_ID_OFFSET
 	ld b, a
-	ld hl, LeagueRematchPools
+	ld hl, .leagueRematchPools
 .findPool
 	ld a, [hli]
 	cp -1
@@ -112,7 +112,7 @@ ReadTrainer:
 
 ; 2nd League: each member picks 6 Pokémon (the Champion 5 + his starter)
 ; at random from the first stage of the strongest lines of his types
-LeagueRematchPools:
+.leagueRematchPools:
 	db LORELEI, 8
 	db SHELLDER, STARYU, SEEL, LAPRAS, JYNX, POLIWAG, SQUIRTLE, HORSEA
 	db BRUNO, 9
