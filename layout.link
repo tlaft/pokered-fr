@@ -188,6 +188,7 @@ WRAM0
 	"Party Data"
 	"Main Data"
 	"Current Box Data"
+	"Follower RAM"
 	org $df00
 	"Stack"
 VRAM

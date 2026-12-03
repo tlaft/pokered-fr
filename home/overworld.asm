@@ -8,6 +8,7 @@ EnterMap::
 	ld a, PAD_BUTTONS | PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 	call LoadMapData
+	farcall FollowerEnterMap
 	farcall ClearVariablesOnEnterMap
 	ld hl, wStatusFlags2
 	bit BIT_WILD_ENCOUNTER_COOLDOWN, [hl]
@@ -261,6 +262,7 @@ OverworldLoopLessDelay::
 	jp c, OverworldLoop
 
 .noCollision
+	farcall FollowerStartStep
 	ld a, $08
 	ld [wWalkCounter], a
 	jr .moveAhead2

@@ -2255,6 +2255,18 @@ wBoxMonNicksEnd::
 wBoxDataEnd::
 
 
+SECTION "Follower RAM", WRAM0
+
+; first party Pokémon following the player (see engine/overworld/follower_oam.asm)
+wFollowerFromX:: db
+wFollowerFromY:: db
+wFollowerToX:: db
+wFollowerToY:: db
+wFollowerGfx:: db
+wFollowerAnimCounter:: db
+wFollowerMap:: db
+
+
 SECTION "Stack", WRAM0
 
 ; the stack grows downward
