@@ -2239,6 +2239,12 @@ DisplayBagMenu:
 
 UseBagItem:
 	; either use an item from the bag or use a safari zone item
+	call CheckBattleItemAllowed
+	jr nc, .itemAllowed
+	ld hl, ItemsCantBeUsedHereText
+	call PrintText
+	jp DisplayBattleMenu
+.itemAllowed
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -2297,6 +2303,26 @@ UseBagItem:
 ItemsCantBeUsedHereText:
 	text_far _ItemsCantBeUsedHereText
 	text_end
+
+; Pokémon Reverse: no items in battle, except Poké Balls against wild
+; Pokémon (the old man's tutorial and the Safari Zone work as usual).
+; Sets carry if the item is forbidden.
+CheckBattleItemAllowed:
+	ld a, [wBattleType]
+	and a ; BATTLE_TYPE_NORMAL
+	jr nz, .allowed
+	ld a, [wIsInBattle]
+	cp 2 ; trainer battle?
+	jr z, .forbidden
+	ld a, [wCurItem]
+	cp POKE_BALL + 1 ; Master, Ultra, Great or Poké Ball?
+	jr c, .allowed
+.forbidden
+	scf
+	ret
+.allowed
+	and a
+	ret
 
 PartyMenuOrRockOrRun:
 	dec a ; was Run selected?

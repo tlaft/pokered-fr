@@ -1333,9 +1333,16 @@ ItemUseMedicine:
 	push hl
 	ld bc, MON_LEVEL
 	add hl, bc ; hl now points to level
+	push hl
+	push de
+	farcall GetBadgeLevelCap ; d = level cap
+	ld a, d
+	pop de
+	pop hl
+	ld b, a
 	ld a, [hl] ; a = level
-	cp MAX_LEVEL
-	jr z, .vitaminNoEffect ; can't raise level above 100
+	cp b
+	jr nc, .vitaminNoEffect ; can't raise level above the cap (see GetBadgeLevelCap)
 	inc a
 	ld [hl], a ; store incremented level
 	ld [wCurEnemyLevel], a
