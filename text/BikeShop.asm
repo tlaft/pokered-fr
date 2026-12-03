@@ -74,3 +74,26 @@ _BikeShopYoungsterCoolBikeText::
 	line "Ta BICYCLETTE est"
 	cont "super cool!"
 	done
+
+_BikeShopClerkSwapText::
+	text "Tu veux échanger"
+	line "ta BICYCLETTE et"
+	cont "ton SKATEBOARD?"
+	done
+
+_BikeShopSwappedText::
+	text "Et voilà! Bonne"
+	line "route!@"
+	text_end
+
+_BikeShopClerkWhichOneText::
+	text "Tu préfères une"
+	line "BICYCLETTE ou un"
+	cont "SKATEBOARD?"
+	done
+
+_BikeShopExchangedVoucherForSkateboardText::
+	text "<PLAYER> échange"
+	line "le BON contre"
+	cont "un SKATEBOARD.@"
+	text_end
