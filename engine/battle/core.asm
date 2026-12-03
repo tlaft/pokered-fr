@@ -1884,12 +1884,16 @@ DrawEnemyHUDAndHPBar:
 	ld a, [wIsInBattle]
 	dec a ; wild battle?
 	jr nz, .notOwned
+	ld a, [wPokedexNum]
+	push af
 	ld a, [wEnemyMonSpecies2]
 	ld [wPokedexNum], a
 	predef IndexToPokedex
 	ld a, [wPokedexNum]
 	dec a
 	ld c, a
+	pop af
+	ld [wPokedexNum], a
 	ld b, FLAG_TEST
 	ld hl, wPokedexOwned
 	predef FlagActionPredef
