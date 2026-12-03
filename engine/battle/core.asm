@@ -1880,6 +1880,25 @@ DrawEnemyHUDAndHPBar:
 	lb bc, 4, 12
 	call ClearScreenArea
 	callfar PlaceEnemyHUDTiles
+; wild Pokémon already caught: Poké Ball icon next to its level
+	ld a, [wIsInBattle]
+	dec a ; wild battle?
+	jr nz, .notOwned
+	ld a, [wEnemyMonSpecies2]
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_TEST
+	ld hl, wPokedexOwned
+	predef FlagActionPredef
+	ld a, c
+	and a
+	jr z, .notOwned
+	hlcoord 1, 1
+	ld [hl], $72 ; Poké Ball icon (gfx/font/font_battle_extra.png)
+.notOwned
 	ld de, wEnemyMonNick
 	hlcoord 1, 0
 	call CenterMonName
