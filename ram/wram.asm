@@ -2265,7 +2265,7 @@ wFollowerToY:: db
 wFollowerGfx:: db
 wFollowerAnimCounter:: db
 wFollowerMap:: db
-wFollowerIcon:: db ; ICON_* of the follower
+wFollowerDexNum:: db ; Pokédex number of the follower
 wFollowerFacing:: db ; FOLLOWER_FACING_* (4-direction sprites only)
 
 

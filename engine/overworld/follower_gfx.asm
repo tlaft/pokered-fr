@@ -1,11 +1,31 @@
 FollowerLoadTiles::
-; Load the party menu icon of the first party Pokémon into the
-; follower's sprite tiles (see follower_oam.asm).
+; Load the walking sprite of the first party Pokémon (or its party menu
+; icon) into the follower's sprite tiles (see follower_oam.asm).
 	xor a
 	ld [wFollowerGfx], a
 	ld a, [wPartyCount]
 	and a
 	ret z
+; Pokédex number of the first party Pokémon
+	ld a, [wPokedexNum]
+	push af
+	ld a, [wPartySpecies]
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	ld [wFollowerDexNum], a
+	pop af
+	ld [wPokedexNum], a
+	call FollowerDirectionalSprite
+	jr c, .notDirectional
+; its own walking sprite in 4 directions (gfx/followers)
+	ld a, FOLLOWER_GFX_DIRECTIONAL
+	ld [wFollowerGfx], a
+	ld a, $ff ; force loading the frame
+	ld [wFollowerFacing], a
+	jp FollowerUpdateFacing
+
+.notDirectional ; party menu icon (not a Pokémon of the Pokédex)
 	ld a, [wPokedexNum]
 	push af
 	ld a, [wPartySpecies]
@@ -18,18 +38,6 @@ FollowerLoadTiles::
 	srl a
 	cp ICON_QUADRUPED + 1
 	ret nc
-	ld [wFollowerIcon], a
-	call FollowerDirectionalSprite
-	jr c, .notDirectional
-; Pokémon with an overworld sprite in 4 directions (monster, fairy, bird, seel)
-	ld a, FOLLOWER_GFX_DIRECTIONAL
-	ld [wFollowerGfx], a
-	ld a, $ff ; force loading the frame
-	ld [wFollowerFacing], a
-	jp FollowerUpdateFacing
-
-.notDirectional
-	ld a, [wFollowerIcon]
 	push af
 ; hl = FollowerIconTiles + icon * 12
 	ld l, a
@@ -91,43 +99,61 @@ FollowerLoadTiles::
 	ret
 
 FollowerDirectionalSprite:
-; hl = overworld sprite of icon [wFollowerIcon], b = its bank
-; carry if this icon has no 4-direction sprite
-	ld a, [wFollowerIcon]
-	ld c, a
-	ld hl, FollowerDirectionalSprites
-.find
-	ld a, [hli]
-	cp -1
+; b:hl = walking sprite of Pokédex number [wFollowerDexNum]
+; carry if there is none
+	ld a, [wFollowerDexNum]
+	and a
 	jr z, .none
-	cp c
-	jr z, .found
-	inc hl
-	inc hl
-	inc hl
-	jr .find
-.none
-	scf
-	ret
-.found
+	cp NUM_POKEMON + 1
+	jr nc, .none
+	dec a
+	ld c, a
+	and %11111 ; position in its sheet of 32 Pokémon
+; hl = position * 24 tiles = position * (256 + 128) bytes
+	ld h, a
+	ld l, 0
+	srl a
+	ld d, a
+	ld a, 0
+	rra
+	ld e, a ; de = position * 128
+	add hl, de
+	ld a, c
+	swap a
+	rrca
+	and %111 ; sheet
+	ld e, a
+	add a
+	add e ; * 3
+	ld e, a
+	ld d, 0
+	push hl
+	ld hl, FollowerSheets
+	add hl, de
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	pop de
+	add hl, de
 	and a
 	ret
+.none
+	scf
+	ret
 
-FollowerDirectionalSprites:
-	db ICON_MON,   BANK(MonsterSprite)
-	dw MonsterSprite
-	db ICON_FAIRY, BANK(FairySprite)
-	dw FairySprite
-	db ICON_BIRD,  BANK(BirdSprite)
-	dw BirdSprite
-	db ICON_WATER, BANK(SeelSprite)
-	dw SeelSprite
-	db -1
+FollowerSheets:
+	db BANK(FollowerSprites001)
+	dw FollowerSprites001
+	db BANK(FollowerSprites033)
+	dw FollowerSprites033
+	db BANK(FollowerSprites065)
+	dw FollowerSprites065
+	db BANK(FollowerSprites097)
+	dw FollowerSprites097
+	db BANK(FollowerSprites129)
+	dw FollowerSprites129
 
 FollowerUpdateFacing::
 ; Turn the follower in the direction it walks: it goes to the tile the
