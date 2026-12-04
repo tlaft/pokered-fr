@@ -465,6 +465,11 @@ GenericAI:
 
 ; end of individual trainer AI routines
 
+AINoItem:
+; Pokémon Reverse: trainers don't use items either (no carry: no action taken)
+	and a
+	ret
+
 DecrementAICount:
 	ld hl, wAICount
 	dec [hl]
@@ -476,6 +481,7 @@ AIPlayRestoringSFX:
 	jp PlaySoundWaitForCurrent
 
 AIUseFullRestore:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AICureStatus
 	ld a, FULL_RESTORE
 	ld [wAIItem], a
@@ -500,18 +506,21 @@ AIUseFullRestore:
 	jr AIPrintItemUseAndUpdateHPBar
 
 AIUsePotion:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 ; enemy trainer heals his monster with a potion
 	ld a, POTION
 	ld b, 20
 	jr AIRecoverHP
 
 AIUseSuperPotion:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 ; enemy trainer heals his monster with a super potion
 	ld a, SUPER_POTION
 	ld b, 50
 	jr AIRecoverHP
 
 AIUseHyperPotion:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 ; enemy trainer heals his monster with a hyper potion
 	ld a, HYPER_POTION
 	ld b, 200
@@ -633,6 +642,7 @@ AIBattleWithdrawText:
 	text_end
 
 AIUseFullHeal:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	call AICureStatus
 	ld a, FULL_HEAL
@@ -652,6 +662,7 @@ AICureStatus:
 	farjp DrawEnemyHUDAndHPBar ; Pokémon Reverse: update the HUD
 
 AIUseXAccuracy: ; unreferenced
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	ld hl, wEnemyBattleStatus2
 	set USING_X_ACCURACY, [hl]
@@ -659,6 +670,7 @@ AIUseXAccuracy: ; unreferenced
 	jp AIPrintItemUse
 
 AIUseGuardSpec:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	ld hl, wEnemyBattleStatus2
 	set PROTECTED_BY_MIST, [hl]
@@ -666,6 +678,7 @@ AIUseGuardSpec:
 	jp AIPrintItemUse
 
 AIUseDireHit: ; unreferenced
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	ld hl, wEnemyBattleStatus2
 	set GETTING_PUMPED, [hl]
@@ -699,21 +712,25 @@ AICheckIfHPBelowFraction:
 	ret
 
 AIUseXAttack:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, ATTACK_UP1_EFFECT
 	ld a, X_ATTACK
 	jr AIIncreaseStat
 
 AIUseXDefend:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, DEFENSE_UP1_EFFECT
 	ld a, X_DEFEND
 	jr AIIncreaseStat
 
 AIUseXSpeed:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, SPEED_UP1_EFFECT
 	ld a, X_SPEED
 	jr AIIncreaseStat
 
 AIUseXSpecial:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, SPECIAL_UP1_EFFECT
 	ld a, X_SPECIAL
 	; fallthrough
