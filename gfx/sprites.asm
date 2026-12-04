@@ -71,13 +71,3 @@ AgathaSprite::           INCBIN "gfx/sprites/agatha.2bpp"
 BrunoSprite::            INCBIN "gfx/sprites/bruno.2bpp"
 LoreleiSprite::          INCBIN "gfx/sprites/lorelei.2bpp"
 SeelSprite::             INCBIN "gfx/sprites/seel.2bpp"
-
-
-SECTION "Follower Sprites", ROMX
-
-; Pokémon Reverse: 4-direction sprites (down, up, side) for the Pokémon
-; following the player, for the menu icon groups without one
-OddishSprite::            INCBIN "gfx/sprites/oddish.2bpp" ; from Pokémon Yellow
-FollowerBugSprite::       INCBIN "gfx/sprites/follower_bug.2bpp"
-FollowerSnakeSprite::     INCBIN "gfx/sprites/follower_snake.2bpp"
-FollowerQuadrupedSprite:: INCBIN "gfx/sprites/follower_quadruped.2bpp"

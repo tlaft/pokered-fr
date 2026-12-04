@@ -21,7 +21,7 @@ FollowerLoadTiles::
 	ld [wFollowerIcon], a
 	call FollowerDirectionalSprite
 	jr c, .notDirectional
-; Pokémon with a sprite in 4 directions (all icon groups but the Poké Ball and the shell)
+; Pokémon with an overworld sprite in 4 directions (monster, fairy, bird, seel)
 	ld a, FOLLOWER_GFX_DIRECTIONAL
 	ld [wFollowerGfx], a
 	ld a, $ff ; force loading the frame
@@ -127,14 +127,6 @@ FollowerDirectionalSprites:
 	dw BirdSprite
 	db ICON_WATER, BANK(SeelSprite)
 	dw SeelSprite
-	db ICON_GRASS, BANK(OddishSprite)
-	dw OddishSprite
-	db ICON_BUG,   BANK(FollowerBugSprite)
-	dw FollowerBugSprite
-	db ICON_SNAKE, BANK(FollowerSnakeSprite)
-	dw FollowerSnakeSprite
-	db ICON_QUADRUPED, BANK(FollowerQuadrupedSprite)
-	dw FollowerQuadrupedSprite
 	db -1
 
 FollowerUpdateFacing::
