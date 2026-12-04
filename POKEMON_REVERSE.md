@@ -19,9 +19,26 @@ compile, mais chaque nouveauté doit être vérifiée sur émulateur.
 | [#9](https://github.com/tlaft/pokered-fr/pull/9) | Skateboard au choix avec la Bicyclette |
 | [#10](https://github.com/tlaft/pokered-fr/pull/10) | CS sur la carte, objets interdits, niveaux plafonnés, barre d'EXP… |
 | [#11](https://github.com/tlaft/pokered-fr/pull/11) | Combat contre le Prof. Chen |
+| [#12](https://github.com/tlaft/pokered-fr/pull/12) | Régression de toutes les lignées et des dresseurs (inclut #5 et #1) |
+| [#13](https://github.com/tlaft/pokered-fr/pull/13) | « REVERSE » sur l'écran titre |
 
 Abandonné : le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
 fermée ; le code reste dans la branche `pokemon-qui-suit`).
+
+## Régression de toutes les lignées (#12)
+- Tous les Pokémon régressent **par niveau** : lignées à 3 stades au
+  **niv. 25** puis **45** (comme les starters), lignées à 2 stades au
+  **niv. 35**. Plus de pierre ni d'échange.
+- Aquali, Voltali et Pyroli redeviennent **Évoli** au niv. 35 ; la famille
+  d'Évoli garde ses propres attaques.
+- Pour les autres lignées, attaques de départ et listes d'apprentissage
+  échangées entre le premier et le dernier stade, comme les starters.
+  Conséquence : un Pokémon n'apprend pas les attaques de sa liste dont le
+  niveau est déjà passé quand il régresse (ex. Chenipan, atteint au
+  niv. 45, n'apprend rien de la liste de Papilusion).
+- **Dresseurs, champions, Conseil 4 et rival** : chaque Pokémon est au
+  stade qui correspond à son niveau. Exceptions : Miyazawa et le
+  Prof. Chen gardent leurs équipes d'origine.
 
 ## Régression des starters (#1)
 - Starters : **Dracaufeu, Tortank, Florizarre** (niv. 5).
@@ -94,6 +111,8 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   évalue le Pokédex). Son équipe d'origine inutilisée de Rouge/Bleu, au
   **niv. 100** : Tauros, Noeunoeuf, Arcanin, Léviator et le starter que
   ni le joueur ni le rival n'ont pris. Musique du combat final.
+- **Écran titre** (#13) : « REVERSE » sous le logo Pokémon, à la place de
+  « Version Rouge / Bleue ».
 - **Nom** : la ROM s'appelle **POKEMON REVERSE**, avec une page dans les
   crédits de fin (« avec l'aide de Claude (Anthropic) ») (#4).
 
@@ -114,11 +133,7 @@ Dracaufeu, Lokhlass, Ronflex, Électhor, Dracolosse).
 
 ## Reste à faire
 - **Tester en jeu** toutes les nouveautés ci-dessus.
-- **Régression des autres lignées** (pour l'instant seulement les starters),
-  y compris par pierre et par échange.
-- **Dresseurs, champions d'arène et rival** au dernier stade.
 - **Pokémon sauvages** au dernier stade (prévu à la main).
-- **Logo de l'écran titre** : affiche encore « Version Rouge / Bleue ».
 - Équilibrage : beaucoup de Pokémon commencent avec une seule attaque.
 
 ## Comment jouer
