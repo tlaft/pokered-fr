@@ -21,6 +21,8 @@ compile, mais chaque nouveauté doit être vérifiée sur émulateur.
 | [#11](https://github.com/tlaft/pokered-fr/pull/11) | Combat contre le Prof. Chen |
 | [#12](https://github.com/tlaft/pokered-fr/pull/12) | Régression de toutes les lignées et des dresseurs (inclut #5 et #1) |
 | [#13](https://github.com/tlaft/pokered-fr/pull/13) | « REVERSE » sur l'écran titre |
+| [#14](https://github.com/tlaft/pokered-fr/pull/14) | Les adversaires utilisent leurs PP, attaque au réveil |
+| [#15](https://github.com/tlaft/pokered-fr/pull/15) | Bugs de combat d'origine corrigés (inclut #14) |
 
 Abandonné : le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
 fermée ; le code reste dans la branche `pokemon-qui-suit`).
@@ -77,6 +79,16 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   - Peter : Ultralaser au lieu de Bouclier.
 - **Flash** : plus aucun Pokémon ne peut l'apprendre ; la CS05 existe
   toujours (emplacement libre). La **Grotte** n'est plus sombre (#5).
+- **PP des adversaires** (#14) : chaque attaque adverse coûte des PP
+  (gardés entre les changements de Pokémon chez les dresseurs), Lutte
+  quand il n'en reste plus, l'IA évite les attaques sans PP.
+- **Sommeil** (#14) : un Pokémon qui se réveille attaque dans le même tour
+  (joueur et adversaire) ; on choisit son attaque même endormi.
+- **Bugs de combat corrigés** (#15) : attaques à 100 % qui ratent 1 fois
+  sur 256, Puissance (×4 au lieu de ÷4), Clone à 0 PV, messages
+  d'efficacité contre les doubles types, attaques qui drainent contre un
+  Clone, Vol/Tunnel invulnérables, Soin à 255/511 PV près, Buée Noire et
+  gel, IA des Topdresseuses et d'Auguste, etc. Pas corrigé : Riposte.
 - **Bug d'origine corrigé** (#3) : un Pokémon capturé après avoir utilisé
   Morphing garde son espèce (avant, il devenait Métamorph).
 
