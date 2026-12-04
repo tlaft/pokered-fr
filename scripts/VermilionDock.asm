@@ -25,19 +25,18 @@ DEF VERMILION_DOCK_TRUCK_HALF_LEFT  EQU $17 ; dock, then the left half of the tr
 DEF VERMILION_DOCK_TRUCK_HALF_RIGHT EQU $18 ; the right half of the truck, then dock
 
 VermilionDockPushTruckScript:
-; the truck slides one step, then another, with Strength dust, then Mew
-; (hidden under it) attacks right away
+; the truck slides one step with Strength dust, then Mew (hidden under it)
+; attacks right away
 	ld a, PAD_BUTTONS | PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 	ld a, SFX_PUSH_BOULDER
 	call PlaySound
 	callfar AnimateBoulderDust
-; halfway
 	lb bc, 0, 10 ; pushed right: truck across blocks 10 and 11
 	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
-	jr nz, .gotHalfway
+	jr nz, .gotBlocks
 	lb bc, 0, 9 ; pushed left: across blocks 9 and 10
-.gotHalfway
+.gotBlocks
 	push bc
 	ld a, VERMILION_DOCK_TRUCK_HALF_LEFT
 	ld [wNewTileBlockID], a
@@ -49,10 +48,7 @@ VermilionDockPushTruckScript:
 	predef ReplaceTileBlock
 	ld c, 8
 	call DelayFrames
-	ld a, SFX_PUSH_BOULDER
-	call PlaySound
-	callfar AnimateBoulderDust
-; final position, and Mew appears
+; Mew appears
 	call VermilionDockMapLoadedScript
 	call UpdateSprites
 	ld a, SFX_CUT
@@ -126,17 +122,17 @@ VermilionDockUpdateBlocks:
 .removedShipWarp
 	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
 	jr z, .notMovedRight
-	hlowcoord 10, 0, VERMILION_DOCK_WIDTH
-	ld a, $c ; dock block
+	hlowcoord 10, 0, VERMILION_DOCK_WIDTH ; pushed one step right
+	ld a, VERMILION_DOCK_TRUCK_HALF_LEFT
 	ld [hli], a
-	ld [hl], $3 ; truck block
+	ld [hl], VERMILION_DOCK_TRUCK_HALF_RIGHT
 .notMovedRight
 	CheckEvent EVENT_VERMILION_DOCK_TRUCK_MOVED_LEFT
 	jr z, .notMovedLeft
-	hlowcoord 9, 0, VERMILION_DOCK_WIDTH
-	ld a, $3 ; truck block
+	hlowcoord 9, 0, VERMILION_DOCK_WIDTH ; pushed one step left
+	ld a, VERMILION_DOCK_TRUCK_HALF_LEFT
 	ld [hli], a
-	ld [hl], $c ; dock block
+	ld [hl], VERMILION_DOCK_TRUCK_HALF_RIGHT
 .notMovedLeft
 ; redraw the map view with the new blocks: ReplaceTileBlock redraws it
 ; if the block is on screen (the ship's place, or the truck's place)
@@ -429,6 +425,8 @@ VermilionDockTruckText:
 ; from its left or right side, to reveal Mew.
 	text_asm
 	ld hl, .OldTruckText
+	CheckEitherEventSet EVENT_VERMILION_DOCK_TRUCK_MOVED_LEFT, EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	jr nz, .print ; already pushed
 	CheckEvent EVENT_BEAT_MIYAZAWA
 	jr z, .print
 	ld hl, .NeedStrengthText
