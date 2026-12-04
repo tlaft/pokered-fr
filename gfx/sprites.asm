@@ -71,21 +71,3 @@ AgathaSprite::           INCBIN "gfx/sprites/agatha.2bpp"
 BrunoSprite::            INCBIN "gfx/sprites/bruno.2bpp"
 LoreleiSprite::          INCBIN "gfx/sprites/lorelei.2bpp"
 SeelSprite::             INCBIN "gfx/sprites/seel.2bpp"
-
-
-; Pokémon Reverse: walking sprites of the 151 Pokémon for the Pokémon following
-; the player (credits in gfx/followers/CREDITS.md)
-SECTION "Follower Sprites 001", ROMX
-FollowerSprites001:: INCBIN "gfx/followers/001-032.2bpp"
-
-SECTION "Follower Sprites 033", ROMX
-FollowerSprites033:: INCBIN "gfx/followers/033-064.2bpp"
-
-SECTION "Follower Sprites 065", ROMX
-FollowerSprites065:: INCBIN "gfx/followers/065-096.2bpp"
-
-SECTION "Follower Sprites 097", ROMX
-FollowerSprites097:: INCBIN "gfx/followers/097-128.2bpp"
-
-SECTION "Follower Sprites 129", ROMX
-FollowerSprites129:: INCBIN "gfx/followers/129-151.2bpp"
