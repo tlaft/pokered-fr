@@ -802,10 +802,52 @@ ItemUseVitamin:
 	and a
 	jp nz, ItemUseNotTime
 
+; Pokémon Reverse: healing items (HP, status, revives, drinks) can only be used
+; at the Pokémon League (Indigo Plateau, Elite Four and Champion rooms)
+; sets carry if [wCurItem] can't be used here
+CheckHealingItemAllowed:
+	ld a, [wPseudoItemID]
+	and a
+	ret nz ; Softboiled
+	ld a, [wCurMap]
+	ld hl, PokemonLeagueMaps
+	ld de, 1
+	call IsInArray
+	ccf
+	ret nc ; at the League
+	ld a, [wCurItem]
+	ld hl, HealingItems
+	ld de, 1
+	jp IsInArray
+
+PokemonLeagueMaps:
+	db INDIGO_PLATEAU_LOBBY, LORELEIS_ROOM, BRUNOS_ROOM, AGATHAS_ROOM
+	db LANCES_ROOM, CHAMPIONS_ROOM, HALL_OF_FAME
+	db -1
+
+HealingItems:
+	db ANTIDOTE, BURN_HEAL, ICE_HEAL, AWAKENING, PARLYZ_HEAL
+	db FULL_RESTORE, MAX_POTION, HYPER_POTION, SUPER_POTION, POTION
+	db FULL_HEAL, REVIVE, MAX_REVIVE, FRESH_WATER, SODA_POP, LEMONADE
+	db -1
+
+HealingOnlyAtLeagueText:
+	text "Les soins ne sont"
+	line "permis qu'à la"
+	cont "LIGUE #MON!"
+	prompt
+
 ItemUseMedicine:
 	ld a, [wPartyCount]
 	and a
 	jp z, .emptyParty
+	call CheckHealingItemAllowed ; Pokémon Reverse: healing only at the League
+	jr nc, .healingAllowed
+	ld hl, HealingOnlyAtLeagueText
+	xor a
+	ld [wActionResultOrTookBattleTurn], a ; item use failed
+	jp PrintText
+.healingAllowed
 	ld a, [wWhichPokemon]
 	push af
 	ld a, [wCurItem]
@@ -853,7 +895,7 @@ ItemUseMedicine:
 ; if using softboiled
 	ld a, [wWhichPokemon]
 	cp d ; is the pokemon trying to use softboiled on itself?
-	jr z, ItemUseMedicine ; if so, force another choice
+	jp z, ItemUseMedicine ; if so, force another choice
 .checkItemType
 	ld a, [wCurItem]
 	cp REVIVE
