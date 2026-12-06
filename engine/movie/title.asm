@@ -123,12 +123,7 @@ DisplayTitleScreen:
 	call LoadScreenTilesFromBuffer2
 	call EnableLCD
 
-IF DEF(_RED)
-	ld a, STARTER1 ; which Pokemon to show first on the title screen
-ENDC
-IF DEF(_BLUE)
-	ld a, STARTER2 ; which Pokemon to show first on the title screen
-ENDC
+	ld a, VENUSAUR ; which Pokemon to show first on the title screen (Pokémon Reverse)
 	ld [wTitleMonSpecies], a
 	call LoadTitleMonSprite
 
