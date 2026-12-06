@@ -1,7 +1,7 @@
 ; In-battle EXP bar under the player mon's HP bar (row 11, columns 10-17).
 ; Based on the pokered wiki tutorial by DannyE33, filling right to left,
 ; 2 pixels at a time, with 5 tiles taken from unused font slots.
-DEF EXP_BAR_FIRST_TILE EQU $cd ; empty; +1 = 2 pixels, ..., +4 = full
+DEF EXP_BAR_FIRST_TILE EQU $cd ; empty; +1 = 2 pixels, ..., +4 = full; +5 = end
 
 PrintEXPBar::
 	call CalcEXPBarPixelLength
@@ -31,6 +31,9 @@ DrawEXPBar:
 	ld [hld], a
 	dec c
 	jr nz, .loop
+; right end of the bar, joined to the HUD frame
+	hlcoord 18, 11
+	ld [hl], EXP_BAR_FIRST_TILE + 5
 	ret
 
 CalcEXPBarPixelLength:
@@ -231,7 +234,7 @@ AnimateEXPBar:
 .done
 	ld a, b
 	ld [wEXPBarPixelLength], a
-	ld bc, 8
+	ld bc, 9
 	hlcoord 10, 11
 	ld de, wTileMapBackup + 10 + 11 * SCREEN_WIDTH
 	call CopyData
