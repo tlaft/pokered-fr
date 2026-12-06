@@ -52,7 +52,17 @@ NuzlockeGameOver::
 	call EnableAutoTextBoxDrawing
 	ld hl, .GameOverText
 	call PrintText
+	CheckEvent EVENT_NUZLOCKE_HARDCORE
+	jp z, SoftReset
+	farcall ClearAllSRAMBanks ; true Nuzlocke: the save is erased
+	ld hl, .SaveErasedText
+	call PrintText
 	jp SoftReset
+
+.SaveErasedText:
+	text "Ta sauvegarde a"
+	line "été effacée."
+	prompt
 
 .GameOverText:
 	text "Tous tes #MON"
@@ -60,3 +70,29 @@ NuzlockeGameOver::
 
 	para "GAME OVER"
 	prompt
+
+; at the start of a new game (Oak's speech)
+NuzlockeAskHardcore::
+	ld hl, .AskText
+	call PrintText
+	call YesNoChoice
+	ld a, [wCurrentMenuItem]
+	and a
+	ret nz
+	SetEvent EVENT_NUZLOCKE_HARDCORE
+	ret
+
+.AskText:
+	text "Une dernière"
+	line "chose: ici, un"
+	cont "#MON K.O. est"
+	cont "mort pour de bon."
+
+	para "Veux-tu le mode"
+	line "NUZLOCKE extrême?"
+
+	para "Si toute ton"
+	line "équipe meurt, ta"
+	cont "sauvegarde sera"
+	cont "effacée!"
+	done
