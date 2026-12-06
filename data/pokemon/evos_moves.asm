@@ -572,7 +572,7 @@ SlowpokeEvosMoves:
 
 KadabraEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 52, ABRA
+	db EVOLVE_LEVEL, 55, ABRA
 	db 0
 ; Learnset
 	db 16, CONFUSION
@@ -584,7 +584,7 @@ KadabraEvosMoves:
 
 GravelerEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 53, GEODUDE
+	db EVOLVE_LEVEL, 55, GEODUDE
 	db 0
 ; Learnset
 	db 16, ROCK_THROW
@@ -603,7 +603,7 @@ ChanseyEvosMoves:
 
 MachokeEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 64, MACHOP
+	db EVOLVE_LEVEL, 55, MACHOP
 	db 0
 ; Learnset
 	db 20, LOW_KICK
@@ -1589,7 +1589,7 @@ MissingNo92EvosMoves:
 
 HaunterEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 47, GASTLY
+	db EVOLVE_LEVEL, 55, GASTLY
 	db 0
 ; Learnset
 	db 29, HYPNOSIS
