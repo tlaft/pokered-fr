@@ -3,8 +3,9 @@
 Hack de Pokémon Rouge et Bleu (version française) où les Pokémon commencent
 à leur dernier stade et **régressent** en montant de niveau.
 
-État au 4 décembre 2026. **Presque rien n'a été testé en jeu** : la ROM
-compile, mais chaque nouveauté doit être vérifiée sur émulateur.
+État au 6 décembre 2026. La ROM compile. Les dernières nouveautés (Random
+City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
+émulateur ; le reste doit encore être vérifié en jouant.
 
 ## Demandes de fusion
 
@@ -26,6 +27,15 @@ compile, mais chaque nouveauté doit être vérifiée sur émulateur.
 | [#16](https://github.com/tlaft/pokered-fr/pull/16) | Les dresseurs n'utilisent plus d'objets (inclut #15) |
 | [#17](https://github.com/tlaft/pokered-fr/pull/17) | Boutiques : Poké Balls, Repousses et Total Soin seulement |
 | [#18](https://github.com/tlaft/pokered-fr/pull/18) | Attaques d'origine par lignée, niveaux d'origine inversés ×1,2 (inclut #12) |
+| [#19](https://github.com/tlaft/pokered-fr/pull/19) | Mode REVERSE au choix chez le Prof. Chen après la Ligue (inclut #11) |
+| [#20](https://github.com/tlaft/pokered-fr/pull/20) | Phrases du rival quand il gagne |
+| [#21](https://github.com/tlaft/pokered-fr/pull/21) | Nuzlocke toujours actif (inclut #20) |
+| [#22](https://github.com/tlaft/pokered-fr/pull/22) | Casino : acheter 500 jetons |
+| [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
+| [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
+
+Branche à part, sans demande de fusion : `random-city` (Random City, patch
+secondaire, voir plus bas).
 
 Abandonné : le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
 fermée ; le code reste dans la branche `pokemon-qui-suit`).
@@ -73,8 +83,24 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
 - **Objets en combat** (#10, #16) : interdits contre les dresseurs ; contre
   les Pokémon sauvages, seules les Poké Balls sont permises. Les dresseurs
   n'utilisent plus d'objets non plus.
-- **Boutiques Pokémon** (#17) : seulement leurs Poké Balls, Repousses et
-  Total Soin d'origine. Le Centre commercial de Céladopole ne change pas.
+- **Soins** (#10) : les objets de soin ne s'utilisent qu'à la **Ligue**
+  (du Plateau Indigo au Hall of Fame). Les boissons ne soignent jamais :
+  elles servent seulement à l'échange sur le toit du Centre commercial
+  de Céladopole.
+- **Boutiques** (#17) : partout, seulement des **Poké Balls** et les
+  Repousses d'origine du magasin. Plateau Indigo : Poké Ball, Potion Max,
+  Total Soin, Repousse Max. Centre commercial de Céladopole (2e étage) :
+  Poké Ball et Super Repousse.
+- **Plus de Super Ball ni d'Hyper Ball** (#17) : celles cachées ou posées
+  au sol (Caverne Azurée comprise) sont devenues des Poké Balls. Restent
+  la Poké Ball et la Master Ball.
+- **Distributeurs** (#17) : 4 boissons en tout pour toute la partie
+  (2 Eau Fraîche, 1 Soda Cool, 1 Limonade). Plus de Potion dans le PC au
+  début du jeu.
+- **Nuzlocke toujours actif** (#21) : un Pokémon K.O. est mort et quitte
+  l'équipe à la fin du combat (ou après le poison). Si toute l'équipe
+  meurt : « GAME OVER », la sauvegarde est effacée et le jeu redémarre.
+  Pas de règle de première rencontre.
 - **Niveau maximum selon les badges** (#10) : 10 sans badge, puis 20, 30…
   jusqu'à 90 avec 8 badges, et 100 après la Ligue. Au plafond, plus
   d'expérience, et les Super Bonbons sont sans effet.
@@ -113,8 +139,22 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   de l'équipe connaît la CS.
 - **Repousse** : quand l'effet se termine, le jeu propose d'en utiliser
   une autre (la plus forte du sac).
-- **Barre d'expérience** sous les PV du Pokémon du joueur, en combat.
-- **Icône Poké Ball** en combat sauvage si l'espèce est déjà capturée.
+- **Barre d'expérience** sous les PV du Pokémon du joueur, en combat ;
+  elle se remplit de droite à gauche.
+- **Icône Poké Ball** ronde en combat sauvage si l'espèce est déjà capturée.
+- **Casino** (#22) : si on refuse les 50 jetons, le caissier propose
+  500 jetons pour 10 000 ¥.
+
+## Début de partie
+- **Le rival choisit en premier** (#24) : dans le labo, il prend une
+  Poké Ball au hasard (il marche jusqu'à la table puis revient), puis le
+  joueur choisit parmi les deux qui restent.
+- **Les deux autres starters** (#23), niv. 10, comme dans Jaune : Florizarre
+  par Mélanie (Azuria), Dracaufeu par Damien (Route 24), Tortank par un
+  agent à Carmin sur Mer après le Badge Foudre. La lignée choisie par le
+  joueur n'est pas proposée.
+- **Phrases du rival** (#20) : quand le joueur perd contre le rival, le
+  rival dit sa phrase de victoire.
 
 ## Après la Ligue
 - **Miyazawa et Mew** (#3) : le quai de Carmin sur Mer est rouvert (sans
@@ -130,14 +170,35 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
 - **Revanches des champions d'arène** (#6) : on peut les redéfier en leur
   parlant (sans nouveau badge ni CT). Ils tirent 6 Pokémon niv. 100 au
   premier stade dans leur type. Giovanni revient dans l'arène de Jadielle.
-- **Prof. Chen** (#11) : dans son labo, il propose un combat (sinon il
-  évalue le Pokédex). Son équipe d'origine inutilisée de Rouge/Bleu, au
+- **Prof. Chen** (#11, #19) : dans son labo, menu POKéDEX / COMBAT /
+  REVERSE. POKéDEX : il évalue le Pokédex. Son équipe d'origine inutilisée de Rouge/Bleu, au
   **niv. 100** : Tauros, Noeunoeuf, Arcanin, Léviator et le starter que
   ni le joueur ni le rival n'ont pris. Musique du combat final.
-- **Écran titre** (#13) : « REVERSE » sous le logo Pokémon, à la place de
-  « Version Rouge / Bleue ».
+  REVERSE (#19) : active ou désactive le mode Reverse à tout moment. Sans
+  le mode Reverse, les Pokémon évoluent comme dans le jeu d'origine ;
+  l'équipe et les boîtes du PC sont converties.
+- **Écran titre** (#13) : « VERSION REVERSE » en vert sous le logo
+  Pokémon, à la place de « Version Rouge / Bleue », et Florizarre est le
+  premier Pokémon affiché.
 - **Nom** : la ROM s'appelle **POKEMON REVERSE**, avec une page dans les
   crédits de fin (« avec l'aide de Claude (Anthropic) ») (#4).
+
+## Random City (patch secondaire)
+Branche `random-city`, patchs `Pokemon Reverse Random City (Rouge/Bleu).ips`.
+Ils contiennent tout Pokémon Reverse, plus :
+- **Accès** : après la Ligue, le chantier du Machoc à **Carmin sur Mer**
+  devient un immeuble dont la porte mène à Random City. Le Prof. Chen le
+  dit à la fin du Hall of Fame, et le Croupier du chantier aussi.
+- **Une nouvelle ville à chaque visite** (elle reste la même tant qu'on ne
+  retourne pas à Carmin) : hautes herbes, arbres, Centre Pokémon,
+  Boutique, 2 habitants, 5 dresseurs aux équipes au hasard.
+- **Étang** pour Surf et la pêche (Pokémon Eau au hasard ; la Super Canne
+  aussi).
+- **Mini-grotte** au hasard : entrée dans une petite colline, rochers,
+  étang, 3 dresseurs (Montagnard, Intello, Rocket), Pokémon sauvages.
+- **Niveaux** selon le plafond des badges : sauvages 8 à 3 niveaux en
+  dessous, dresseurs 5 à 1 niveaux en dessous.
+- Sortie par une petite porte avec un panneau, en haut à gauche.
 
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
@@ -146,13 +207,16 @@ complet, des objets, de l'argent et une équipe niv. 100 (Mewtwo,
 Dracaufeu, Lokhlass, Ronflex, Électhor, Dracolosse).
 
 ## Décisions en attente
-1. **CT** qui enseignent encore des attaques supprimées : Danse-Lames,
+1. **Taux de capture** plus dur ou non.
+2. **Attaques choisies à la main** pour les Champions (et peut-être le
+   Conseil 4 et le rival).
+3. **CT** qui enseignent encore des attaques supprimées : Danse-Lames,
    Cyclone, Téléport, Reflet, Protection, Clonage → les remplacer par
    quelles attaques ?
-2. **CS05** (ancienne Flash) : quelle attaque à la place ?
-3. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
-4. Ce que dit **Miyazawa** quand on le bat.
-5. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
+4. **CS05** (ancienne Flash) : quelle attaque à la place ?
+5. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
+6. Ce que dit **Miyazawa** quand on le bat.
+7. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
 
 ## Reste à faire
 - **Tester en jeu** toutes les nouveautés ci-dessus.
@@ -168,7 +232,9 @@ avec [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) :
 | `Pokemon Reverse (Rouge).ips` | Pokémon Version Rouge (France) | `47a7622fa30e6402a3891fe65b3a930bf9bd7aec` |
 | `Pokemon Reverse (Bleu).ips` | Pokémon Version Bleue (France) | `47faa910d0e073c600665bf9c83b6bd17babdf8a` |
 
-Les patchs `TEST` donnent la partie de test décrite plus haut.
+Les patchs `TEST` donnent la partie de test décrite plus haut. Les patchs
+`Random City` s'appliquent eux aussi sur la ROM d'origine, à la place du
+patch principal.
 
 Pour compiler soi-même : installer RGBDS 1.0, fusionner les branches
 voulues (toutes les demandes de fusion ouvertes, plus `version-test` pour
