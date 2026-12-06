@@ -1,6 +1,7 @@
 ; mart inventories are below
 ; they are texts
 ; Pokémon Reverse: Poké Marts only sell Poké Balls, Repels and Full Heals
+; (the Indigo Plateau keeps its healing items)
 
 ViridianMartClerkText::
 	script_mart POKE_BALL
@@ -21,7 +22,7 @@ LavenderMartClerkText::
 	script_mart GREAT_BALL, SUPER_REPEL
 
 CeladonMart2FClerk1Text::
-	script_mart GREAT_BALL, REVIVE, SUPER_REPEL, ANTIDOTE, BURN_HEAL, ICE_HEAL, AWAKENING, PARLYZ_HEAL
+	script_mart GREAT_BALL, REVIVE, SUPER_REPEL
 
 CeladonMart2FClerk2Text::
 	script_mart TM_DOUBLE_TEAM, TM_REFLECT, TM_RAZOR_WIND, TM_HORN_DRILL, TM_EGG_BOMB, TM_MEGA_PUNCH, TM_MEGA_KICK, TM_TAKE_DOWN, TM_SUBMISSION
@@ -48,4 +49,4 @@ SaffronMartClerkText::
 	script_mart GREAT_BALL, MAX_REPEL, FULL_HEAL
 
 IndigoPlateauLobbyClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL, MAX_REPEL, FULL_HEAL
+	script_mart ULTRA_BALL, GREAT_BALL, FULL_RESTORE, MAX_POTION, FULL_HEAL, REVIVE, MAX_REPEL
