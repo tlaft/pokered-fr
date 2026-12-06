@@ -802,13 +802,20 @@ ItemUseVitamin:
 	and a
 	jp nz, ItemUseNotTime
 
-; Pokémon Reverse: healing items (HP, status, revives, drinks) can only be used
-; at the Pokémon League (Indigo Plateau, Elite Four and Champion rooms)
-; sets carry if [wCurItem] can't be used here
+; Pokémon Reverse: healing items (HP, status, revives) can only be used at the
+; Pokémon League (Indigo Plateau, Elite Four and Champion rooms), and drinks
+; never heal (they're only for the trades on the Celadon roof and the guards)
+; sets carry and hl = text if [wCurItem] can't be used here
 CheckHealingItemAllowed:
 	ld a, [wPseudoItemID]
 	and a
 	ret nz ; Softboiled
+	ld a, [wCurItem]
+	ld hl, Drinks
+	ld de, 1
+	call IsInArray
+	ld hl, DrinksDontHealText
+	ret c
 	ld a, [wCurMap]
 	ld hl, PokemonLeagueMaps
 	ld de, 1
@@ -818,7 +825,9 @@ CheckHealingItemAllowed:
 	ld a, [wCurItem]
 	ld hl, HealingItems
 	ld de, 1
-	jp IsInArray
+	call IsInArray
+	ld hl, HealingOnlyAtLeagueText
+	ret
 
 PokemonLeagueMaps:
 	db INDIGO_PLATEAU_LOBBY, LORELEIS_ROOM, BRUNOS_ROOM, AGATHAS_ROOM
@@ -828,8 +837,18 @@ PokemonLeagueMaps:
 HealingItems:
 	db ANTIDOTE, BURN_HEAL, ICE_HEAL, AWAKENING, PARLYZ_HEAL
 	db FULL_RESTORE, MAX_POTION, HYPER_POTION, SUPER_POTION, POTION
-	db FULL_HEAL, REVIVE, MAX_REVIVE, FRESH_WATER, SODA_POP, LEMONADE
+	db FULL_HEAL, REVIVE, MAX_REVIVE
 	db -1
+
+Drinks:
+	db FRESH_WATER, SODA_POP, LEMONADE
+	db -1
+
+DrinksDontHealText:
+	text "Garde cette"
+	line "boisson pour un"
+	cont "échange!"
+	prompt
 
 HealingOnlyAtLeagueText:
 	text "Les soins ne sont"
@@ -843,7 +862,6 @@ ItemUseMedicine:
 	jp z, .emptyParty
 	call CheckHealingItemAllowed ; Pokémon Reverse: healing only at the League
 	jr nc, .healingAllowed
-	ld hl, HealingOnlyAtLeagueText
 	xor a
 	ld [wActionResultOrTookBattleTurn], a ; item use failed
 	jp PrintText
