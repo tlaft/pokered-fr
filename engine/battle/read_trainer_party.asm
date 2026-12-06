@@ -182,7 +182,7 @@ ReadTrainer:
 .LoopTrainerData
 	ld a, [hli]
 	and a ; have we reached the end of the trainer data?
-	jr z, .FinishUp
+	jp z, .FinishUp
 	ld [wCurPartySpecies], a
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
@@ -247,7 +247,29 @@ ReadTrainer:
 	ld a, b
 	cp RIVAL3
 	jr z, .ChampionRival
+	cp CHIEF
+	jr z, .Miyazawa
 	jr .FinishUp ; nope
+.Miyazawa ; give his whole team the moves of his Space World '97 team
+	ld hl, MiyazawaMoves
+	ld de, wEnemyMon1Moves
+	ld b, PARTY_LENGTH
+.miyazawaLoop
+	push bc
+	push de
+	ld bc, NUM_MOVES
+	call CopyData
+	pop de
+	push hl
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	pop bc
+	dec b
+	jr nz, .miyazawaLoop
+	jr .FinishUp
 .GiveTeamMoves
 	ld a, [hl]
 	ld [wEnemyMon5Moves + 2], a
@@ -293,3 +315,11 @@ ReadTrainer:
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLevel times
 	ret
+
+MiyazawaMoves:
+	db DOUBLE_TEAM, LOVELY_KISS, PSYCHIC_M, BLIZZARD   ; Jynx
+	db FLY, ICE_BEAM, BLIZZARD, DOUBLE_TEAM            ; Articuno
+	db HYPER_BEAM, BLIZZARD, BODY_SLAM, EARTHQUAKE     ; Tauros
+	db THUNDERBOLT, EXPLOSION, LIGHT_SCREEN, THUNDER_WAVE ; Electrode
+	db RECOVER, SURF, PSYCHIC_M, MINIMIZE              ; Starmie
+	db HYPER_BEAM, ROCK_SLIDE, BLIZZARD, EARTHQUAKE    ; Kangaskhan
