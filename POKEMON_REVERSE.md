@@ -34,8 +34,8 @@ City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 
-Branche à part, sans demande de fusion : `random-city` (Random City, patch
-secondaire, voir plus bas).
+Branche `random-city` (sans demande de fusion, elle contient déjà toutes
+les autres) : Random City, voir plus bas. Elle fait partie des patchs.
 
 Abandonné : le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
 fermée ; le code reste dans la branche `pokemon-qui-suit`).
@@ -183,12 +183,12 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
 - **Nom** : la ROM s'appelle **POKEMON REVERSE**, avec une page dans les
   crédits de fin (« avec l'aide de Claude (Anthropic) ») (#4).
 
-## Random City (patch secondaire)
-Branche `random-city`, patchs `Pokemon Reverse Random City (Rouge/Bleu).ips`.
-Ils contiennent tout Pokémon Reverse, plus :
+## Random City (après la Ligue)
+Branche `random-city`, incluse dans les patchs :
 - **Accès** : après la Ligue, le chantier du Machoc à **Carmin sur Mer**
   devient un immeuble dont la porte mène à Random City. Le Prof. Chen le
-  dit à la fin du Hall of Fame, et le Croupier du chantier aussi.
+  dit une seule fois, à la fin du premier Hall of Fame ; le Croupier du
+  chantier le dit aussi.
 - **Une nouvelle ville à chaque visite** (elle reste la même tant qu'on ne
   retourne pas à Carmin) : hautes herbes, arbres, Centre Pokémon,
   Boutique, 2 habitants, 5 dresseurs aux équipes au hasard.
@@ -232,10 +232,9 @@ avec [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) :
 | `Pokemon Reverse (Rouge).ips` | Pokémon Version Rouge (France) | `47a7622fa30e6402a3891fe65b3a930bf9bd7aec` |
 | `Pokemon Reverse (Bleu).ips` | Pokémon Version Bleue (France) | `47faa910d0e073c600665bf9c83b6bd17babdf8a` |
 
-Les patchs `TEST` donnent la partie de test décrite plus haut. Les patchs
-`Random City` s'appliquent eux aussi sur la ROM d'origine, à la place du
-patch principal.
+Les patchs `TEST` donnent la partie de test décrite plus haut.
 
 Pour compiler soi-même : installer RGBDS 1.0, fusionner les branches
 voulues (toutes les demandes de fusion ouvertes, plus `version-test` pour
-la version de test), puis lancer `make` (voir `INSTALL.md`).
+la version de test, et `random-city` en dernier), puis lancer `make`
+(voir `INSTALL.md`).
