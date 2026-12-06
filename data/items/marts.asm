@@ -1,6 +1,6 @@
 ; mart inventories are below
 ; they are texts
-; Pokémon Reverse: Poké Marts only sell Poké Balls and Repels
+; Pokémon Reverse: Poké Marts only sell Poké Balls, Repels and Full Heals
 
 ViridianMartClerkText::
 	script_mart POKE_BALL
@@ -36,16 +36,16 @@ CeladonMart5FClerk2Text::
 	script_mart HP_UP, PROTEIN, IRON, CARBOS, CALCIUM
 
 FuchsiaMartClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL, SUPER_REPEL
+	script_mart ULTRA_BALL, GREAT_BALL, SUPER_REPEL, FULL_HEAL
 
 UnusedMartClerkText:: ; unreferenced
 	script_mart GREAT_BALL, HYPER_POTION, SUPER_POTION, FULL_HEAL, REVIVE
 
 CinnabarMartClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL, MAX_REPEL
+	script_mart ULTRA_BALL, GREAT_BALL, MAX_REPEL, FULL_HEAL
 
 SaffronMartClerkText::
-	script_mart GREAT_BALL, MAX_REPEL
+	script_mart GREAT_BALL, MAX_REPEL, FULL_HEAL
 
 IndigoPlateauLobbyClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL, MAX_REPEL
+	script_mart ULTRA_BALL, GREAT_BALL, MAX_REPEL, FULL_HEAL
