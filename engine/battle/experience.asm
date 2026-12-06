@@ -116,7 +116,7 @@ GainExperience:
 	ld a, [hl]
 	ld [wCurSpecies], a
 	call GetMonHeader
-	ld d, MAX_LEVEL
+	call GetExpLevelCap
 	callfar CalcExperience ; get max exp
 ; compare max exp with current exp
 	ldh a, [hExperience]
@@ -151,6 +151,7 @@ GainExperience:
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	call LoadMonData
+	call AnimateEXPBar
 	pop hl
 	ld bc, MON_LEVEL - MON_EXP
 	add hl, bc
@@ -160,6 +161,7 @@ GainExperience:
 	ld a, [hl] ; current level
 	cp d
 	jp z, .nextMon ; if level didn't change, go to next mon
+	call KeepEXPBarFull
 	ld a, [wCurEnemyLevel]
 	push af
 	push hl
@@ -245,6 +247,7 @@ GainExperience:
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	call LoadMonData
+	call AnimateEXPBarAgain
 	ld d, LEVEL_UP_STATS_BOX
 	callfar PrintStatsBox
 	call WaitForTextScrollButtonPress
@@ -370,3 +373,40 @@ GrewLevelText:
 	text_far _GrewLevelText
 	sound_level_up
 	text_end
+
+; Pokémon Reverse: the level a mon can't go past is 10 more per badge
+; (10 with no badge, 90 with all 8), and 100 after the Hall of Fame.
+; Returns it in d.
+GetBadgeLevelCap::
+	ld d, MAX_LEVEL
+	ld a, [wNumHoFTeams]
+	and a
+	ret nz
+	ld d, 10
+	ld a, [wObtainedBadges]
+.countBadges
+	srl a
+	jr nc, .noBadge
+	ld e, a
+	ld a, d
+	add 10
+	ld d, a
+	ld a, e
+.noBadge
+	and a
+	jr nz, .countBadges
+	ret
+
+; d = level the exp of party mon [wWhichPokemon] can't go past: the badge
+; level cap, but never below the mon's current level
+GetExpLevelCap:
+	call GetBadgeLevelCap
+	ld a, [wWhichPokemon]
+	ld hl, wPartyMon1Level
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld a, [hl]
+	cp d
+	ret c
+	ld d, a
+	ret
