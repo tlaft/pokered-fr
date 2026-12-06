@@ -1,7 +1,8 @@
 ; Pokémon Reverse: Nuzlocke mode (always on)
 ; - a Pokémon that faints is dead: it leaves the party after the battle
 ;   (or right away if it faints from poison outside of battle);
-; - if the whole party dies, it's game over (back to the title screen).
+; - if the whole party dies, it's game over: the save is erased and the game
+;   goes back to the title screen.
 ; The first battle against the rival in Oak's lab doesn't count.
 
 NuzlockeRemoveDeadMons::
@@ -52,17 +53,8 @@ NuzlockeGameOver::
 	call EnableAutoTextBoxDrawing
 	ld hl, .GameOverText
 	call PrintText
-	CheckEvent EVENT_NUZLOCKE_HARDCORE
-	jp z, SoftReset
-	farcall ClearAllSRAMBanks ; true Nuzlocke: the save is erased
-	ld hl, .SaveErasedText
-	call PrintText
+	farcall ClearAllSRAMBanks ; the save is erased
 	jp SoftReset
-
-.SaveErasedText:
-	text "Ta sauvegarde a"
-	line "été effacée."
-	prompt
 
 .GameOverText:
 	text "Tous tes #MON"
@@ -70,19 +62,3 @@ NuzlockeGameOver::
 
 	para "GAME OVER"
 	prompt
-
-; at the start of a new game (Oak's speech)
-NuzlockeAskHardcore::
-	ld hl, .AskText
-	call PrintText
-	call YesNoChoice
-	ld a, [wCurrentMenuItem]
-	and a
-	ret nz
-	SetEvent EVENT_NUZLOCKE_HARDCORE
-	ret
-
-.AskText:
-	text "Veux-tu le mode"
-	line "NUZLOCKE extrême?"
-	done

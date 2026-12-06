@@ -111,7 +111,6 @@ OakSpeech:
 	jr nz, .next
 	ld hl, OakSpeechText3
 	call PrintText
-	farcall NuzlockeAskHardcore ; Pokémon Reverse
 .next
 	ldh a, [hLoadedROMBank]
 	push af
