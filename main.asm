@@ -359,3 +359,8 @@ INCLUDE "engine/items/tm_prices.asm"
 SECTION "Prof Oak Battle", ROMX
 
 INCLUDE "engine/events/prof_oak_battle.asm"
+
+
+SECTION "Reverse Mode", ROMX
+
+INCLUDE "engine/events/reverse_mode.asm"
