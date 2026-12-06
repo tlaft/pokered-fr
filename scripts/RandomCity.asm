@@ -11,7 +11,6 @@ DEF RC_BLOCK_GROUND EQU $0a
 DEF RC_BLOCK_GRASS  EQU $0b
 DEF RC_BLOCK_TREE   EQU $0f
 DEF RC_BLOCK_PATH   EQU $01 ; kept free (no people on it)
-DEF RC_BLOCK_WATER  EQU $43
 DEF RC_BLOCK_CAVE   EQU $06 ; entrance in the bottom-left square
 
 DEF RC_CAVE_FLOOR   EQU $01 ; CAVERN tileset
@@ -348,18 +347,46 @@ RandomCityGenerate::
 	ld a, [wRCCenterX]
 	call RandomCitySetDoorWarp
 
-; the cave entrance above the corridor (row 3), on a free cell
+; the cave: a small rocky hill (3x2 blocks, rows 2 and 3) above the corridor,
+; the entrance in the middle of its bottom row
 .pickCave
-	ld a, RANDOM_CITY_WIDTH - 3
+	ld a, 5
 	call RandomCityRandRange
-	add 2 ; x = 2 to 8
+	add 2 ; x = 2 to 6
 	ld b, a
-	ld c, 3
-	call RandomCityGetBlock
-	cp RC_BLOCK_PATH
-	jr z, .pickCave
+	ld c, 2
+	ld e, 3 ; columns
+.checkCaveColumn
+	call .isFree
+	jr nz, .pickCave
+	inc c
+	call .isFree
+	jr nz, .pickCave
+	dec c
+	inc b
+	dec e
+	jr nz, .checkCaveColumn
+	dec b
+	dec b
+	dec b
+	ld a, $3e
+	call RandomCitySetBlock
+	inc b
+	ld a, $3f
+	call RandomCitySetBlock
+	inc b
+	ld a, $3b
+	call RandomCitySetBlock
+	inc c
+	ld a, $25
+	call RandomCitySetBlock
+	dec b
 	ld a, RC_BLOCK_CAVE
 	call RandomCitySetBlock
+	dec b
+	ld a, $24
+	call RandomCitySetBlock
+	inc b
 	ld hl, wWarpEntries + 7 * 4 ; warp 8
 	ld a, 3 * 2 + 1
 	ld [hli], a
@@ -367,30 +394,43 @@ RandomCityGenerate::
 	add a
 	ld [hl], a
 
-; a small pond just below the corridor (row 5), for SURF and fishing
+; a small pond (2x2 blocks, rows 5 and 6) just below the corridor, for SURF
+; and fishing
 	ld e, 30 ; tries
 .pickPond
 	dec e
-	jr z, .noPond
+	jr z, .pondDone
 	ld a, RANDOM_CITY_WIDTH - 3
 	call RandomCityRandRange
 	inc a ; x = 1 to 7
 	ld b, a
 	ld c, 5
-	call .isFreeForPond
+	call .isFree
 	jr nz, .pickPond
 	inc b
-	call .isFreeForPond
+	call .isFree
 	jr nz, .pickPond
-	ld a, RC_BLOCK_WATER
+	inc c
+	call .isFree
+	jr nz, .pickPond
+	dec b
+	call .isFree
+	jr nz, .pickPond
+	ld a, $65
+	call RandomCitySetBlock
+	inc b
+	ld a, $64
+	call RandomCitySetBlock
+	dec c
+	ld a, $1e
 	call RandomCitySetBlock
 	dec b
-	ld a, RC_BLOCK_WATER
+	ld a, $1d
 	call RandomCitySetBlock
-.noPond
 	jr .pondDone
 
-.isFreeForPond
+; z if the block at b, c can be replaced (ground, grass or tree)
+.isFree
 	call RandomCityGetBlock
 	cp RC_BLOCK_GROUND
 	ret z
