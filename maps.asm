@@ -1219,3 +1219,11 @@ INCLUDE "data/maps/headers/AgathasRoom.asm"
 INCLUDE "scripts/AgathasRoom.asm"
 INCLUDE "data/maps/objects/AgathasRoom.asm"
 AgathasRoom_Blocks: INCBIN "maps/AgathasRoom.blk"
+
+
+SECTION "Random City", ROMX
+
+INCLUDE "data/maps/headers/RandomCity.asm"
+INCLUDE "data/maps/objects/RandomCity.asm"
+RandomCity_Blocks: INCBIN "maps/RandomCity.blk"
+INCLUDE "scripts/RandomCity.asm"

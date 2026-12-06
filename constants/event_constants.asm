@@ -792,6 +792,18 @@ DEF INDIGO_PLATEAU_EVENTS_END EQU const_value - 1
 	const_skip 8
 	const EVENT_BEAT_ARTICUNO
 
+; Pokémon Reverse: RANDOM CITY
+	const_next $9E0
+	const EVENT_RANDOM_CITY_VISIT ; reset when going back to Viridian City
+	const_next $9E9
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_0
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_1
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_2
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_3
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_4
+	const_next $9F0
+	const EVENT_RANDOM_CITY_SEED ; 16 bits ($9F0-$9FF): the town of this visit
+
 ; End of events
 	const_next $A00
 DEF NUM_EVENTS EQU const_value

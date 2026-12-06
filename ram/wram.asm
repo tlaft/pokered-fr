@@ -1940,7 +1940,7 @@ wToggleableObjectList:: ds 16 * 2 + 1
 wGameProgressFlags::
 wOaksLabCurScript:: db
 wPalletTownCurScript:: db
-	ds 1
+wRandomCityCurScript:: db
 wBluesHouseCurScript:: db
 wViridianCityCurScript:: db
 wPlayerOnSkateboard:: db ; nz: riding the skateboard instead of the bicycle
