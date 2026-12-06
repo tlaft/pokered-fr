@@ -55,6 +55,7 @@ RandomCity_TextPointers:
 	dw_const RandomCityFisherText,       TEXT_RANDOMCITY_FISHER
 	dw_const RandomCityNPC1Text,         TEXT_RANDOMCITY_NPC1
 	dw_const RandomCityNPC2Text,         TEXT_RANDOMCITY_NPC2
+	dw_const RandomCitySignText,         TEXT_RANDOMCITY_SIGN
 
 RandomCityTrainerHeaders:
 	def_trainers
@@ -111,6 +112,11 @@ RandomCityEndBattleText:
 RandomCityAfterBattleText:
 	text "Reviens demain,"
 	line "tout aura changé!"
+	done
+
+RandomCitySignText:
+	text "Sortie vers"
+	line "BOURG PALETTE"
 	done
 
 RandomCityNPC1Text:
@@ -186,7 +192,7 @@ RandomCityPrintNPCText:
 .Phrase8:
 	text "La sortie vers"
 	line "BOURG PALETTE est"
-	cont "la maison en haut"
+	cont "la porte en haut"
 	cont "à gauche."
 	done
 
@@ -203,13 +209,13 @@ RandomCityPalletFix::
 	cp 3
 	ret nz
 	ld a, [wXCoord]
-	cp 3
+	cp 2
 	ret nz
 	ld a, 5
 	ld [wYCoord], a
-	ld a, 17
+	ld a, 18
 	ld [wXCoord], a
-	ld hl, wOverworldMap + 7 + PALLET_TOWN_WIDTH + (PALLET_TOWN_WIDTH + 6) * (5 / 2) + 17 / 2
+	ld hl, wOverworldMap + 7 + PALLET_TOWN_WIDTH + (PALLET_TOWN_WIDTH + 6) * (5 / 2) + 18 / 2
 	ld a, l
 	ld [wCurrentTileBlockMapViewPointer], a
 	ld a, h
@@ -277,10 +283,10 @@ RandomCityGenerate::
 
 ; exit house (fixed) and the path from its door to the corridor
 	lb bc, 1, 1
-	ld a, $02
+	ld a, $66 ; small door
 	call RandomCitySetBlock
 	lb bc, 2, 1
-	ld a, $03
+	ld a, $08 ; sign
 	call RandomCitySetBlock
 	lb bc, 1, 2
 	ld a, RC_BLOCK_PATH
@@ -453,7 +459,7 @@ RandomCityGenerate::
 	cp 5
 	jr nz, .notFromPallet
 	ld a, [wXCoord]
-	cp 17
+	cp 18
 	jr nz, .notFromPallet
 	ld hl, wWarpEntries
 	jr .movePlayer

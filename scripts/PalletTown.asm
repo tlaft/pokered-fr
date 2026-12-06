@@ -159,6 +159,7 @@ PalletTown_TextPointers:
 	dw_const PalletTownSignText,             TEXT_PALLETTOWN_SIGN
 	dw_const PalletTownPlayersHouseSignText, TEXT_PALLETTOWN_PLAYERSHOUSE_SIGN
 	dw_const PalletTownRivalsHouseSignText,  TEXT_PALLETTOWN_RIVALSHOUSE_SIGN
+	dw_const PalletTownRandomCitySignText,   TEXT_PALLETTOWN_RANDOM_CITY_SIGN
 
 PalletTownOakText:
 	text_asm
@@ -203,6 +204,11 @@ PalletTownFisherText:
 PalletTownOaksLabSignText:
 	text_far _PalletTownOaksLabSignText
 	text_end
+
+PalletTownRandomCitySignText:
+	text "Vous accédez à"
+	line "RANDOM CITY"
+	done
 
 PalletTownSignText:
 	text_far _PalletTownSignText
