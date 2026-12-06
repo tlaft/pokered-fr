@@ -23,24 +23,32 @@ compile, mais chaque nouveauté doit être vérifiée sur émulateur.
 | [#13](https://github.com/tlaft/pokered-fr/pull/13) | « REVERSE » sur l'écran titre |
 | [#14](https://github.com/tlaft/pokered-fr/pull/14) | Les adversaires utilisent leurs PP, attaque au réveil |
 | [#15](https://github.com/tlaft/pokered-fr/pull/15) | Bugs de combat d'origine corrigés (inclut #14) |
+| [#16](https://github.com/tlaft/pokered-fr/pull/16) | Les dresseurs n'utilisent plus d'objets (inclut #15) |
+| [#17](https://github.com/tlaft/pokered-fr/pull/17) | Boutiques : Poké Balls, Repousses et Total Soin seulement |
+| [#18](https://github.com/tlaft/pokered-fr/pull/18) | Attaques d'origine par lignée, niveaux d'origine inversés ×1,2 (inclut #12) |
 
 Abandonné : le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
 fermée ; le code reste dans la branche `pokemon-qui-suit`).
 
-## Régression de toutes les lignées (#12)
-- Tous les Pokémon régressent **par niveau** : lignées à 3 stades au
-  **niv. 25** puis **45** (comme les starters), lignées à 2 stades au
-  **niv. 35**. Plus de pierre ni d'échange.
-- Aquali, Voltali et Pyroli redeviennent **Évoli** au niv. 35 ; la famille
-  d'Évoli garde ses propres attaques.
-- Pour les autres lignées, attaques de départ et listes d'apprentissage
-  échangées entre le premier et le dernier stade, comme les starters.
-  Conséquence : un Pokémon n'apprend pas les attaques de sa liste dont le
-  niveau est déjà passé quand il régresse (ex. Chenipan, atteint au
-  niv. 45, n'apprend rien de la liste de Papilusion).
-- **Dresseurs, champions, Conseil 4 et rival** : chaque Pokémon est au
-  stade qui correspond à son niveau. Exceptions : Miyazawa et le
-  Prof. Chen gardent leurs équipes d'origine.
+## Régression de toutes les lignées (#12, #18)
+- Seule l'**apparence** est inversée : on commence avec l'apparence du
+  dernier stade, puis le Pokémon régresse.
+- **Niveaux** : ceux du jeu d'origine, inversés, avec le même
+  multiplicateur ×1,2 pour tous. Le dernier stade régresse au niveau de
+  la première évolution d'origine ×1,2, le stade du milieu au niveau de
+  la seconde ×1,2. Exemples : Dracaufeu → Reptincelle au niv. 19,
+  Reptincelle → Salamèche au niv. 43 ; Léviator → Magicarpe au niv. 24.
+- Anciennes évolutions **par échange** (Alakazam, Mackogneur, Grolem,
+  Ectoplasma) : la seconde régression se fait au **niv. 55**.
+- Anciennes évolutions **par pierre** : au niveau qui suit la dernière
+  attaque de la pré-évolution, ×1,2 (ex. Raichu → Pikachu au niv. 53).
+- Aquali, Voltali et Pyroli → Évoli au **niv. 42**.
+- **Attaques** : tous les stades d'une lignée apprennent les attaques de
+  la lignée d'origine selon le niveau (Dracaufeu niv. 9 apprend Flammèche
+  comme Salamèche). Aucune attaque n'est ratée en régressant. La famille
+  d'Évoli garde ses attaques.
+- **Dresseurs, champions, Conseil 4 et rival** : chaque Pokémon a le stade
+  qui correspond à son niveau. Exceptions : Miyazawa et le Prof. Chen.
 
 ## Régression des starters (#1)
 - Starters : **Dracaufeu, Tortank, Florizarre** (niv. 5).
@@ -62,8 +70,11 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   attaques sans effet presque jamais utilisées ; statuts (Poudre Dodo,
   Toxik, Onde Folie, Vampigraine...) seulement s'ils servent ; soins
   sous la moitié des PV.
-- **Objets en combat** (#10) : interdits contre les dresseurs ; contre les
-  Pokémon sauvages, seules les Poké Balls sont permises.
+- **Objets en combat** (#10, #16) : interdits contre les dresseurs ; contre
+  les Pokémon sauvages, seules les Poké Balls sont permises. Les dresseurs
+  n'utilisent plus d'objets non plus.
+- **Boutiques Pokémon** (#17) : seulement leurs Poké Balls, Repousses et
+  Total Soin d'origine. Le Centre commercial de Céladopole ne change pas.
 - **Niveau maximum selon les badges** (#10) : 10 sans badge, puis 20, 30…
   jusqu'à 90 avec 8 badges, et 100 après la Ligue. Au plafond, plus
   d'expérience, et les Super Bonbons sont sans effet.
