@@ -1,5 +1,5 @@
 ; In-battle EXP bar under the player mon's HP bar (row 11, columns 10-17).
-; Based on the pokered wiki tutorial by DannyE33, filling left to right,
+; Based on the pokered wiki tutorial by DannyE33, filling right to left,
 ; 2 pixels at a time, with 5 tiles taken from unused font slots.
 DEF EXP_BAR_FIRST_TILE EQU $cd ; empty; +1 = 2 pixels, ..., +4 = full
 
@@ -14,7 +14,7 @@ PrintEXPBar::
 DrawEXPBar:
 	srl a ; units of 2 pixels
 	ld b, a
-	hlcoord 10, 11
+	hlcoord 17, 11 ; Pokémon Reverse: the bar fills from right to left
 	ld c, 8
 .loop
 	ld a, b
@@ -28,7 +28,7 @@ DrawEXPBar:
 	ld b, 0
 .writeTile
 	add EXP_BAR_FIRST_TILE
-	ld [hli], a
+	ld [hld], a
 	dec c
 	jr nz, .loop
 	ret
