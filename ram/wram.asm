@@ -2262,3 +2262,4 @@ SECTION "Stack", WRAM0
 wStack:: db
 
 ENDSECTION
+
