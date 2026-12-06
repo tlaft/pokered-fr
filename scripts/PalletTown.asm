@@ -1,4 +1,5 @@
 PalletTown_Script:
+	ResetEvent EVENT_RANDOM_CITY_VISIT ; a new RANDOM CITY next time
 	CheckEvent EVENT_GOT_POKEBALLS_FROM_OAK
 	jr z, .next
 	SetEvent EVENT_PALLET_AFTER_GETTING_POKEBALLS

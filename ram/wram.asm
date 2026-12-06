@@ -1944,7 +1944,7 @@ wRandomCityCurScript:: db
 wBluesHouseCurScript:: db
 wViridianCityCurScript:: db
 wPlayerOnSkateboard:: db ; nz: riding the skateboard instead of the bicycle
-	ds 1
+wRandomCaveCurScript:: db
 wPewterCityCurScript:: db
 wRoute3CurScript:: db
 wRoute4CurScript:: db

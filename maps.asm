@@ -1226,4 +1226,7 @@ SECTION "Random City", ROMX
 INCLUDE "data/maps/headers/RandomCity.asm"
 INCLUDE "data/maps/objects/RandomCity.asm"
 RandomCity_Blocks: INCBIN "maps/RandomCity.blk"
+INCLUDE "data/maps/headers/RandomCave.asm"
+INCLUDE "data/maps/objects/RandomCave.asm"
+RandomCave_Blocks: INCBIN "maps/RandomCave.blk"
 INCLUDE "scripts/RandomCity.asm"

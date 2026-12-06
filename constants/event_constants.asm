@@ -794,7 +794,10 @@ DEF INDIGO_PLATEAU_EVENTS_END EQU const_value - 1
 
 ; Pokémon Reverse: RANDOM CITY
 	const_next $9E0
-	const EVENT_RANDOM_CITY_VISIT ; reset when going back to Viridian City
+	const EVENT_RANDOM_CITY_VISIT ; reset when going back to Pallet Town
+	const EVENT_BEAT_RANDOM_CAVE_TRAINER_0
+	const EVENT_BEAT_RANDOM_CAVE_TRAINER_1
+	const EVENT_BEAT_RANDOM_CAVE_TRAINER_2
 	const_next $9E9
 	const EVENT_BEAT_RANDOM_CITY_TRAINER_0
 	const EVENT_BEAT_RANDOM_CITY_TRAINER_1

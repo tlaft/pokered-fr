@@ -17,7 +17,10 @@ ReadTrainer:
 ; Pokémon Reverse: random teams in RANDOM CITY
 	ld a, [wCurMap]
 	cp RANDOM_CITY
+	jr z, .randomCity
+	cp RANDOM_CAVE
 	jr nz, .notRandomCity
+.randomCity
 	farcall RandomCityTrainerParty
 	jp .FinishUp
 .notRandomCity

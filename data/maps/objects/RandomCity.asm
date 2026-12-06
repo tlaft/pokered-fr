@@ -11,13 +11,14 @@ RandomCity_Object:
 	db $f ; border block
 
 	def_warp_events
-	warp_event  3,  3, VIRIDIAN_CITY, 6 ; exit house (fixed)
-	warp_event  5,  1, VIRIDIAN_CITY, 6 ; unused (in the trees)
-	warp_event  7,  1, VIRIDIAN_CITY, 6 ; unused
-	warp_event  9,  1, VIRIDIAN_CITY, 6 ; unused
+	warp_event  3,  3, PALLET_TOWN, 4 ; exit house (fixed)
+	warp_event  5,  1, PALLET_TOWN, 4 ; unused (in the trees)
+	warp_event  7,  1, PALLET_TOWN, 4 ; unused
+	warp_event  9,  1, PALLET_TOWN, 4 ; unused
 	warp_event  1,  1, PEWTER_MART, 1 ; MART door, moved at random (warp 5)
-	warp_event 11,  1, VIRIDIAN_CITY, 6 ; unused
+	warp_event 11,  1, PALLET_TOWN, 4 ; unused
 	warp_event  3,  1, PEWTER_POKECENTER, 1 ; POKECENTER door, moved at random (warp 7)
+	warp_event 12,  1, RANDOM_CAVE, 1 ; cave entrance, moved at random (warp 8)
 
 	def_bg_events
 

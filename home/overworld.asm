@@ -1012,9 +1012,13 @@ LoadTileBlockMap::
 	ld a, [wCurMap]
 	cp RANDOM_CITY
 	jr z, .randomCity
-	dec a
+	cp RANDOM_CAVE
+	jr z, .randomCave
+	and a ; PALLET_TOWN?
 	ret nz
-	farjp RandomCityViridianFix
+	farjp RandomCityPalletFix
+.randomCave
+	farjp RandomCaveGenerate
 .randomCity
 	farjp RandomCityGenerate
 

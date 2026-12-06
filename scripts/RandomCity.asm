@@ -11,6 +11,13 @@ DEF RC_BLOCK_GROUND EQU $0a
 DEF RC_BLOCK_GRASS  EQU $0b
 DEF RC_BLOCK_TREE   EQU $0f
 DEF RC_BLOCK_PATH   EQU $01 ; kept free (no people on it)
+DEF RC_BLOCK_WATER  EQU $43
+DEF RC_BLOCK_CAVE   EQU $06 ; entrance in the bottom-left square
+
+DEF RC_CAVE_FLOOR   EQU $01 ; CAVERN tileset
+DEF RC_CAVE_ROCKS   EQU $7d
+DEF RC_CAVE_WATER   EQU $76
+DEF RC_CAVE_EXIT    EQU $24
 
 ; scratch (only used while the map is being made)
 DEF wRCState  EQUS "wBuffer"
@@ -20,6 +27,8 @@ DEF wRCCenterY EQUS "wBuffer + 3"
 DEF wRCMartX  EQUS "wBuffer + 4"
 DEF wRCMartY  EQUS "wBuffer + 5"
 DEF wRCCount  EQUS "wBuffer + 6"
+DEF wRCTotal  EQUS "wBuffer + 7"
+DEF wRCMode   EQUS "wBuffer + 8" ; 0: town, 1: cave
 
 DEF RANDOM_CITY_SEED_ADDR EQUS "(wEventFlags + EVENT_RANDOM_CITY_SEED / 8)"
 
@@ -138,8 +147,10 @@ RandomCityPrintNPCText:
 	done
 
 .Phrase2:
-	text "Hier, il y avait"
-	line "un lac ici..."
+	text "La grotte n'est"
+	line "jamais la même."
+	cont "Des dresseurs s'y"
+	cont "cachent!"
 	done
 
 .Phrase3:
@@ -175,25 +186,31 @@ RandomCityPrintNPCText:
 
 .Phrase8:
 	text "La sortie vers"
-	line "JADIELLE est la"
-	cont "maison en haut à"
-	cont "gauche."
+	line "BOURG PALETTE est"
+	cont "la maison en haut"
+	cont "à gauche."
 	done
 
-; back in Viridian City from RANDOM CITY: put the player at the gatehouse door
+; back in Pallet Town from RANDOM CITY: put the player at the gatehouse door
 ; (outdoor to outdoor warp: the position is still the one in RANDOM CITY)
-RandomCityViridianFix::
+RandomCityPalletFix::
+	ld a, [wDestinationWarpID]
+	cp $ff
+	ret z
+	ld a, [wLastMap]
+	cp RANDOM_CITY
+	ret nz
 	ld a, [wYCoord]
 	cp 3
 	ret nz
 	ld a, [wXCoord]
 	cp 3
 	ret nz
-	ld a, 19
+	ld a, 5
 	ld [wYCoord], a
-	ld a, 37
+	ld a, 17
 	ld [wXCoord], a
-	ld hl, wOverworldMap + 7 + VIRIDIAN_CITY_WIDTH + (VIRIDIAN_CITY_WIDTH + 6) * (19 / 2) + 37 / 2
+	ld hl, wOverworldMap + 7 + PALLET_TOWN_WIDTH + (PALLET_TOWN_WIDTH + 6) * (5 / 2) + 17 / 2
 	ld a, l
 	ld [wCurrentTileBlockMapViewPointer], a
 	ld a, h
@@ -219,6 +236,10 @@ RandomCityGenerate::
 	ld hl, wEventFlags + EVENT_BEAT_RANDOM_CITY_TRAINER_0 / 8
 	ld a, [hl]
 	and ~(%11111 << (EVENT_BEAT_RANDOM_CITY_TRAINER_0 % 8))
+	ld [hl], a
+	ld hl, wEventFlags + EVENT_BEAT_RANDOM_CAVE_TRAINER_0 / 8
+	ld a, [hl]
+	and ~(%111 << (EVENT_BEAT_RANDOM_CAVE_TRAINER_0 % 8))
 	ld [hl], a
 .gotSeed
 	ld a, [RANDOM_CITY_SEED_ADDR]
@@ -327,18 +348,77 @@ RandomCityGenerate::
 	ld a, [wRCCenterX]
 	call RandomCitySetDoorWarp
 
+; the cave entrance above the corridor (row 3), on a free cell
+.pickCave
+	ld a, RANDOM_CITY_WIDTH - 3
+	call RandomCityRandRange
+	add 2 ; x = 2 to 8
+	ld b, a
+	ld c, 3
+	call RandomCityGetBlock
+	cp RC_BLOCK_PATH
+	jr z, .pickCave
+	ld a, RC_BLOCK_CAVE
+	call RandomCitySetBlock
+	ld hl, wWarpEntries + 7 * 4 ; warp 8
+	ld a, 3 * 2 + 1
+	ld [hli], a
+	ld a, b
+	add a
+	ld [hl], a
+
+; a small pond just below the corridor (row 5), for SURF and fishing
+	ld e, 30 ; tries
+.pickPond
+	dec e
+	jr z, .noPond
+	ld a, RANDOM_CITY_WIDTH - 3
+	call RandomCityRandRange
+	inc a ; x = 1 to 7
+	ld b, a
+	ld c, 5
+	call .isFreeForPond
+	jr nz, .pickPond
+	inc b
+	call .isFreeForPond
+	jr nz, .pickPond
+	ld a, RC_BLOCK_WATER
+	call RandomCitySetBlock
+	dec b
+	ld a, RC_BLOCK_WATER
+	call RandomCitySetBlock
+.noPond
+	jr .pondDone
+
+.isFreeForPond
+	call RandomCityGetBlock
+	cp RC_BLOCK_GROUND
+	ret z
+	cp RC_BLOCK_GRASS
+	ret z
+	cp RC_BLOCK_TREE
+	ret
+
+.pondDone
 ; coming out of the MART or the POKéMON CENTER: the warp position from the
 ; map data is a dummy one in the trees, put the player in front of the door
+	ld a, [wDestinationWarpID]
+	cp $ff
+	jr z, .playerOK ; not after a warp (after a battle...)
+; coming from Pallet Town (outdoor to outdoor warp: the position is not set)
+	ld a, [wLastMap]
+	and a ; PALLET_TOWN?
+	jr nz, .notFromPallet
 	ld a, [wYCoord]
-	cp 19
-	jr nz, .notFromViridian
-; coming from Viridian City (outdoor to outdoor warp: the position is not set)
+	cp 5
+	jr nz, .notFromPallet
 	ld a, [wXCoord]
-	cp 37
-	jr nz, .playerOK
+	cp 17
+	jr nz, .notFromPallet
 	ld hl, wWarpEntries
 	jr .movePlayer
-.notFromViridian
+.notFromPallet
+	ld a, [wYCoord]
 	cp 1
 	jr nz, .playerOK
 	ld a, [wXCoord]
@@ -347,6 +427,9 @@ RandomCityGenerate::
 	jr z, .movePlayer
 	ld hl, wWarpEntries + 6 * 4
 	cp 3
+	jr z, .movePlayer
+	ld hl, wWarpEntries + 7 * 4
+	cp 12 ; (x even like the cave entrance: same sub-block)
 	jr nz, .playerOK
 .movePlayer
 	ld a, [hli]
@@ -375,21 +458,38 @@ RandomCityGenerate::
 .playerOK
 
 ; people: on random ground or grass blocks, away from the doors
-	ld hl, wSpriteStateData2 + SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
+	xor a
+	ld [wRCMode], a
 	ld a, 7
+	call RandomCityPlacePeople
+
+; wild Pokémon in the tall grass and in the pond
+	ld b, 25
+	jp RandomCityFillWild
+
+; a = number of people (sprites 1 to a), wRCMode: 0 = town, 1 = cave
+RandomCityPlacePeople:
 	ld [wRCCount], a
+	ld [wRCTotal], a
+	ld hl, wSpriteStateData2 + SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
 .personLoop
 	push hl
 .pickPlace
-	ld a, RANDOM_CITY_WIDTH - 2
+	ldh a, [hMapWidth]
+	sub 2
 	call RandomCityRandRange
 	inc a
 	ld b, a
-	ld a, RANDOM_CITY_HEIGHT - 2
+	ld a, [wCurMapHeight]
+	sub 2
 	call RandomCityRandRange
 	inc a
 	ld c, a
-; not on the corridor row (people must not block the way) nor near the exit
+	ld a, [wRCMode]
+	and a
+	jr nz, .cave
+; town: not on the corridor row (people must not block the way) nor near the exit
+	ld a, c
 	cp 4
 	jr z, .pickPlace
 	ld a, b
@@ -399,6 +499,18 @@ RandomCityGenerate::
 	cp RC_BLOCK_GROUND
 	jr z, .placeOK
 	cp RC_BLOCK_GRASS
+	jr nz, .pickPlace
+	jr .placeOK
+.cave
+; cave: not on the middle row and column (the way from the exit)
+	ld a, c
+	cp 3
+	jr z, .pickPlace
+	ld a, b
+	cp 3
+	jr z, .pickPlace
+	call RandomCityGetBlock
+	cp RC_CAVE_FLOOR
 	jr nz, .pickPlace
 .placeOK
 ; map coordinates (+4), bottom-left 16x16 square of the block
@@ -413,7 +525,7 @@ RandomCityGenerate::
 ; not on someone already placed
 	ld a, [wRCCount]
 	ld c, a
-	ld a, 7
+	ld a, [wRCTotal]
 	sub c
 	jr z, .free
 	ld c, a
@@ -443,12 +555,23 @@ RandomCityGenerate::
 	dec a
 	ld [wRCCount], a
 	jr nz, .personLoop
+	ret
 
-; wild Pokémon in the tall grass
-	ld a, 25
+; b = encounter rate on land; water: rate 4 (also the number of fishing slots)
+RandomCityFillWild:
+	ld a, b
 	ld [wGrassRate], a
-	call RandomCityGetSpeciesBand ; hl = species list, c = count
+	ld hl, RandomCitySpeciesBands
 	ld de, wGrassMons
+	call .fill
+	ld a, 4
+	ld [wWaterRate], a
+	ld hl, RandomCityWaterBands
+	ld de, wWaterMons
+.fill
+	push de
+	call RandomCityGetSpeciesBand ; hl = species list, c = count
+	pop de
 	ld b, NUM_WILDMONS
 .wildLoop
 	push bc
@@ -556,11 +679,16 @@ RandomCityGetBlock:
 	ret
 
 RandomCityBlockAddress:
-	ld hl, wOverworldMap + MAP_BORDER * RANDOM_CITY_STRIDE + MAP_BORDER
+	ldh a, [hMapStride]
+	ld e, a
+	ld d, 0
+	ld hl, wOverworldMap + MAP_BORDER
+	add hl, de
+	add hl, de
+	add hl, de
 	ld a, c
 	and a
 	jr z, .gotRow
-	ld de, RANDOM_CITY_STRIDE
 .rowLoop
 	add hl, de
 	dec a
@@ -618,9 +746,11 @@ RandomCityRandRange:
 	pop bc
 	ret
 
-; d = level cap (10, 20, ... 100); hl = species list (count first), c = count
+; hl = band table; returns hl = species list of the level cap's band, c = count
 RandomCityGetSpeciesBand:
+	push hl
 	farcall GetBadgeLevelCap
+	pop hl
 	ld a, d
 	ld b, 0
 .div10
@@ -641,7 +771,6 @@ RandomCityGetSpeciesBand:
 	add a
 	ld c, a
 	ld b, 0
-	ld hl, RandomCitySpeciesBands
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -673,6 +802,7 @@ RandomCityWildLevel:
 ; trainer teams (called from ReadTrainer in RANDOM CITY): 1 to 3 Pokémon,
 ; level cap - 5 to cap - 1, species of the band (not from the seed)
 RandomCityTrainerParty::
+	ld hl, RandomCitySpeciesBands
 	call RandomCityGetSpeciesBand
 	push hl
 	call Random
@@ -725,3 +855,144 @@ RandomCityTrainerParty::
 	ret
 
 INCLUDE "data/maps/random_city_species.asm"
+
+; ---------------------------------------------------------------------------
+; RANDOM CITY's cave: rocks, a pond and trainers, all random (same seed as
+; the town, so the cave changes with it)
+; ---------------------------------------------------------------------------
+
+RandomCave_Script:
+	call EnableAutoTextBoxDrawing
+	ld hl, RandomCaveTrainerHeaders
+	ld de, RandomCave_ScriptPointers
+	ld a, [wRandomCaveCurScript]
+	call ExecuteCurMapScriptInTable
+	ld [wRandomCaveCurScript], a
+	ret
+
+RandomCave_ScriptPointers:
+	def_script_pointers
+	dw_const CheckFightingMapTrainers,              SCRIPT_RANDOMCAVE_DEFAULT
+	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_RANDOMCAVE_START_BATTLE
+	dw_const EndTrainerBattle,                      SCRIPT_RANDOMCAVE_END_BATTLE
+
+RandomCave_TextPointers:
+	def_text_pointers
+	dw_const RandomCaveHikerText,     TEXT_RANDOMCAVE_HIKER
+	dw_const RandomCaveSuperNerdText, TEXT_RANDOMCAVE_SUPER_NERD
+	dw_const RandomCaveRocketText,    TEXT_RANDOMCAVE_ROCKET
+
+RandomCaveTrainerHeaders:
+	def_trainers
+RandomCaveTrainerHeader0:
+	trainer EVENT_BEAT_RANDOM_CAVE_TRAINER_0, 3, RandomCaveBattleText, RandomCaveEndBattleText, RandomCaveAfterBattleText
+RandomCaveTrainerHeader1:
+	trainer EVENT_BEAT_RANDOM_CAVE_TRAINER_1, 3, RandomCaveBattleText, RandomCaveEndBattleText, RandomCaveAfterBattleText
+RandomCaveTrainerHeader2:
+	trainer EVENT_BEAT_RANDOM_CAVE_TRAINER_2, 3, RandomCaveBattleText, RandomCaveEndBattleText, RandomCaveAfterBattleText
+	db -1 ; end
+
+RandomCaveHikerText:
+	text_asm
+	ld hl, RandomCaveTrainerHeader0
+	jr RandomCaveTalkToTrainer
+
+RandomCaveSuperNerdText:
+	text_asm
+	ld hl, RandomCaveTrainerHeader1
+	jr RandomCaveTalkToTrainer
+
+RandomCaveRocketText:
+	text_asm
+	ld hl, RandomCaveTrainerHeader2
+RandomCaveTalkToTrainer:
+	call TalkToTrainer
+	jp TextScriptEnd
+
+RandomCaveBattleText:
+	text "Personne ne sort"
+	line "de cette grotte"
+	cont "sans combattre!"
+	done
+
+RandomCaveEndBattleText:
+	text "La grotte a"
+	line "parlé..."
+	prompt
+
+RandomCaveAfterBattleText:
+	text "Demain, elle aura"
+	line "encore changé."
+	done
+
+RandomCaveGenerate::
+	ld a, [RANDOM_CITY_SEED_ADDR]
+	xor $5a
+	ld [wRCState], a
+	ld a, [RANDOM_CITY_SEED_ADDR + 1]
+	xor $c3
+	ld [wRCState2], a
+
+; floor and rocks (the middle row and column stay free: the way from the exit)
+	ld c, 1 ; y
+.rowLoop
+	ld b, 1 ; x
+.colLoop
+	ld a, b
+	cp 3
+	jr z, .floor
+	ld a, c
+	cp 3
+	jr z, .floor
+	call RandomCityRand
+	cp 22 percent
+	ld a, RC_CAVE_ROCKS
+	jr c, .setCell
+.floor
+	ld a, RC_CAVE_FLOOR
+.setCell
+	call RandomCitySetBlock
+	inc b
+	ld a, b
+	cp RANDOM_CAVE_WIDTH - 1
+	jr nz, .colLoop
+	inc c
+	ld a, c
+	cp RANDOM_CAVE_HEIGHT - 1
+	jr nz, .rowLoop
+
+; a 2x2 pond next to the middle row or column
+	ld a, 3
+	call RandomCityRandRange
+	and a
+	jr z, .gotPondX ; x = 1
+	add 3 ; x = 4 or 5
+.gotPondX
+	jr nz, .pondXOK
+	inc a
+.pondXOK
+	ld b, a
+	call RandomCityRand
+	and 1
+	ld c, 1 ; y = 1
+	jr z, .gotPondY
+	ld c, 4 ; y = 4
+.gotPondY
+	ld a, RC_CAVE_WATER
+	call RandomCitySetBlock
+	inc b
+	call RandomCitySetBlock
+	inc c
+	call RandomCitySetBlock
+	dec b
+	call RandomCitySetBlock
+
+; trainers on random floor blocks
+	ld a, 1
+	ld [wRCMode], a
+	ld a, 3
+	call RandomCityPlacePeople
+
+; wild Pokémon everywhere in the cave and in the water
+	ld b, 10
+	jp RandomCityFillWild

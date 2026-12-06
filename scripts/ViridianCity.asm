@@ -1,6 +1,5 @@
 ViridianCity_Script:
 	call EnableAutoTextBoxDrawing
-	ResetEvent EVENT_RANDOM_CITY_VISIT ; a new RANDOM CITY next time
 	ld hl, ViridianCity_ScriptPointers
 	ld a, [wViridianCityCurScript]
 	jp CallFunctionInTable
