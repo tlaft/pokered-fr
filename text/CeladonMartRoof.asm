@@ -146,3 +146,8 @@ _VendingMachineText6::
 _VendingMachineText7::
 	text "Pas soif!"
 	done
+
+_VendingMachineSoldOutText::
+	text "Cette boisson est"
+	line "épuisée!"
+	done
