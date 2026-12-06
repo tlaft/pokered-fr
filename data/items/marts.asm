@@ -1,7 +1,7 @@
 ; mart inventories are below
 ; they are texts
-; Pokémon Reverse: Poké Marts only sell Poké Balls and Repels; potions, Full Heals and
-; Revives are only sold at the Indigo Plateau
+; Pokémon Reverse: Poké Marts only sell Poké Balls and Repels; potions and Full Heals
+; are only sold at the Indigo Plateau (no Revives: Nuzlocke)
 
 ViridianMartClerkText::
 	script_mart POKE_BALL
@@ -49,4 +49,4 @@ SaffronMartClerkText::
 	script_mart GREAT_BALL, MAX_REPEL
 
 IndigoPlateauLobbyClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL, MAX_POTION, FULL_HEAL, REVIVE, MAX_REPEL
+	script_mart ULTRA_BALL, GREAT_BALL, MAX_POTION, FULL_HEAL, MAX_REPEL
