@@ -31,6 +31,8 @@ OaksLab_ScriptPointers:
 	dw_const OaksLabRivalLeavesWithPokedexScript,    SCRIPT_OAKSLAB_RIVAL_LEAVES_WITH_POKEDEX
 	dw_const OaksLabNoopScript,                      SCRIPT_OAKSLAB_NOOP
 	dw_const OaksLabOakEndBattleScript,              SCRIPT_OAKSLAB_OAK_END_BATTLE
+	dw_const OaksLabRivalTakesFirstBallScript,       SCRIPT_OAKSLAB_RIVAL_TAKES_FIRST_BALL
+	dw_const OaksLabRivalWalksBackScript,            SCRIPT_OAKSLAB_RIVAL_WALKS_BACK
 
 OaksLabDefaultScript:
 	CheckEvent EVENT_OAK_APPEARED_IN_PALLET
@@ -145,14 +147,7 @@ OaksLabOakChooseMonSpeechScript:
 	ldh [hTextID], a
 	call DisplayTextID
 	call Delay3
-	call OaksLabRivalChoosesFirstScript
-	SetEvent EVENT_OAK_ASKED_TO_CHOOSE_MON
-	xor a
-	ld [wJoyIgnore], a
-
-	ld a, SCRIPT_OAKSLAB_PLAYER_DONT_GO_AWAY_SCRIPT
-	ld [wOaksLabCurScript], a
-	ret
+	jp OaksLabRivalChoosesFirstScript
 
 OaksLabPlayerDontGoAwayScript:
 	ld a, [wYCoord]
@@ -697,6 +692,7 @@ OaksLabScript_RemoveParcel:
 
 ; Pokémon Reverse: the rival chooses his POKéMON first, at random
 OaksLabRivalChoosesFirstScript:
+; "Me first!", then the rival walks to a random POKé BALL
 	ld a, TEXT_OAKSLAB_RIVAL_ME_FIRST
 	ldh [hTextID], a
 	call DisplayTextID
@@ -705,28 +701,132 @@ OaksLabRivalChoosesFirstScript:
 	and %11
 	cp 3
 	jr nc, .random
+	ld [wRivalStarterBallSpriteIndex], a ; 0 to 2: ball from left to right
 	ld c, a
 	ld b, 0
 	ld hl, .Starters
 	add hl, bc
 	add hl, bc
-	ld a, [hli]
-	ld [wRivalStarter], a
-	ld [wCurPartySpecies], a
-	ld [wNamedObjectIndex], a
 	ld a, [hl]
-	ld [wToggleableObjectIndex], a
-	predef HideObject
-	call Delay3
-	call GetMonName
-	ld a, TEXT_OAKSLAB_RIVAL_RECEIVED_MON
-	ldh [hTextID], a
-	jp DisplayTextID
+	ld [wRivalStarterTemp], a
+	ld hl, .ToBallMovements
+	add hl, bc
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld a, OAKSLAB_RIVAL
+	ldh [hSpriteIndex], a
+	call MoveSprite
+	ld a, SCRIPT_OAKSLAB_RIVAL_TAKES_FIRST_BALL
+	ld [wOaksLabCurScript], a
+	ret
 
 .Starters:
 	db STARTER1, TOGGLE_STARTER_BALL_1
 	db STARTER2, TOGGLE_STARTER_BALL_2
 	db STARTER3, TOGGLE_STARTER_BALL_3
+
+.ToBallMovements:
+	dw .ToLeftBall, .ToMiddleBall, .ToRightBall
+
+; the rival stands left of the table: below it, then to the right
+.ToLeftBall:
+	db NPC_MOVEMENT_DOWN
+	db NPC_MOVEMENT_RIGHT
+	db NPC_MOVEMENT_RIGHT
+	db -1 ; end
+.ToMiddleBall:
+	db NPC_MOVEMENT_DOWN
+	db NPC_MOVEMENT_RIGHT
+	db NPC_MOVEMENT_RIGHT
+	db NPC_MOVEMENT_RIGHT
+	db -1 ; end
+.ToRightBall:
+	db NPC_MOVEMENT_DOWN
+	db NPC_MOVEMENT_RIGHT
+	db NPC_MOVEMENT_RIGHT
+	db NPC_MOVEMENT_RIGHT
+	db NPC_MOVEMENT_RIGHT
+	db -1 ; end
+
+OaksLabRivalTakesFirstBallScript:
+	ld a, [wStatusFlags5]
+	bit BIT_SCRIPTED_NPC_MOVEMENT, a
+	ret nz
+	ld a, PAD_SELECT | PAD_START | PAD_CTRL_PAD
+	ld [wJoyIgnore], a
+	ld a, OAKSLAB_RIVAL
+	ldh [hSpriteIndex], a
+	ld a, SPRITE_FACING_UP
+	ldh [hSpriteFacingDirection], a
+	call SetSpriteFacingDirectionAndDelay
+	ld a, TEXT_OAKSLAB_RIVAL_ILL_TAKE_THIS_ONE
+	ldh [hTextID], a
+	call DisplayTextID
+	ld a, [wRivalStarterBallSpriteIndex]
+	ld c, a
+	ld b, 0
+	ld hl, OaksLabRivalChoosesFirstScript.Starters + 1
+	add hl, bc
+	add hl, bc
+	ld a, [hl]
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	call Delay3
+	ld a, [wRivalStarterTemp]
+	ld [wRivalStarter], a
+	ld [wCurPartySpecies], a
+	ld [wNamedObjectIndex], a
+	call GetMonName
+	ld a, TEXT_OAKSLAB_RIVAL_RECEIVED_MON
+	ldh [hTextID], a
+	call DisplayTextID
+; back to his place
+	ld a, [wRivalStarterBallSpriteIndex]
+	ld c, a
+	ld b, 0
+	ld hl, .BackMovements
+	add hl, bc
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld a, OAKSLAB_RIVAL
+	ldh [hSpriteIndex], a
+	call MoveSprite
+	ld a, SCRIPT_OAKSLAB_RIVAL_WALKS_BACK
+	ld [wOaksLabCurScript], a
+	ret
+
+.BackMovements:
+	dw .FromLeftBall, .FromMiddleBall, .FromRightBall
+
+.FromRightBall:
+	db NPC_MOVEMENT_LEFT
+.FromMiddleBall:
+	db NPC_MOVEMENT_LEFT
+.FromLeftBall:
+	db NPC_MOVEMENT_LEFT
+	db NPC_MOVEMENT_LEFT
+	db NPC_MOVEMENT_UP
+	db -1 ; end
+
+OaksLabRivalWalksBackScript:
+	ld a, [wStatusFlags5]
+	bit BIT_SCRIPTED_NPC_MOVEMENT, a
+	ret nz
+	ld a, OAKSLAB_RIVAL
+	ldh [hSpriteIndex], a
+	ld a, SPRITE_FACING_RIGHT
+	ldh [hSpriteFacingDirection], a
+	call SetSpriteFacingDirectionAndDelay
+	SetEvent EVENT_OAK_ASKED_TO_CHOOSE_MON
+	xor a
+	ld [wJoyIgnore], a
+	ld a, SCRIPT_OAKSLAB_PLAYER_DONT_GO_AWAY_SCRIPT
+	ld [wOaksLabCurScript], a
+	ret
 
 OaksLabCalcRivalMovementScript:
 	ld a, $7c
@@ -1233,9 +1333,9 @@ OaksLabRivalMeFirstText:
 .Text:
 	text "<RIVAL>: Pfff!"
 	line "Moi d'abord!"
-	cont "Je choisis le"
-	cont "premier, et je"
-	cont "prends celui-là!"
+	cont "C'est moi qui"
+	cont "choisis le"
+	cont "premier!"
 	done
 
 OaksLabRivalReceivedMonText:
