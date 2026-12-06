@@ -1,6 +1,6 @@
 ; mart inventories are below
 ; they are texts
-; Pokémon Reverse: Poké Marts only sell Poké Balls; potions, Full Heals and
+; Pokémon Reverse: Poké Marts only sell Poké Balls and Repels; potions, Full Heals and
 ; Revives are only sold at the Indigo Plateau
 
 ViridianMartClerkText::
@@ -10,19 +10,19 @@ PewterMartClerkText::
 	script_mart POKE_BALL
 
 CeruleanMartClerkText::
-	script_mart POKE_BALL
+	script_mart POKE_BALL, REPEL
 
 UnusedBikeShopClerkText:: ; unreferenced
 	script_mart BICYCLE
 
 VermilionMartClerkText::
-	script_mart POKE_BALL
+	script_mart POKE_BALL, REPEL
 
 LavenderMartClerkText::
-	script_mart GREAT_BALL
+	script_mart GREAT_BALL, SUPER_REPEL
 
 CeladonMart2FClerk1Text::
-	script_mart GREAT_BALL
+	script_mart GREAT_BALL, SUPER_REPEL
 
 CeladonMart2FClerk2Text::
 	script_mart TM_DOUBLE_TEAM, TM_REFLECT, TM_RAZOR_WIND, TM_HORN_DRILL, TM_EGG_BOMB, TM_MEGA_PUNCH, TM_MEGA_KICK, TM_TAKE_DOWN, TM_SUBMISSION
@@ -37,16 +37,16 @@ CeladonMart5FClerk2Text::
 	script_mart HP_UP, PROTEIN, IRON, CARBOS, CALCIUM
 
 FuchsiaMartClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL
+	script_mart ULTRA_BALL, GREAT_BALL, SUPER_REPEL
 
 UnusedMartClerkText:: ; unreferenced
 	script_mart GREAT_BALL, HYPER_POTION, SUPER_POTION, FULL_HEAL, REVIVE
 
 CinnabarMartClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL
+	script_mart ULTRA_BALL, GREAT_BALL, MAX_REPEL
 
 SaffronMartClerkText::
-	script_mart GREAT_BALL
+	script_mart GREAT_BALL, MAX_REPEL
 
 IndigoPlateauLobbyClerkText::
-	script_mart ULTRA_BALL, GREAT_BALL, MAX_POTION, FULL_HEAL, REVIVE
+	script_mart ULTRA_BALL, GREAT_BALL, MAX_POTION, FULL_HEAL, REVIVE, MAX_REPEL
