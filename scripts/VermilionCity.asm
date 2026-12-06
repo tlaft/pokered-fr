@@ -122,6 +122,7 @@ VermilionCity_TextPointers:
 	dw_const VermilionCityGambler2Text,           TEXT_VERMILIONCITY_GAMBLER2
 	dw_const VermilionCityMachopText,             TEXT_VERMILIONCITY_MACHOP
 	dw_const VermilionCitySailor2Text,            TEXT_VERMILIONCITY_SAILOR2
+	dw_const VermilionCityOfficerJennyText,       TEXT_VERMILIONCITY_OFFICER_JENNY
 	dw_const VermilionCitySignText,               TEXT_VERMILIONCITY_SIGN
 	dw_const VermilionCityNoticeSignText,         TEXT_VERMILIONCITY_NOTICE_SIGN
 	dw_const MartSignText,                        TEXT_VERMILIONCITY_MART_SIGN
@@ -257,3 +258,92 @@ VermilionCityGymSignText:
 VermilionCityHarborSignText:
 	text_far _VermilionCityHarborSignText
 	text_end
+
+; Pokémon Reverse: Officer Jenny gives the BLASTOISE line after the Thunder
+; Badge, like in Pokémon Yellow
+VermilionCityOfficerJennyText:
+	text_asm
+	ld hl, .WatchText
+	ld a, [wPlayerStarter]
+	cp BLASTOISE
+	jr z, .print ; the player already chose it
+	CheckEvent EVENT_GOT_BLASTOISE_IN_VERMILION
+	ld hl, .HowIsItText
+	jr nz, .print
+	ld a, [wObtainedBadges]
+	bit BIT_THUNDERBADGE, a
+	ld hl, .NoBadgeText
+	jr z, .print
+	ld hl, .OfferText
+	call PrintText
+	call YesNoChoice
+	ld a, [wCurrentMenuItem]
+	and a
+	ld hl, .RefusedText
+	jr nz, .print
+	ld a, BLASTOISE
+	ld [wNamedObjectIndex], a
+	ld [wCurPartySpecies], a
+	call GetMonName
+	ld a, $1
+	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
+	lb bc, BLASTOISE, 10
+	call GivePokemon
+	jp nc, TextScriptEnd
+	ld a, [wAddedToParty]
+	and a
+	call z, WaitForTextScrollButtonPress
+	ld a, $1
+	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
+	SetEvent EVENT_GOT_BLASTOISE_IN_VERMILION
+	ld hl, .TakeCareText
+.print
+	call PrintText
+	jp TextScriptEnd
+
+.WatchText:
+	text "Je surveille le"
+	line "port de CARMIN!"
+	done
+
+.NoBadgeText:
+	text "J'ai attrapé un"
+	line "TORTANK qui fait"
+	cont "toujours des"
+	cont "bêtises."
+
+	para "Il lui faut un"
+	line "bon dresseur pour"
+	cont "le calmer."
+	done
+
+.OfferText:
+	text "Tu as le BADGE"
+	line "FOUDRE?"
+
+	para "Tu dois être un"
+	line "bon dresseur!"
+
+	para "J'ai attrapé un"
+	line "TORTANK qui fait"
+	cont "toujours des"
+	cont "bêtises."
+
+	para "Tu veux bien"
+	line "t'en occuper?"
+	done
+
+.TakeCareText:
+	text "OK! Traite bien"
+	line "TORTANK!"
+	done
+
+.RefusedText:
+	text "Oh... Qu'est-ce"
+	line "que je vais faire?"
+	done
+
+.HowIsItText:
+	text "Comment va"
+	line "TORTANK?"
+	done

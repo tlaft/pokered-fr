@@ -53,7 +53,11 @@
 ; Cerulean City events
 	const_next $98
 	const EVENT_BEAT_CERULEAN_RIVAL
-	const_skip 14
+; Pokémon Reverse: starters given like in Pokémon Yellow
+	const EVENT_GOT_VENUSAUR_IN_CERULEAN
+	const EVENT_GOT_CHARIZARD_ON_ROUTE_24
+	const EVENT_GOT_BLASTOISE_IN_VERMILION
+	const_skip 11
 	const EVENT_BEAT_CERULEAN_ROCKET_THIEF
 	const_skip 18
 	const EVENT_BEAT_CERULEAN_GYM_TRAINER_0
