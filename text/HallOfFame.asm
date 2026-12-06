@@ -26,4 +26,10 @@ _HallOfFameOakText::
 	line "Toi et tes chers"
 	cont "#MON êtes"
 	cont "tous célèbres!"
+
+	para "Au fait! On m'a"
+	line "dit qu'un nouvel"
+	cont "immeuble vient"
+	cont "d'ouvrir à"
+	cont "CARMIN SUR MER..."
 	done

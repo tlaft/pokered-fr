@@ -116,7 +116,7 @@ RandomCityAfterBattleText:
 
 RandomCitySignText:
 	text "Sortie vers"
-	line "BOURG PALETTE"
+	line "CARMIN SUR MER"
 	done
 
 RandomCityNPC1Text:
@@ -191,14 +191,74 @@ RandomCityPrintNPCText:
 
 .Phrase8:
 	text "La sortie vers"
-	line "BOURG PALETTE est"
-	cont "la porte en haut"
-	cont "à gauche."
+	line "CARMIN SUR MER"
+	cont "est la porte en"
+	cont "haut à gauche."
 	done
 
-; back in Pallet Town from RANDOM CITY: put the player at the gatehouse door
-; (outdoor to outdoor warp: the position is still the one in RANDOM CITY)
-RandomCityPalletFix::
+; b = y, c = x: put the player there (after an outdoor to outdoor warp, the
+; position is not loaded from the map data)
+RandomCitySetPlayerPosition:
+	ld a, b
+	ld [wYCoord], a
+	and 1
+	ld [wYBlockCoord], a
+	ld a, c
+	ld [wXCoord], a
+	and 1
+	ld [wXBlockCoord], a
+; view pointer = wOverworldMap + stride * (y / 2 + 1) + x / 2 + 1
+	ld a, [wCurMapWidth]
+	add MAP_BORDER * 2
+	ld e, a
+	ld d, 0
+	ld hl, wOverworldMap + 1
+	ld a, b
+	srl a
+	inc a
+.row
+	add hl, de
+	dec a
+	jr nz, .row
+	ld a, c
+	srl a
+	ld e, a
+	add hl, de
+	ld a, l
+	ld [wCurrentTileBlockMapViewPointer], a
+	ld a, h
+	ld [wCurrentTileBlockMapViewPointer + 1], a
+	ret
+
+; Vermilion City: after the LEAGUE, the building on the construction site is
+; finished, its door leads to RANDOM CITY
+RandomCityVermilionHook::
+	CheckEvent EVENT_BEAT_CHAMPION_RIVAL
+	ret z
+	lb bc, 14, 3
+	ld a, $20
+	call RandomCitySetBlock
+	inc b
+	ld a, $21
+	call RandomCitySetBlock
+	inc c
+	ld a, $7e
+	call RandomCitySetBlock
+	dec b
+	ld a, $7c
+	call RandomCitySetBlock
+; the builder and his MACHOP outside, next to the building
+	ld hl, wSpriteStateData2 + VERMILIONCITY_GAMBLER2 * SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
+	ld a, 11 + 4
+	ld [hli], a
+	ld a, 32 + 4
+	ld [hl], a
+	ld hl, wSpriteStateData2 + VERMILIONCITY_MACHOP * SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
+	ld a, 11 + 4
+	ld [hli], a
+	ld a, 27 + 4
+	ld [hl], a
+; back from RANDOM CITY: in front of the building's door
 	ld a, [wDestinationWarpID]
 	cp $ff
 	ret z
@@ -211,16 +271,8 @@ RandomCityPalletFix::
 	ld a, [wXCoord]
 	cp 2
 	ret nz
-	ld a, 5
-	ld [wYCoord], a
-	ld a, 18
-	ld [wXCoord], a
-	ld hl, wOverworldMap + 7 + PALLET_TOWN_WIDTH + (PALLET_TOWN_WIDTH + 6) * (5 / 2) + 18 / 2
-	ld a, l
-	ld [wCurrentTileBlockMapViewPointer], a
-	ld a, h
-	ld [wCurrentTileBlockMapViewPointer + 1], a
-	ret
+	lb bc, 9, 29
+	jp RandomCitySetPlayerPosition
 
 ; ---------------------------------------------------------------------------
 ; Making the town (called from LoadTileBlockMap)
@@ -446,24 +498,25 @@ RandomCityGenerate::
 	ret
 
 .pondDone
-; coming out of the MART or the POKéMON CENTER: the warp position from the
-; map data is a dummy one in the trees, put the player in front of the door
+; coming out of the MART, the POKéMON CENTER or the cave: the warp position
+; from the map data is a dummy one in the trees, put the player in front of
+; the door
 	ld a, [wDestinationWarpID]
 	cp $ff
 	jr z, .playerOK ; not after a warp (after a battle...)
-; coming from Pallet Town (outdoor to outdoor warp: the position is not set)
+; coming from Vermilion City (outdoor to outdoor warp: the position is not set)
 	ld a, [wLastMap]
-	and a ; PALLET_TOWN?
-	jr nz, .notFromPallet
+	cp VERMILION_CITY
+	jr nz, .notFromVermilion
 	ld a, [wYCoord]
-	cp 5
-	jr nz, .notFromPallet
+	cp 9
+	jr nz, .notFromVermilion
 	ld a, [wXCoord]
-	cp 18
-	jr nz, .notFromPallet
+	cp 29
+	jr nz, .notFromVermilion
 	ld hl, wWarpEntries
 	jr .movePlayer
-.notFromPallet
+.notFromVermilion
 	ld a, [wYCoord]
 	cp 1
 	jr nz, .playerOK
@@ -475,32 +528,13 @@ RandomCityGenerate::
 	cp 3
 	jr z, .movePlayer
 	ld hl, wWarpEntries + 7 * 4
-	cp 12 ; (x even like the cave entrance: same sub-block)
+	cp 12
 	jr nz, .playerOK
 .movePlayer
 	ld a, [hli]
-	ld [wYCoord], a
 	ld b, a
-	ld a, [hl]
-	ld [wXCoord], a
-	srl a
-	ld c, a ; x / 2
-	ld a, b
-	srl a ; y / 2
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	add hl, hl ; * (width + 6)
-	ld b, 0
-	add hl, bc
-	ld bc, wOverworldMap + 7 + RANDOM_CITY_WIDTH
-	add hl, bc
-	ld a, l
-	ld [wCurrentTileBlockMapViewPointer], a
-	ld a, h
-	ld [wCurrentTileBlockMapViewPointer + 1], a
+	ld c, [hl]
+	call RandomCitySetPlayerPosition
 .playerOK
 
 ; people: on random ground or grass blocks, away from the doors
@@ -725,7 +759,8 @@ RandomCityGetBlock:
 	ret
 
 RandomCityBlockAddress:
-	ldh a, [hMapStride]
+	ld a, [wCurMapWidth]
+	add MAP_BORDER * 2
 	ld e, a
 	ld d, 0
 	ld hl, wOverworldMap + MAP_BORDER

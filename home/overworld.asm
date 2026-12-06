@@ -1014,9 +1014,9 @@ LoadTileBlockMap::
 	jr z, .randomCity
 	cp RANDOM_CAVE
 	jr z, .randomCave
-	and a ; PALLET_TOWN?
+	cp VERMILION_CITY
 	ret nz
-	farjp RandomCityPalletFix
+	farjp RandomCityVermilionHook
 .randomCave
 	farjp RandomCaveGenerate
 .randomCity

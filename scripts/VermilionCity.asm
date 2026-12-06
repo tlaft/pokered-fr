@@ -1,5 +1,6 @@
 VermilionCity_Script:
 	call EnableAutoTextBoxDrawing
+	ResetEvent EVENT_RANDOM_CITY_VISIT ; a new RANDOM CITY next time
 	ld hl, wCurrentMapScriptFlags
 	bit BIT_CUR_MAP_LOADED_2, [hl]
 	res BIT_CUR_MAP_LOADED_2, [hl]
@@ -225,8 +226,28 @@ VermilionCitySailor1Text:
 	text_end
 
 VermilionCityGambler2Text:
+	text_asm
+	ld hl, .BuildingText
+	CheckEvent EVENT_BEAT_CHAMPION_RIVAL
+	jr z, .notFinished
+	ld hl, .FinishedText
+.notFinished
+	call PrintText
+	jp TextScriptEnd
+
+.BuildingText:
 	text_far _VermilionCityGambler2Text
 	text_end
+
+.FinishedText:
+	text "Mon immeuble est"
+	line "enfin fini!"
+
+	para "Il mène à RANDOM"
+	line "CITY, une ville"
+	cont "qui change à"
+	cont "chaque visite!"
+	done
 
 VermilionCityMachopText:
 	text_far _VermilionCityMachopText
