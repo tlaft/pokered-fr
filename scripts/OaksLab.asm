@@ -144,6 +144,8 @@ OaksLabOakChooseMonSpeechScript:
 	ld a, TEXT_OAKSLAB_OAK_BE_PATIENT
 	ldh [hTextID], a
 	call DisplayTextID
+	call Delay3
+	call OaksLabRivalChoosesFirstScript
 	SetEvent EVENT_OAK_ASKED_TO_CHOOSE_MON
 	xor a
 	ld [wJoyIgnore], a
@@ -193,6 +195,16 @@ OaksLabPlayerForcedToWalkBackScript:
 	ret
 
 OaksLabChoseStarterScript:
+; Pokémon Reverse: the rival chose first, nothing left to do
+	SetEvent EVENT_GOT_STARTER
+	xor a
+	ld [wJoyIgnore], a
+	ld a, SCRIPT_OAKSLAB_RIVAL_CHALLENGES_PLAYER
+	ld [wOaksLabCurScript], a
+	ret
+
+; (unused: the rival walking to the ball left after the player's choice)
+.unused
 	ld a, [wPlayerStarter]
 	cp STARTER1
 	jr z, .Charmander
@@ -683,6 +695,39 @@ OaksLabScript_RemoveParcel:
 	ld [wItemQuantity], a
 	jp RemoveItemFromInventory
 
+; Pokémon Reverse: the rival chooses his POKéMON first, at random
+OaksLabRivalChoosesFirstScript:
+	ld a, TEXT_OAKSLAB_RIVAL_ME_FIRST
+	ldh [hTextID], a
+	call DisplayTextID
+.random
+	call Random
+	and %11
+	cp 3
+	jr nc, .random
+	ld c, a
+	ld b, 0
+	ld hl, .Starters
+	add hl, bc
+	add hl, bc
+	ld a, [hli]
+	ld [wRivalStarter], a
+	ld [wCurPartySpecies], a
+	ld [wNamedObjectIndex], a
+	ld a, [hl]
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	call Delay3
+	call GetMonName
+	ld a, TEXT_OAKSLAB_RIVAL_RECEIVED_MON
+	ldh [hTextID], a
+	jp DisplayTextID
+
+.Starters:
+	db STARTER1, TOGGLE_STARTER_BALL_1
+	db STARTER2, TOGGLE_STARTER_BALL_2
+	db STARTER3, TOGGLE_STARTER_BALL_3
+
 OaksLabCalcRivalMovementScript:
 	ld a, $7c
 	ldh [hSpriteScreenYCoord], a
@@ -761,6 +806,7 @@ OaksLab_TextPointers:
 	dw_const OaksLabOakGotPokedexText,            TEXT_OAKSLAB_OAK_GOT_POKEDEX
 	dw_const OaksLabOakThatWasMyDreamText,        TEXT_OAKSLAB_OAK_THAT_WAS_MY_DREAM
 	dw_const OaksLabRivalLeaveItAllToMeText,      TEXT_OAKSLAB_RIVAL_LEAVE_IT_ALL_TO_ME
+	dw_const OaksLabRivalMeFirstText,             TEXT_OAKSLAB_RIVAL_ME_FIRST
 
 OaksLab_TextPointers2:
 	dw OaksLabRivalText
@@ -1177,6 +1223,20 @@ OaksLabRivalIllTakeThisOneText:
 .Text:
 	text_far _OaksLabRivalIllTakeThisOneText
 	text_end
+
+OaksLabRivalMeFirstText:
+	text_asm
+	ld hl, .Text
+	call PrintText
+	jp TextScriptEnd
+
+.Text:
+	text "<RIVAL>: Pfff!"
+	line "Moi d'abord!"
+	cont "Je choisis le"
+	cont "premier, et je"
+	cont "prends celui-là!"
+	done
 
 OaksLabRivalReceivedMonText:
 	text_asm
