@@ -83,16 +83,6 @@ NuzlockeAskHardcore::
 	ret
 
 .AskText:
-	text "Une dernière"
-	line "chose: ici, un"
-	cont "#MON K.O. est"
-	cont "mort pour de bon."
-
-	para "Veux-tu le mode"
+	text "Veux-tu le mode"
 	line "NUZLOCKE extrême?"
-
-	para "Si toute ton"
-	line "équipe meurt, ta"
-	cont "sauvegarde sera"
-	cont "effacée!"
 	done
