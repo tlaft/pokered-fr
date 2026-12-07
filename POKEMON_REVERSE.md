@@ -190,8 +190,12 @@ Branche `random-city`, incluse dans les patchs :
   dit une seule fois, à la fin du premier Hall of Fame ; le Croupier du
   chantier le dit aussi.
 - **Une nouvelle ville à chaque visite** (elle reste la même tant qu'on ne
-  retourne pas à Carmin) : hautes herbes, arbres, Centre Pokémon,
-  Boutique, 2 habitants, 5 dresseurs aux équipes au hasard.
+  retourne pas à Carmin ; la ville tirée est enregistrée dans la
+  sauvegarde) : hautes herbes, arbres, Centre Pokémon, 2 habitants,
+  5 dresseurs aux équipes au hasard.
+- **Arène au hasard** : à chaque visite, l'un des 8 champions d'arène
+  (sprite, nom et musique) avec son équipe de revanche niv. 100 dans son
+  type, 2 Topdresseurs aux équipes au hasard et un guide. Pas de badge.
 - **Étang** pour Surf et la pêche (Pokémon Eau au hasard ; la Super Canne
   aussi).
 - **Mini-grotte** au hasard : entrée dans une petite colline, rochers,
