@@ -169,7 +169,7 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   son starter (premier stade) en dernier.
 - **Revanches des champions d'arène** (#6) : on peut les redéfier en leur
   parlant (sans nouveau badge ni CT). Ils tirent 6 Pokémon niv. 100 au
-  premier stade dans leur type. Giovanni revient dans l'arène de Jadielle.
+  premier stade dans leur type. Giovanni, lui, est dans Random City.
 - **Prof. Chen** (#11, #19) : dans son labo, menu POKéDEX / COMBAT /
   REVERSE. POKéDEX : il évalue le Pokédex. Son équipe d'origine inutilisée de Rouge/Bleu, au
   **niv. 100** : Tauros, Noeunoeuf, Arcanin, Léviator et le starter que
@@ -193,12 +193,10 @@ Branche `random-city`, incluse dans les patchs :
   retourne pas à Carmin ; la ville tirée est enregistrée dans la
   sauvegarde) : hautes herbes, arbres, Centre Pokémon, 2 habitants,
   5 dresseurs aux équipes au hasard.
-- **Arène au hasard** : à chaque visite, l'un des 8 champions d'arène
-  (sprite, nom et musique) avec son équipe de revanche niv. 100 dans son
-  type, 2 Topdresseurs aux équipes au hasard et un guide. Pas de badge.
-  La salle est tirée au hasard elle aussi, avec le décor du champion
-  (rochers, eau, poubelles, arbres ou statues) ; l'allée du milieu mène
-  toujours au champion.
+- **La petite maison de Giovanni** : après la Ligue, Giovanni quitte
+  l'arène de Jadielle et attend dans une petite maison de Random City.
+  On peut l'affronter une fois par visite, avec son équipe de revanche
+  (6 Pokémon Sol niv. 100 au hasard). « Je reviendrai encore plus fort! »
 - **Étang** pour Surf et la pêche (Pokémon Eau au hasard ; la Super Canne
   aussi).
 - **Mini-grotte** au hasard : entrée dans une petite colline, rochers,
