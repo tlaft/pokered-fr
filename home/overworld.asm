@@ -8,6 +8,7 @@ EnterMap::
 	ld a, PAD_BUTTONS | PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 	call LoadMapData
+	farcall FollowerEnterMap
 	farcall ClearVariablesOnEnterMap
 	ld hl, wStatusFlags2
 	bit BIT_WILD_ENCOUNTER_COOLDOWN, [hl]
@@ -92,6 +93,10 @@ OverworldLoopLessDelay::
 	and a
 	jp z, OverworldLoop ; jump if a hidden event or bookshelf was found, but not if a card key door was found
 	call IsSpriteOrSignInFrontOfPlayer
+	ldh a, [hTextID]
+	and a
+	jr nz, .displayDialogue
+	farcall FollowerCheckInFront ; talking to the Pokémon following the player?
 	ldh a, [hTextID]
 	and a
 	jp z, OverworldLoop
@@ -261,6 +266,7 @@ OverworldLoopLessDelay::
 	jp c, OverworldLoop
 
 .noCollision
+	farcall FollowerStartStep
 	ld a, $08
 	ld [wWalkCounter], a
 	jr .moveAhead2
