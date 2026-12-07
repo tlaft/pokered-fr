@@ -408,13 +408,14 @@ _OaksLabOakAcceptedText::
 	done
 
 _OaksLabOakDefeatedText::
-	text "Formidable!"
-	line "Tu es vraiment"
+	text "Ouah!"
+	line "Formidable! Tu es"
 	cont "le meilleur!"
 	prompt
 
 _OaksLabOakWonText::
-	text "Hé hé! Le vieux"
-	line "CHEN a encore du"
+	text "Hé hé!"
+	line "Le vieux CHEN a"
+	cont "encore du"
 	cont "répondant!"
 	prompt
