@@ -12,9 +12,18 @@ _GameCornerClerk1DoYouNeedSomeGameCoinsText::
 
 	para "Désirez-vous des"
 	line "jetons?"
+	done
 
-	para "¥1000 pour 50"
-	line "jetons. OK?"
+_GameCornerClerk1WouldYouLike500CoinsText::
+	text "¥1000 pour 50"
+	line "jetons, ou ¥10000"
+	cont "pour 500 jetons."
+	cont "Combien?"
+	done
+
+_GameCornerClerk1ThanksHereAre500CoinsText::
+	text "Merci! Voici vos"
+	line "500 jetons!"
 	done
 
 _GameCornerClerk1ThanksHereAre50CoinsText::

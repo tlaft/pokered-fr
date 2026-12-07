@@ -42,6 +42,7 @@ DEF PC_ITEM_CAPACITY  EQU 50
 	const TRADE_CANCEL_MENU ; 5
 	const HEAL_CANCEL_MENU  ; 6
 	const NO_YES_MENU       ; 7
+	const COINS_MENU        ; 8 (Pokémon Reverse: 500 or 50 game coins)
 DEF NUM_TWO_OPTION_MENUS EQU const_value
 
 ; wTwoOptionMenuID
