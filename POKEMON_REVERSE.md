@@ -38,13 +38,14 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#26](https://github.com/tlaft/pokered-fr/pull/26) | Pikachu suit le joueur, comme dans Jaune (basée sur `random-city`) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
 
 Idées abandonnées :
-- le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
-  fermée ; le code reste dans la branche `pokemon-qui-suit`) ;
+- n'importe quel Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
+  fermée) : seul Pikachu suit le joueur (#26) ;
 - pour Random City : l'entrée à Bourg-Palette, la petite porte avec un
   panneau, le tunnel du Machoc, la Boutique et l'arène au hasard
   (remplacées par le poste de garde de Carmin et la maison de Giovanni).
@@ -154,6 +155,11 @@ Idées abandonnées :
 - **Barre d'expérience** sous les PV du Pokémon du joueur, en combat ;
   elle se remplit de droite à gauche.
 - **Icône Poké Ball** ronde en combat sauvage si l'espèce est déjà capturée.
+- **Pikachu suit le joueur** (#26), comme dans Jaune : le premier Pikachu
+  de l'équipe qui n'est pas K.O., avec son sprite de Pokémon Jaune dans
+  les 4 directions. On peut lui parler (« PIKACHU: Pika! » et son cri)
+  et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
+  Il disparaît à vélo et en surf.
 - **Casino** (#22) : le caissier laisse le choix entre 500 jetons
   (10 000 ¥) et 50 jetons (1 000 ¥).
 
@@ -268,5 +274,5 @@ Les patchs `TEST` donnent la partie de test décrite plus haut.
 
 Pour compiler soi-même : installer RGBDS 1.0, fusionner les branches
 voulues (toutes les demandes de fusion ouvertes, plus `version-test` pour
-la version de test, et `random-city` en dernier), puis lancer `make`
+la version de test, puis `random-city` et `pikachu-suit` en dernier), puis lancer `make`
 (voir `INSTALL.md`).
