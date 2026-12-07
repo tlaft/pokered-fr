@@ -240,15 +240,16 @@ VermilionCityGambler2Text:
 	text_end
 
 .FinishedText:
-	text "En creusant les"
-	line "fondations, mon"
-	cont "MACHOC est tombé"
-	cont "sur un tunnel!"
+	text "Grâce à mon"
+	line "MACHOC, mon"
+	cont "bâtiment est"
+	cont "enfin fini!"
 
-	para "Il mène à RANDOM"
-	line "CITY, une ville"
-	cont "qui change à"
-	cont "chaque visite!"
+	para "C'est un poste"
+	line "de garde vers"
+	cont "RANDOM CITY, une"
+	cont "ville qui change"
+	cont "à chaque visite!"
 	done
 
 VermilionCityMachopText:

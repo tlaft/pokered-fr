@@ -108,7 +108,7 @@ MapHeaderBanks::
 	db BANK(SSAnneB1FRooms_h)
 	db BANK(RandomCave_h) ; RANDOM_CAVE
 	db BANK(RandomGym_h) ; RANDOM_GYM
-	db $1D ; UNUSED_MAP_6B
+	db BANK(RandomGate_h) ; RANDOM_GATE
 	db BANK(VictoryRoad1F_h)
 	db $1D ; UNUSED_MAP_6D
 	db $1D ; UNUSED_MAP_6E

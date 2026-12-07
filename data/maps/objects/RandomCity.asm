@@ -11,7 +11,7 @@ RandomCity_Object:
 	db $f ; border block
 
 	def_warp_events
-	warp_event  4,  5, VERMILION_CITY, 11 ; tunnel to Vermilion City (fixed)
+	warp_event  3,  5, RANDOM_GATE, 3 ; guard post to Vermilion City (fixed)
 	warp_event  5,  1, VERMILION_CITY, 11 ; unused (in the trees)
 	warp_event  7,  1, VERMILION_CITY, 11 ; unused
 	warp_event  9,  1, VERMILION_CITY, 11 ; unused

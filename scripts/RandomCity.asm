@@ -42,9 +42,17 @@ RandomCity_Script:
 
 RandomCity_ScriptPointers:
 	def_script_pointers
-	dw_const CheckFightingMapTrainers,              SCRIPT_RANDOMCITY_DEFAULT
+	dw_const RandomCityCheckTrainers,               SCRIPT_RANDOMCITY_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_RANDOMCITY_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_RANDOMCITY_END_BATTLE
+
+; trainers do not come to the player while he is surfing (they would walk on
+; the water)
+RandomCityCheckTrainers:
+	ld a, [wWalkBikeSurfState]
+	cp 2
+	ret z
+	jp CheckFightingMapTrainers
 
 RandomCity_TextPointers:
 	def_text_pointers
@@ -193,7 +201,7 @@ RandomCityPrintNPCText:
 .Phrase8:
 	text "La sortie vers"
 	line "CARMIN SUR MER"
-	cont "est le tunnel en"
+	cont "est le poste en"
 	cont "haut à gauche."
 	done
 
@@ -236,9 +244,19 @@ RandomCitySetPlayerPosition:
 RandomCityVermilionHook::
 	CheckEvent EVENT_BEAT_CHAMPION_RIVAL
 	ret z
-; the MACHOP's tunnel: a small hill on the construction site
-	lb bc, 13, 3
-	call RandomCityPlaceHill
+; the new building on the construction site: a guard post to RANDOM CITY
+	lb bc, 14, 3
+	ld a, $20
+	call RandomCitySetBlock
+	inc b
+	ld a, $21
+	call RandomCitySetBlock
+	inc c
+	ld a, $7e
+	call RandomCitySetBlock
+	dec b
+	ld a, $7c
+	call RandomCitySetBlock
 ; the builder and his MACHOP next to it
 	ld hl, wSpriteStateData2 + VERMILIONCITY_GAMBLER2 * SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
 	ld a, 11 + 4
@@ -250,21 +268,7 @@ RandomCityVermilionHook::
 	ld [hli], a
 	ld a, 27 + 4
 	ld [hl], a
-; back from RANDOM CITY: in front of the building's door
-	ld a, [wDestinationWarpID]
-	cp $ff
-	ret z
-	ld a, [wLastMap]
-	cp RANDOM_CITY
-	ret nz
-	ld a, [wYCoord]
-	cp 5
-	ret nz
-	ld a, [wXCoord]
-	cp 4
-	ret nz
-	lb bc, 9, 28
-	jp RandomCitySetPlayerPosition
+	ret
 
 ; ---------------------------------------------------------------------------
 ; Making the town (called from LoadTileBlockMap)
@@ -300,7 +304,8 @@ RandomCityGenerate::
 	ld a, [RANDOM_CITY_SEED_ADDR + 1]
 	ld [wRCState2], a
 
-; random grass and trees inside (not on the corridor row 4)
+; random tall grass inside (no trees: no place can be cut off), the corridor
+; on row 4, trees on row 1 (behind the buildings and the cave's hill)
 	ld c, 1 ; y
 .rowLoop
 	ld b, 1 ; x
@@ -309,13 +314,13 @@ RandomCityGenerate::
 	cp 4
 	ld a, RC_BLOCK_PATH
 	jr z, .setCell
+	ld a, c
+	cp 1
+	ld a, RC_BLOCK_TREE
+	jr z, .setCell
 	call RandomCityRand
 	cp 40 percent
 	ld a, RC_BLOCK_GRASS
-	jr c, .setCell
-	call RandomCityRand
-	cp 20 percent
-	ld a, RC_BLOCK_TREE
 	jr c, .setCell
 	ld a, RC_BLOCK_GROUND
 .setCell
@@ -329,21 +334,31 @@ RandomCityGenerate::
 	cp RANDOM_CITY_HEIGHT - 1
 	jr nz, .rowLoop
 
-; the tunnel back to Vermilion City (fixed): a small hill, top-left, and the
-; path from its entrance to the corridor
+; the guard post to Vermilion City (fixed, top-left) and the path from its
+; door to the corridor
 	lb bc, 1, 1
-	call RandomCityPlaceHill
-	lb bc, 2, 3
+	ld a, $20
+	call RandomCitySetBlock
+	inc b
+	ld a, $21
+	call RandomCitySetBlock
+	inc c
+	ld a, $7e
+	call RandomCitySetBlock
+	dec b
+	ld a, $7c
+	call RandomCitySetBlock
+	lb bc, 1, 3
 	ld a, RC_BLOCK_PATH
 	call RandomCitySetBlock
 
-; above the corridor, right of the tunnel (columns 4 to 8): the building on
-; top (2 blocks wide) and the cave's hill (3 blocks wide), in random order
+; above the corridor, right of the guard post (columns 3 to 8): the building
+; on top (2 blocks wide) and the cave's hill (3 blocks wide), in random order
 	call RandomCityRand
 	and 1
-	lb de, 4, 6 ; building x, cave x
+	lb de, 3, 6 ; building x, cave x
 	jr z, .gotTopOrder
-	lb de, 7, 4
+	lb de, 7, 3
 .gotTopOrder
 	ld a, d
 	ld [wRCTotal], a
@@ -481,19 +496,6 @@ RandomCityGenerate::
 	ld a, [wDestinationWarpID]
 	cp $ff
 	jr z, .playerOK ; not after a warp (after a battle...)
-; coming from Vermilion City (outdoor to outdoor warp: the position is not set)
-	ld a, [wLastMap]
-	cp VERMILION_CITY
-	jr nz, .notFromVermilion
-	ld a, [wYCoord]
-	cp 9
-	jr nz, .notFromVermilion
-	ld a, [wXCoord]
-	cp 28
-	jr nz, .notFromVermilion
-	ld hl, wWarpEntries
-	jr .movePlayer
-.notFromVermilion
 	ld a, [wYCoord]
 	cp 1
 	jr nz, .playerOK
@@ -983,7 +985,7 @@ RandomCave_Script:
 
 RandomCave_ScriptPointers:
 	def_script_pointers
-	dw_const CheckFightingMapTrainers,              SCRIPT_RANDOMCAVE_DEFAULT
+	dw_const RandomCityCheckTrainers,               SCRIPT_RANDOMCAVE_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_RANDOMCAVE_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_RANDOMCAVE_END_BATTLE
 
@@ -1171,4 +1173,25 @@ RandomGymGiovanniAfterBattleText:
 	para "La prochaine fois"
 	line "que tu viens ici,"
 	cont "je serai prêt!"
+	done
+
+; ---------------------------------------------------------------------------
+; The guard post between Vermilion City and RANDOM CITY
+; ---------------------------------------------------------------------------
+
+RandomGate_Script:
+	jp EnableAutoTextBoxDrawing
+
+RandomGate_TextPointers:
+	def_text_pointers
+	dw_const RandomGateGuardText, TEXT_RANDOMGATE_GUARD
+
+RandomGateGuardText:
+	text "Ce passage mène à"
+	line "RANDOM CITY."
+
+	para "Une ville qui"
+	line "change à chaque"
+	cont "visite! Bonne"
+	cont "chance!"
 	done

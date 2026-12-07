@@ -126,8 +126,8 @@ HallOfFameOakText:
 
 .RandomCityText:
 	text "Au fait! On m'a"
-	line "dit qu'un MACHOC"
-	cont "a creusé un"
-	cont "tunnel à CARMIN"
-	cont "SUR MER..."
+	line "dit qu'un nouveau"
+	cont "bâtiment vient"
+	cont "d'ouvrir à"
+	cont "CARMIN SUR MER..."
 	done
