@@ -146,17 +146,21 @@ GameCornerClerk1Text:
 	call YesNoChoice
 	ld a, [wCurrentMenuItem]
 	and a
-	ld [wBuffer], a ; Pokémon Reverse: 0 = 50 coins, 1 = 500 coins
-	jr z, .gotAmount
+	jp nz, .declined
+; Pokémon Reverse: 50 or 500 coins, the player chooses
 	ld hl, .WouldYouLike500Coins
 	call PrintText
-	call YesNoChoice
-	ld a, [wCurrentMenuItem]
-	and a
-	jr nz, .declined
-	ld a, 1
-	ld [wBuffer], a
-.gotAmount
+	call SaveScreenTilesToBuffer1
+	ld a, COINS_MENU
+	ld [wTwoOptionMenuID], a
+	hlcoord 14, 7
+	lb bc, 8, 15
+	ld a, TWO_OPTION_MENU
+	ld [wTextBoxID], a
+	call DisplayTextBoxID
+	ld a, [wCurrentMenuItem] ; 0: 500 coins, 1: 50 coins (also B)
+	xor 1
+	ld [wBuffer], a ; 0 = 50 coins, 1 = 500 coins
 	; Can only get more coins if you
 	; - have the Coin Case
 	ld b, COIN_CASE

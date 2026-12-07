@@ -15,6 +15,7 @@ TwoOptionMenuStrings:
 	two_option_menu 8, 3, FALSE, .TradeCancelMenu
 	two_option_menu 7, 4, TRUE,  .HealCancelMenu
 	two_option_menu 4, 3, FALSE, .NoYesMenu
+	two_option_menu 4, 3, FALSE, .CoinsMenu
 	assert_table_length NUM_TWO_OPTION_MENUS
 
 .NorthWestMenu
@@ -32,6 +33,10 @@ TwoOptionMenuStrings:
 .NoYesMenu
 	db   "NON"
 	next "OUI@"
+
+.CoinsMenu
+	db   "500"
+	next "50@"
 
 .YesNoMenu
 	db   "OUI"
