@@ -155,7 +155,8 @@ Idées abandonnées :
 - **Repousse** : quand l'effet se termine, le jeu propose d'en utiliser
   une autre (la plus forte du sac).
 - **Barre d'expérience** sous les PV du Pokémon du joueur, en combat ;
-  elle se remplit de droite à gauche.
+  elle se remplit de droite à gauche, en gris clair, et rejoint le cadre
+  à angle droit.
 - **Icône Poké Ball** ronde en combat sauvage si l'espèce est déjà capturée.
 - **Pikachu suit le joueur** (#26), comme dans Jaune : le premier Pikachu
   de l'équipe qui n'est pas K.O., avec son sprite de Pokémon Jaune dans
