@@ -299,9 +299,9 @@ RandomCityGenerate::
 	ld a, [hl]
 	and ~(%111 << (EVENT_BEAT_RANDOM_CAVE_TRAINER_0 % 8))
 	ld [hl], a
-	ld hl, wEventFlags + EVENT_BEAT_RANDOM_GYM_LEADER / 8
+	ld hl, wEventFlags + EVENT_BEAT_RANDOM_GYM_TRAINER_0 / 8
 	ld a, [hl]
-	and ~(%111 << (EVENT_BEAT_RANDOM_GYM_LEADER % 8))
+	and ~(%111 << (EVENT_BEAT_RANDOM_GYM_TRAINER_0 % 8))
 	ld [hl], a
 .gotSeed
 	ld a, [RANDOM_CITY_SEED_ADDR]
@@ -1164,19 +1164,20 @@ RandomGym_ScriptPointers:
 
 RandomGym_TextPointers:
 	def_text_pointers
-	dw_const RandomGymLeaderText,       TEXT_RANDOMGYM_LEADER
 	dw_const RandomGymCooltrainerMText, TEXT_RANDOMGYM_COOLTRAINER_M
 	dw_const RandomGymCooltrainerFText, TEXT_RANDOMGYM_COOLTRAINER_F
+	dw_const RandomGymLeaderText,       TEXT_RANDOMGYM_LEADER
 	dw_const RandomGymGuideText,        TEXT_RANDOMGYM_GYM_GUIDE
 
 RandomGymTrainerHeaders:
 	def_trainers 5
-RandomGymTrainerHeader0:
-	trainer EVENT_BEAT_RANDOM_GYM_LEADER, 0, RandomGymLeaderBattleText, RandomGymLeaderEndBattleText, RandomGymLeaderAfterBattleText
+; (in the same order as the objects)
 RandomGymTrainerHeader1:
 	trainer EVENT_BEAT_RANDOM_GYM_TRAINER_0, 3, RandomGymTrainerBattleText, RandomGymTrainerEndBattleText, RandomGymTrainerAfterBattleText
 RandomGymTrainerHeader2:
 	trainer EVENT_BEAT_RANDOM_GYM_TRAINER_1, 3, RandomGymTrainerBattleText, RandomGymTrainerEndBattleText, RandomGymTrainerAfterBattleText
+RandomGymTrainerHeader0:
+	trainer EVENT_BEAT_RANDOM_GYM_LEADER, 0, RandomGymLeaderBattleText, RandomGymLeaderEndBattleText, RandomGymLeaderAfterBattleText
 	db -1 ; end
 
 RandomGymLeaderText:
@@ -1258,26 +1259,98 @@ RandomGymGenerate::
 	xor b
 	xor $a5
 	and %111
-	add a
+	ld [wRCCount], a ; leader 0 to 7
 	ld c, a
 	ld b, 0
 	ld hl, .Leaders
+	add hl, bc
+	add hl, bc
 	add hl, bc
 	ld a, [hli] ; class
 	ld [wMapSpriteExtraData + (RANDOMGYM_LEADER - 1) * 2], a
 	ld a, 1
 	ld [wMapSpriteExtraData + (RANDOMGYM_LEADER - 1) * 2 + 1], a
-	ld a, [hl] ; sprite
+	ld a, [hli] ; sprite
 	ld [wSpriteStateData1 + RANDOMGYM_LEADER * SPRITESTATEDATA1_LENGTH + SPRITESTATEDATA1_PICTUREID], a
+	ld a, [hl] ; obstacle block of the leader's gym
+	ld [wRCMode], a
+
+; the room: obstacles at random, the middle column stays free (the way from
+; the entrance to the leader)
+	ld a, [RANDOM_CITY_SEED_ADDR]
+	xor $3c
+	ld [wRCState], a
+	ld a, [RANDOM_CITY_SEED_ADDR + 1]
+	xor $96
+	ld [wRCState2], a
+; the trainers' rows (1 to 6): left one on column 1, right one on column 3
+	ld a, 6
+	call RandomCityRandRange
+	inc a
+	ld [wRCCenterY], a
+	ld a, 6
+	call RandomCityRandRange
+	inc a
+	ld [wRCMartY], a
+	ld c, 1 ; y
+.rowLoop
+	ld b, 0 ; x
+.colLoop
+	ld a, b
+	cp 2
+	jr z, .next ; middle column
+	cp 1
+	jr nz, .notLeftTrainer
+	ld a, [wRCCenterY]
+	cp c
+	jr z, .next
+.notLeftTrainer
+	ld a, b
+	cp 3
+	jr nz, .notRightTrainer
+	ld a, [wRCMartY]
+	cp c
+	jr z, .next
+.notRightTrainer
+	call RandomCityRand
+	cp 35 percent
+	jr nc, .next
+	ld a, [wRCMode]
+	call RandomCitySetBlock
+.next
+	inc b
+	ld a, b
+	cp RANDOM_GYM_WIDTH
+	jr nz, .colLoop
+	inc c
+	ld a, c
+	cp 7
+	jr nz, .rowLoop
+
+; the trainers: bottom-left square of their block, looking at the middle
+	ld hl, wSpriteStateData2 + RANDOMGYM_COOLTRAINER_M * SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
+	ld a, [wRCCenterY]
+	add a
+	add 1 + 4
+	ld [hli], a
+	ld [hl], 2 + 4
+	ld hl, wSpriteStateData2 + RANDOMGYM_COOLTRAINER_F * SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
+	ld a, [wRCMartY]
+	add a
+	add 1 + 4
+	ld [hli], a
+	ld [hl], 6 + 4
+
 ; load the sprites again with the leader's sprite (the screen is off)
 	farjp InitMapSprites
 
 .Leaders:
-	db OPP_BROCK,    SPRITE_SUPER_NERD
-	db OPP_MISTY,    SPRITE_BRUNETTE_GIRL
-	db OPP_LT_SURGE, SPRITE_ROCKER
-	db OPP_ERIKA,    SPRITE_SILPH_WORKER_F
-	db OPP_KOGA,     SPRITE_KOGA
-	db OPP_SABRINA,  SPRITE_GIRL
-	db OPP_BLAINE,   SPRITE_MIDDLE_AGED_MAN
-	db OPP_GIOVANNI, SPRITE_GIOVANNI
+	; class, sprite, obstacle block (GYM tileset)
+	db OPP_BROCK,    SPRITE_SUPER_NERD,      $0e ; rocks
+	db OPP_MISTY,    SPRITE_BRUNETTE_GIRL,   $02 ; water
+	db OPP_LT_SURGE, SPRITE_ROCKER,          $27 ; trash cans
+	db OPP_ERIKA,    SPRITE_SILPH_WORKER_F,  $3a ; trees
+	db OPP_KOGA,     SPRITE_KOGA,            $0e ; rocks
+	db OPP_SABRINA,  SPRITE_GIRL,            $19 ; statues
+	db OPP_BLAINE,   SPRITE_MIDDLE_AGED_MAN, $19 ; statues
+	db OPP_GIOVANNI, SPRITE_GIOVANNI,        $0e ; rocks
