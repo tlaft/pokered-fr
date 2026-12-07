@@ -185,10 +185,10 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
 
 ## Random City (après la Ligue)
 Branche `random-city`, incluse dans les patchs :
-- **Accès** : après la Ligue, le chantier du Machoc à **Carmin sur Mer**
-  devient un immeuble dont la porte mène à Random City. Le Prof. Chen le
-  dit une seule fois, à la fin du premier Hall of Fame ; le Croupier du
-  chantier le dit aussi.
+- **Accès** : après la Ligue, le Machoc du chantier de **Carmin sur Mer**
+  a creusé un tunnel : une petite colline avec une entrée apparaît sur le
+  terrain et mène à Random City. Le Prof. Chen le dit une seule fois, à
+  la fin du premier Hall of Fame ; le Croupier du chantier le dit aussi.
 - **Une nouvelle ville à chaque visite** (elle reste la même tant qu'on ne
   retourne pas à Carmin ; la ville tirée est enregistrée dans la
   sauvegarde) : hautes herbes, arbres, Centre Pokémon, 2 habitants,
@@ -203,7 +203,7 @@ Branche `random-city`, incluse dans les patchs :
   étang, 3 dresseurs (Montagnard, Intello, Rocket), Pokémon sauvages.
 - **Niveaux** selon le plafond des badges : sauvages 8 à 3 niveaux en
   dessous, dresseurs 5 à 1 niveaux en dessous.
-- Sortie par une petite porte avec un panneau, en haut à gauche.
+- Sortie par le tunnel, en haut à gauche.
 
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
