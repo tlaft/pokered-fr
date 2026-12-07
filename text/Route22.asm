@@ -45,12 +45,12 @@ _Route22Rival1DefeatedText::
 	prompt
 
 _Route22Rival1VictoryText::
-	text "<RIVAL>: Quoi?"
+	text "Quoi?"
 	line "Pourquoi j'ai 2"
 	cont "#MON?"
 
 	para "Tu devrais"
-	cont "aussi en choper"
+	line "aussi en choper"
 	cont "d'autres,"
 	cont "minable!"
 	prompt
@@ -104,7 +104,7 @@ _Route22Rival2DefeatedText::
 	prompt
 
 _Route22Rival2VictoryText::
-	text "<RIVAL>: Hahaha!"
+	text "Hahaha!"
 	line "<PLAYER>! T'es"
 	cont "vraiment nul! Un"
 	cont "énorme minable,"
