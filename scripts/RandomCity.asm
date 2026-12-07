@@ -298,6 +298,10 @@ RandomCityGenerate::
 	ld a, [hl]
 	and ~(%111 << (EVENT_BEAT_RANDOM_CAVE_TRAINER_0 % 8))
 	ld [hl], a
+	ld hl, wEventFlags + EVENT_BEAT_RANDOM_GYM_LEADER / 8
+	ld a, [hl]
+	and ~(%111 << (EVENT_BEAT_RANDOM_GYM_LEADER % 8))
+	ld [hl], a
 .gotSeed
 	ld a, [RANDOM_CITY_SEED_ADDR]
 	ld [wRCState], a
@@ -347,39 +351,49 @@ RandomCityGenerate::
 	ld a, RC_BLOCK_PATH
 	call RandomCitySetBlock
 
-; the POKéMON CENTER above the corridor, the MART below (or the opposite)
+; the POKéMON CENTER and the GYM: one above the corridor, the other below
+	call RandomCityRand
+	rra
+	jr c, .gymOnTop
+; POKéMON CENTER on top (x = 3, 5 or 7), GYM below (x = 1 or 6)
 	ld a, 3
 	call RandomCityRandRange
 	add a
-	add 3 ; x = 3, 5 or 7
-	ld d, a
-	ld e, 1 ; y (top)
+	add 3
+	ld [wRCCenterX], a
+	ld a, 1
+	ld [wRCCenterY], a
+	call RandomCityRand
+	and 1
+	ld a, 1
+	jr z, .gotGymXBottom
+	ld a, 6
+.gotGymXBottom
+	ld [wRCMartX], a
+	ld a, 5
+	ld [wRCMartY], a
+	jr .placeBuildings
+.gymOnTop
+; GYM on top (x = 3 or 6), POKéMON CENTER below (x = 1, 4 or 7)
 	ld a, 3
 	call RandomCityRandRange
 	ld b, a
 	add a
 	add b
-	inc a ; x = 1, 4 or 7
-	ld h, a
-	ld l, 5 ; y (bottom)
-	call RandomCityRand
-	rra
-	jr c, .centerOnTop
-	ld a, d
-	ld d, h
-	ld h, a
-	ld a, e
-	ld e, l
-	ld l, a
-.centerOnTop
-	ld a, d
+	inc a
 	ld [wRCCenterX], a
-	ld a, e
+	ld a, 5
 	ld [wRCCenterY], a
-	ld a, h
+	call RandomCityRand
+	and 1
+	ld a, 3
+	jr z, .gotGymXTop
+	ld a, 6
+.gotGymXTop
 	ld [wRCMartX], a
-	ld a, l
+	ld a, 1
 	ld [wRCMartY], a
+.placeBuildings
 	ld a, [wRCCenterX]
 	ld b, a
 	ld a, [wRCCenterY]
@@ -390,15 +404,19 @@ RandomCityGenerate::
 	ld b, a
 	ld a, [wRCMartY]
 	ld c, a
-	ld e, $73 ; MART door block
-	call RandomCityPlaceBuilding
+	call RandomCityPlaceGym
 
-; warps 5 (MART) and 7 (POKéMON CENTER): the doors
+; warps 5 (GYM) and 7 (POKéMON CENTER): the doors
 	ld hl, wWarpEntries + 4 * 4
-	ld a, [wRCMartY]
-	ld b, a
+	ld a, [wRCMartY] ; GYM door: bottom-left square of the bottom-right block
+	inc a
+	add a
+	inc a
+	ld [hli], a
 	ld a, [wRCMartX]
-	call RandomCitySetDoorWarp
+	add 2
+	add a
+	ld [hl], a
 	ld hl, wWarpEntries + 6 * 4
 	ld a, [wRCCenterY]
 	ld b, a
@@ -721,6 +739,50 @@ RandomCityPlaceBuilding:
 	call RandomCitySetBlock
 	inc c
 	ld a, RC_BLOCK_PATH
+	jp RandomCitySetBlock
+
+; b = x, c = y: the GYM (3x2 blocks), path in front of it
+RandomCityPlaceGym:
+	ld a, $0c
+	call RandomCitySetBlock
+	inc b
+	ld a, $0d
+	call RandomCitySetBlock
+	inc b
+	ld a, $0e
+	call RandomCitySetBlock
+	inc c
+	ld a, $12 ; door block
+	call RandomCitySetBlock
+	dec b
+	ld a, $11
+	call RandomCitySetBlock
+	dec b
+	ld a, $10
+	call RandomCitySetBlock
+	inc c
+	ld a, RC_BLOCK_PATH
+	call RandomCitySetBlock
+	inc b
+	call RandomCitySetBlock
+	inc b
+	call RandomCitySetBlock
+	ld a, c
+	cp 3
+	ret z ; above the corridor
+; below the corridor: a free column next to it (x = 4 or 5)
+	ld a, b
+	cp 3
+	ld b, 4
+	jr z, .column
+	ld b, 5
+.column
+	ld c, 5
+	ld a, RC_BLOCK_PATH
+	call RandomCitySetBlock
+	inc c
+	call RandomCitySetBlock
+	inc c
 	jp RandomCitySetBlock
 
 ; hl = warp entry, a = x, b = y of the building's top-left block
@@ -1077,3 +1139,142 @@ RandomCaveGenerate::
 ; wild Pokémon everywhere in the cave and in the water
 	ld b, 10
 	jp RandomCityFillWild
+
+; ---------------------------------------------------------------------------
+; RANDOM CITY's GYM: one of the 8 gym leaders, drawn at random for each visit,
+; with his random team of the rematches (level 100); no badge
+; ---------------------------------------------------------------------------
+
+RandomGym_Script:
+	call EnableAutoTextBoxDrawing
+	ld hl, RandomGymTrainerHeaders
+	ld de, RandomGym_ScriptPointers
+	ld a, [wRandomGymCurScript]
+	call ExecuteCurMapScriptInTable
+	ld [wRandomGymCurScript], a
+	ret
+
+RandomGym_ScriptPointers:
+	def_script_pointers
+	dw_const CheckFightingMapTrainers,              SCRIPT_RANDOMGYM_DEFAULT
+	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_RANDOMGYM_START_BATTLE
+	dw_const EndTrainerBattle,                      SCRIPT_RANDOMGYM_END_BATTLE
+
+RandomGym_TextPointers:
+	def_text_pointers
+	dw_const RandomGymLeaderText,       TEXT_RANDOMGYM_LEADER
+	dw_const RandomGymCooltrainerMText, TEXT_RANDOMGYM_COOLTRAINER_M
+	dw_const RandomGymCooltrainerFText, TEXT_RANDOMGYM_COOLTRAINER_F
+	dw_const RandomGymGuideText,        TEXT_RANDOMGYM_GYM_GUIDE
+
+RandomGymTrainerHeaders:
+	def_trainers 5
+RandomGymTrainerHeader0:
+	trainer EVENT_BEAT_RANDOM_GYM_LEADER, 0, RandomGymLeaderBattleText, RandomGymLeaderEndBattleText, RandomGymLeaderAfterBattleText
+RandomGymTrainerHeader1:
+	trainer EVENT_BEAT_RANDOM_GYM_TRAINER_0, 3, RandomGymTrainerBattleText, RandomGymTrainerEndBattleText, RandomGymTrainerAfterBattleText
+RandomGymTrainerHeader2:
+	trainer EVENT_BEAT_RANDOM_GYM_TRAINER_1, 3, RandomGymTrainerBattleText, RandomGymTrainerEndBattleText, RandomGymTrainerAfterBattleText
+	db -1 ; end
+
+RandomGymLeaderText:
+	text_asm
+	ld hl, RandomGymTrainerHeader0
+	jr RandomGymTalkToTrainer
+
+RandomGymCooltrainerMText:
+	text_asm
+	ld hl, RandomGymTrainerHeader1
+	jr RandomGymTalkToTrainer
+
+RandomGymCooltrainerFText:
+	text_asm
+	ld hl, RandomGymTrainerHeader2
+RandomGymTalkToTrainer:
+	call TalkToTrainer
+	jp TextScriptEnd
+
+RandomGymLeaderBattleText:
+	text "Bienvenue dans"
+	line "l'ARENE de RANDOM"
+	cont "CITY!"
+
+	para "Aujourd'hui, c'est"
+	line "moi le CHAMPION!"
+	cont "En garde!"
+	done
+
+RandomGymLeaderEndBattleText:
+	text "Bravo! Tu as"
+	line "battu le CHAMPION"
+	cont "du jour!"
+	prompt
+
+RandomGymLeaderAfterBattleText:
+	text "Reviens une autre"
+	line "fois: un autre"
+	cont "CHAMPION sera là!"
+	done
+
+RandomGymTrainerBattleText:
+	text "Tu veux voir le"
+	line "CHAMPION? Bats-"
+	cont "moi d'abord!"
+	done
+
+RandomGymTrainerEndBattleText:
+	text "Pas mal du tout!"
+	prompt
+
+RandomGymTrainerAfterBattleText:
+	text "Le CHAMPION change"
+	line "à chaque visite."
+	done
+
+RandomGymGuideText:
+	text "Yo! Champion en"
+	line "herbe!"
+
+	para "Ici, le CHAMPION"
+	line "n'est jamais le"
+	cont "même! Il est tiré"
+	cont "au hasard parmi"
+	cont "les 8 CHAMPIONS"
+	cont "d'arène."
+
+	para "Pas de badge à"
+	line "gagner, juste"
+	cont "la gloire!"
+	done
+
+RandomGymGenerate::
+; the leader of this visit (from the seed)
+	ld a, [RANDOM_CITY_SEED_ADDR]
+	ld b, a
+	ld a, [RANDOM_CITY_SEED_ADDR + 1]
+	xor b
+	xor $a5
+	and %111
+	add a
+	ld c, a
+	ld b, 0
+	ld hl, .Leaders
+	add hl, bc
+	ld a, [hli] ; class
+	ld [wMapSpriteExtraData + (RANDOMGYM_LEADER - 1) * 2], a
+	ld a, 1
+	ld [wMapSpriteExtraData + (RANDOMGYM_LEADER - 1) * 2 + 1], a
+	ld a, [hl] ; sprite
+	ld [wSpriteStateData1 + RANDOMGYM_LEADER * SPRITESTATEDATA1_LENGTH + SPRITESTATEDATA1_PICTUREID], a
+; load the sprites again with the leader's sprite (the screen is off)
+	farjp InitMapSprites
+
+.Leaders:
+	db OPP_BROCK,    SPRITE_SUPER_NERD
+	db OPP_MISTY,    SPRITE_BRUNETTE_GIRL
+	db OPP_LT_SURGE, SPRITE_ROCKER
+	db OPP_ERIKA,    SPRITE_SILPH_WORKER_F
+	db OPP_KOGA,     SPRITE_KOGA
+	db OPP_SABRINA,  SPRITE_GIRL
+	db OPP_BLAINE,   SPRITE_MIDDLE_AGED_MAN
+	db OPP_GIOVANNI, SPRITE_GIOVANNI

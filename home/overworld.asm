@@ -1014,11 +1014,15 @@ LoadTileBlockMap::
 	jr z, .randomCity
 	cp RANDOM_CAVE
 	jr z, .randomCave
+	cp RANDOM_GYM
+	jr z, .randomGym
 	cp VERMILION_CITY
 	ret nz
 	farjp RandomCityVermilionHook
 .randomCave
 	farjp RandomCaveGenerate
+.randomGym
+	farjp RandomGymGenerate
 .randomCity
 	farjp RandomCityGenerate
 

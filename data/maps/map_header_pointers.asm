@@ -107,7 +107,7 @@ MapHeaderPointers::
 	dw SSAnne2FRooms_h
 	dw SSAnneB1FRooms_h
 	dw RandomCave_h ; RANDOM_CAVE
-	dw LancesRoom_h ; UNUSED_MAP_6A
+	dw RandomGym_h ; RANDOM_GYM
 	dw LancesRoom_h ; UNUSED_MAP_6B
 	dw VictoryRoad1F_h
 	dw LancesRoom_h ; UNUSED_MAP_6D
