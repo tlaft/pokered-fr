@@ -1994,9 +1994,7 @@ LoadWalkingPlayerSpriteGraphics::
 	jr LoadPlayerSpriteGraphicsCommon
 
 LoadSurfingPlayerSpriteGraphics::
-	ld de, SeelSprite
-	ld hl, vNPCSprites
-	jr LoadPlayerSpriteGraphicsCommon
+	farjp LoadSurfingPlayerSprite ; Pokémon Reverse: SURFing PIKACHU
 
 LoadBikePlayerSpriteGraphics::
 	ld de, RedBikeSprite
@@ -2010,7 +2008,7 @@ LoadBikePlayerSpriteGraphics::
 
 LoadPlayerSpriteGraphicsCommon::
 	ld b, BANK(RedSprite)
-LoadPlayerSpriteGraphicsFromBank:
+LoadPlayerSpriteGraphicsFromBank::
 	push bc
 	push de
 	push hl

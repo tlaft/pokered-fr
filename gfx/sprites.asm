@@ -82,3 +82,4 @@ SECTION "Pikachu Sprite", ROMX
 
 ; from Pokémon Yellow: the PIKACHU following the player
 PikachuSprite:: INCBIN "gfx/sprites/pikachu.2bpp"
+SurfingPikachuSprite:: INCBIN "gfx/sprites/surfing_pikachu.2bpp" ; the player SURFing on PIKACHU

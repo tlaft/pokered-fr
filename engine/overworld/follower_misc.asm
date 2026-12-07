@@ -114,3 +114,14 @@ FollowerText::
 	text ": Pika!"
 	done
 
+
+LoadSurfingPlayerSprite::
+; Pokémon Reverse: with a PIKACHU in the party (not fainted), the player surfs
+; on PIKACHU, with its sprite from Pokémon Yellow (instead of SEEL)
+	farcall FollowerGetPikachu
+	ld hl, vNPCSprites
+	ld de, SeelSprite
+	jp c, LoadPlayerSpriteGraphicsCommon
+	ld de, SurfingPikachuSprite
+	ld b, BANK(SurfingPikachuSprite)
+	jp LoadPlayerSpriteGraphicsFromBank
