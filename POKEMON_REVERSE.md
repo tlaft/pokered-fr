@@ -34,7 +34,7 @@ deux.
 | [#19](https://github.com/tlaft/pokered-fr/pull/19) | Mode REVERSE au choix chez le Prof. Chen après la Ligue (inclut #11) |
 | [#20](https://github.com/tlaft/pokered-fr/pull/20) | Phrases du rival quand il gagne |
 | [#21](https://github.com/tlaft/pokered-fr/pull/21) | Nuzlocke toujours actif (inclut #20) |
-| [#22](https://github.com/tlaft/pokered-fr/pull/22) | Casino : acheter 500 jetons |
+| [#22](https://github.com/tlaft/pokered-fr/pull/22) | Casino : choix entre 500 et 50 jetons |
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
@@ -154,8 +154,8 @@ Idées abandonnées :
 - **Barre d'expérience** sous les PV du Pokémon du joueur, en combat ;
   elle se remplit de droite à gauche.
 - **Icône Poké Ball** ronde en combat sauvage si l'espèce est déjà capturée.
-- **Casino** (#22) : si on refuse les 50 jetons, le caissier propose
-  500 jetons pour 10 000 ¥.
+- **Casino** (#22) : le caissier laisse le choix entre 500 jetons
+  (10 000 ¥) et 50 jetons (1 000 ¥).
 
 ## Début de partie
 - **Le rival choisit en premier** (#24) : dans le labo, il prend une
