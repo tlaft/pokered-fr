@@ -468,15 +468,11 @@ ItemUseBall:
 
 	push hl
 
-; Bug: If the Pokémon is transformed, the Pokémon is assumed to be a Ditto.
-; This is a bug because a wild Pokémon could have used Transform via
-; Mirror Move even though the only wild Pokémon that knows Transform is Ditto.
+; Pokémon Reverse: a transformed Pokémon (like MEW) keeps its own species
+; (wEnemyMonSpecies2 isn't changed by Transform), instead of becoming a Ditto.
 	ld hl, wEnemyBattleStatus3
 	bit TRANSFORMED, [hl]
-	jr z, .notTransformed
-	ld a, DITTO
-	ld [wEnemyMonSpecies2], a
-	jr .skip6
+	jr nz, .skip6
 
 .notTransformed
 ; If the Pokémon is not transformed, set the transformed bit and copy the
