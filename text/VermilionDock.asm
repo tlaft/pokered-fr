@@ -24,9 +24,9 @@ _VermilionDockMiyazawaBattleText::
 	done
 
 _VermilionDockMiyazawaEndBattleText::
-	text "Incroyable!"
-	line "La place est à"
-	cont "toi!"
+	text "Wow!"
+	line "Incroyable! La"
+	cont "place est à toi!"
 	prompt
 
 _VermilionDockMiyazawaAfterBattleText::
