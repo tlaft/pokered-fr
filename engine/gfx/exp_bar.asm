@@ -1,9 +1,27 @@
 ; In-battle EXP bar under the player mon's HP bar (row 11, columns 10-17).
 ; Based on the pokered wiki tutorial by DannyE33, filling right to left,
 ; 2 pixels at a time, with 5 tiles taken from unused font slots.
-DEF EXP_BAR_FIRST_TILE EQU $cd ; empty; +1 = 2 pixels, ..., +4 = full; +5 = end
+DEF EXP_BAR_FIRST_TILE EQU $cd ; empty; +1 = 2 pixels, ..., +4 = full; +5/+6 = end (empty/filled)
+DEF EXP_BAR_NUM_TILES EQU 7
 
 PrintEXPBar::
+; Pokémon Reverse: load the light gray (2bpp) version of the bar tiles
+	ld de, EXPBarGFX
+	ld hl, vFont + (EXP_BAR_FIRST_TILE - $80) tiles
+	ldh a, [rLCDC]
+	bit B_LCDC_ENABLE, a
+	jr nz, .lcdOn
+	ld bc, EXP_BAR_NUM_TILES tiles
+	push de
+	ld d, h
+	ld e, l
+	pop hl
+	call CopyData
+	jr .tilesLoaded
+.lcdOn
+	lb bc, BANK(EXPBarGFX), EXP_BAR_NUM_TILES
+	call CopyVideoData
+.tilesLoaded
 	call CalcEXPBarPixelLength
 	ldh a, [hQuotient + 3] ; pixel length (0-64)
 	and %11111110
@@ -12,6 +30,7 @@ PrintEXPBar::
 
 ; draw the bar with a pixels (0-64) filled
 DrawEXPBar:
+	ld e, a
 	srl a ; units of 2 pixels
 	ld b, a
 	hlcoord 17, 11 ; Pokémon Reverse: the bar fills from right to left
@@ -31,10 +50,18 @@ DrawEXPBar:
 	ld [hld], a
 	dec c
 	jr nz, .loop
-; right end of the bar, joined to the HUD frame
+; right end of the bar, a right angle with the HUD frame
+	ld a, e
+	and a
+	ld a, EXP_BAR_FIRST_TILE + 5
+	jr z, .endTile
+	inc a
+.endTile
 	hlcoord 18, 11
-	ld [hl], EXP_BAR_FIRST_TILE + 5
+	ld [hl], a
 	ret
+
+EXPBarGFX: INCBIN "gfx/battle/exp_bar.2bpp"
 
 CalcEXPBarPixelLength:
 	ld hl, wEXPBarKeepFullFlag
