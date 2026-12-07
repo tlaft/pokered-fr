@@ -105,8 +105,9 @@ RandomCityBattleText:
 	done
 
 RandomCityEndBattleText:
-	text "Ici, rien n'est"
-	line "jamais pareil..."
+	text "Quoi?"
+	line "Ici, rien n'est"
+	cont "jamais pareil..."
 	prompt
 
 RandomCityAfterBattleText:
@@ -1059,8 +1060,9 @@ RandomCaveBattleText:
 	done
 
 RandomCaveEndBattleText:
-	text "La grotte a"
-	line "parlé..."
+	text "Aïe!"
+	line "La grotte a"
+	cont "parlé..."
 	prompt
 
 RandomCaveAfterBattleText:
@@ -1205,9 +1207,9 @@ RandomGymLeaderBattleText:
 	done
 
 RandomGymLeaderEndBattleText:
-	text "Bravo! Tu as"
-	line "battu le CHAMPION"
-	cont "du jour!"
+	text "Bravo!"
+	line "Tu as battu le"
+	cont "CHAMPION du jour!"
 	prompt
 
 RandomGymLeaderAfterBattleText:
@@ -1223,7 +1225,8 @@ RandomGymTrainerBattleText:
 	done
 
 RandomGymTrainerEndBattleText:
-	text "Pas mal du tout!"
+	text "Oh!"
+	line "Pas mal du tout!"
 	prompt
 
 RandomGymTrainerAfterBattleText:
