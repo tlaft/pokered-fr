@@ -196,6 +196,9 @@ Branche `random-city`, incluse dans les patchs :
 - **Arène au hasard** : à chaque visite, l'un des 8 champions d'arène
   (sprite, nom et musique) avec son équipe de revanche niv. 100 dans son
   type, 2 Topdresseurs aux équipes au hasard et un guide. Pas de badge.
+  La salle est tirée au hasard elle aussi, avec le décor du champion
+  (rochers, eau, poubelles, arbres ou statues) ; l'allée du milieu mène
+  toujours au champion.
 - **Étang** pour Surf et la pêche (Pokémon Eau au hasard ; la Super Canne
   aussi).
 - **Mini-grotte** au hasard : entrée dans une petite colline, rochers,
