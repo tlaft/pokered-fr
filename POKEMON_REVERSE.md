@@ -33,7 +33,7 @@ City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
 | [#22](https://github.com/tlaft/pokered-fr/pull/22) | Casino : acheter 500 jetons |
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
-| [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture un peu plus difficile (taux ×3/4) |
+| [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
@@ -93,7 +93,7 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   Total Soin, Repousse Max. Centre commercial de Céladopole (2e étage) :
   Poké Ball et Super Repousse.
 - **Capture plus difficile** (#25) : le taux de capture de chaque Pokémon
-  sauvage est réduit d'un quart (Magicarpe 255 → 192, Bulbizarre 45 → 34).
+  sauvage est divisé par 2 (Magicarpe 255 → 127, Bulbizarre 45 → 22).
   La Master Ball attrape toujours.
 - **Plus de Super Ball ni d'Hyper Ball** (#17) : celles cachées ou posées
   au sol (Caverne Azurée comprise) sont devenues des Poké Balls. Restent
