@@ -33,6 +33,7 @@ City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
 | [#22](https://github.com/tlaft/pokered-fr/pull/22) | Casino : acheter 500 jetons |
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
+| [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture un peu plus difficile (taux ×3/4) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
@@ -91,6 +92,9 @@ fermée ; le code reste dans la branche `pokemon-qui-suit`).
   Repousses d'origine du magasin. Plateau Indigo : Poké Ball, Potion Max,
   Total Soin, Repousse Max. Centre commercial de Céladopole (2e étage) :
   Poké Ball et Super Repousse.
+- **Capture plus difficile** (#25) : le taux de capture de chaque Pokémon
+  sauvage est réduit d'un quart (Magicarpe 255 → 192, Bulbizarre 45 → 34).
+  La Master Ball attrape toujours.
 - **Plus de Super Ball ni d'Hyper Ball** (#17) : celles cachées ou posées
   au sol (Caverne Azurée comprise) sont devenues des Poké Balls. Restent
   la Poké Ball et la Master Ball.
@@ -215,16 +219,15 @@ complet, des objets, de l'argent et une équipe niv. 100 (Mewtwo,
 Dracaufeu, Lokhlass, Ronflex, Électhor, Dracolosse).
 
 ## Décisions en attente
-1. **Taux de capture** plus dur ou non.
-2. **Attaques choisies à la main** pour les Champions (et peut-être le
+1. **Attaques choisies à la main** pour les Champions (et peut-être le
    Conseil 4 et le rival).
-3. **CT** qui enseignent encore des attaques supprimées : Danse-Lames,
+2. **CT** qui enseignent encore des attaques supprimées : Danse-Lames,
    Cyclone, Téléport, Reflet, Protection, Clonage → les remplacer par
    quelles attaques ?
-4. **CS05** (ancienne Flash) : quelle attaque à la place ?
-5. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
-6. Ce que dit **Miyazawa** quand on le bat.
-7. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
+3. **CS05** (ancienne Flash) : quelle attaque à la place ?
+4. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
+5. Ce que dit **Miyazawa** quand on le bat.
+6. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
 
 ## Reste à faire
 - **Tester en jeu** toutes les nouveautés ci-dessus.
