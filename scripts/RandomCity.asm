@@ -193,7 +193,7 @@ RandomCityPrintNPCText:
 .Phrase8:
 	text "La sortie vers"
 	line "CARMIN SUR MER"
-	cont "est la porte en"
+	cont "est le tunnel en"
 	cont "haut à gauche."
 	done
 
@@ -236,19 +236,10 @@ RandomCitySetPlayerPosition:
 RandomCityVermilionHook::
 	CheckEvent EVENT_BEAT_CHAMPION_RIVAL
 	ret z
-	lb bc, 14, 3
-	ld a, $20
-	call RandomCitySetBlock
-	inc b
-	ld a, $21
-	call RandomCitySetBlock
-	inc c
-	ld a, $7e
-	call RandomCitySetBlock
-	dec b
-	ld a, $7c
-	call RandomCitySetBlock
-; the builder and his MACHOP outside, next to the building
+; the MACHOP's tunnel: a small hill on the construction site
+	lb bc, 13, 3
+	call RandomCityPlaceHill
+; the builder and his MACHOP next to it
 	ld hl, wSpriteStateData2 + VERMILIONCITY_GAMBLER2 * SPRITESTATEDATA2_LENGTH + SPRITESTATEDATA2_MAPY
 	ld a, 11 + 4
 	ld [hli], a
@@ -267,12 +258,12 @@ RandomCityVermilionHook::
 	cp RANDOM_CITY
 	ret nz
 	ld a, [wYCoord]
-	cp 3
+	cp 5
 	ret nz
 	ld a, [wXCoord]
-	cp 2
+	cp 4
 	ret nz
-	lb bc, 9, 29
+	lb bc, 9, 28
 	jp RandomCitySetPlayerPosition
 
 ; ---------------------------------------------------------------------------
@@ -338,30 +329,34 @@ RandomCityGenerate::
 	cp RANDOM_CITY_HEIGHT - 1
 	jr nz, .rowLoop
 
-; exit house (fixed) and the path from its door to the corridor
+; the tunnel back to Vermilion City (fixed): a small hill, top-left, and the
+; path from its entrance to the corridor
 	lb bc, 1, 1
-	ld a, $66 ; small door
-	call RandomCitySetBlock
-	lb bc, 2, 1
-	ld a, $08 ; sign
-	call RandomCitySetBlock
-	lb bc, 1, 2
+	call RandomCityPlaceHill
+	lb bc, 2, 3
 	ld a, RC_BLOCK_PATH
 	call RandomCitySetBlock
-	lb bc, 1, 3
-	ld a, RC_BLOCK_PATH
-	call RandomCitySetBlock
+
+; above the corridor, right of the tunnel (columns 4 to 8): the building on
+; top (2 blocks wide) and the cave's hill (3 blocks wide), in random order
+	call RandomCityRand
+	and 1
+	lb de, 4, 6 ; building x, cave x
+	jr z, .gotTopOrder
+	lb de, 7, 4
+.gotTopOrder
+	ld a, d
+	ld [wRCTotal], a
+	ld a, e
+	ld [wRCMode], a
 
 ; the POKéMON CENTER and GIOVANNI's house: one above the corridor, the other
 ; below
 	call RandomCityRand
 	rra
 	jr c, .houseOnTop
-; POKéMON CENTER on top (x = 3, 5 or 7), house below (x = 1 or 6, row 5)
-	ld a, 3
-	call RandomCityRandRange
-	add a
-	add 3
+; POKéMON CENTER on top, house below (x = 1 or 6, row 5)
+	ld a, [wRCTotal]
 	ld [wRCCenterX], a
 	ld a, 1
 	ld [wRCCenterY], a
@@ -376,7 +371,7 @@ RandomCityGenerate::
 	ld [wRCMartY], a
 	jr .placeBuildings
 .houseOnTop
-; house on top (x = 3 or 6, row 2), POKéMON CENTER below (x = 1, 4 or 7)
+; house on top (row 2), POKéMON CENTER below (x = 1, 4 or 7)
 	ld a, 3
 	call RandomCityRandRange
 	ld b, a
@@ -386,12 +381,7 @@ RandomCityGenerate::
 	ld [wRCCenterX], a
 	ld a, 5
 	ld [wRCCenterY], a
-	call RandomCityRand
-	and 1
-	ld a, 3
-	jr z, .gotHouseXTop
-	ld a, 6
-.gotHouseXTop
+	ld a, [wRCTotal]
 	ld [wRCMartX], a
 	ld a, 2
 	ld [wRCMartY], a
@@ -426,44 +416,12 @@ RandomCityGenerate::
 
 ; the cave: a small rocky hill (3x2 blocks, rows 2 and 3) above the corridor,
 ; the entrance in the middle of its bottom row
-.pickCave
-	ld a, 5
-	call RandomCityRandRange
-	add 2 ; x = 2 to 6
+	ld a, [wRCMode]
 	ld b, a
 	ld c, 2
-	ld e, 3 ; columns
-.checkCaveColumn
-	call .isFree
-	jr nz, .pickCave
+	call RandomCityPlaceHill
+	inc b
 	inc c
-	call .isFree
-	jr nz, .pickCave
-	dec c
-	inc b
-	dec e
-	jr nz, .checkCaveColumn
-	dec b
-	dec b
-	dec b
-	ld a, $3e
-	call RandomCitySetBlock
-	inc b
-	ld a, $3f
-	call RandomCitySetBlock
-	inc b
-	ld a, $3b
-	call RandomCitySetBlock
-	inc c
-	ld a, $25
-	call RandomCitySetBlock
-	dec b
-	ld a, RC_BLOCK_CAVE
-	call RandomCitySetBlock
-	dec b
-	ld a, $24
-	call RandomCitySetBlock
-	inc b
 	ld hl, wWarpEntries + 7 * 4 ; warp 8
 	ld a, 3 * 2 + 1
 	ld [hli], a
@@ -531,7 +489,7 @@ RandomCityGenerate::
 	cp 9
 	jr nz, .notFromVermilion
 	ld a, [wXCoord]
-	cp 29
+	cp 28
 	jr nz, .notFromVermilion
 	ld hl, wWarpEntries
 	jr .movePlayer
@@ -741,6 +699,30 @@ RandomCityPlaceBuilding:
 	inc c
 	ld a, RC_BLOCK_PATH
 	jp RandomCitySetBlock
+
+; b = x, c = y: a small rocky hill (3x2 blocks) with a cave entrance in the
+; middle of its bottom row
+RandomCityPlaceHill:
+	push bc
+	ld a, $3e
+	call RandomCitySetBlock
+	inc b
+	ld a, $3f
+	call RandomCitySetBlock
+	inc b
+	ld a, $3b
+	call RandomCitySetBlock
+	inc c
+	ld a, $25
+	call RandomCitySetBlock
+	dec b
+	ld a, RC_BLOCK_CAVE
+	call RandomCitySetBlock
+	dec b
+	ld a, $24
+	call RandomCitySetBlock
+	pop bc
+	ret
 
 ; b = x, c = y: GIOVANNI's little house (2x1 blocks), path in front of it
 RandomCityPlaceHouse:

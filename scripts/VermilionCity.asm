@@ -240,8 +240,10 @@ VermilionCityGambler2Text:
 	text_end
 
 .FinishedText:
-	text "Mon immeuble est"
-	line "enfin fini!"
+	text "En creusant les"
+	line "fondations, mon"
+	cont "MACHOC est tombé"
+	cont "sur un tunnel!"
 
 	para "Il mène à RANDOM"
 	line "CITY, une ville"
