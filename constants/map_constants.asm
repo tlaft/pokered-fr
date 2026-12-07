@@ -175,7 +175,7 @@ DEF FIRST_INDOOR_MAP EQU const_value
 	end_indoor_group SS_ANNE
 
 	map_const RANDOM_CAVE,                    8,  7 ; $69
-	map_const RANDOM_GYM,                     5,  9 ; $6A
+	map_const RANDOM_GYM,                     4,  4 ; $6A (GIOVANNI's little house)
 	map_const UNUSED_MAP_6B,                  0,  0 ; $6B
 	map_const VICTORY_ROAD_1F,               10,  9 ; $6C
 	end_indoor_group VICTORY_ROAD

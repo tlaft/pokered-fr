@@ -19,14 +19,6 @@ ReadTrainer:
 	cp RANDOM_CITY
 	jr z, .randomCity
 	cp RANDOM_CAVE
-	jr z, .randomCity
-	cp RANDOM_GYM
-	jr nz, .notRandomCity
-; RANDOM CITY's gym: the leader picks his random rematch team (below)
-	ld a, [wTrainerClass]
-	cp COOLTRAINER_M
-	jr z, .randomCity
-	cp COOLTRAINER_F
 	jr nz, .notRandomCity
 .randomCity
 	farcall RandomCityTrainerParty
