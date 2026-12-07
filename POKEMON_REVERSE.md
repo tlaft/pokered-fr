@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#28](https://github.com/tlaft/pokered-fr/pull/28) | Parmanie : barrière retirée devant le Centre Pokémon |
 | [#27](https://github.com/tlaft/pokered-fr/pull/27) | Centre Pokémon : l'infirmière soigne directement |
 | [#26](https://github.com/tlaft/pokered-fr/pull/26) | Pikachu suit le joueur et surfe, comme dans Jaune (basée sur `random-city`) |
 
@@ -162,6 +163,8 @@ Idées abandonnées :
   et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
   Il disparaît à vélo et en surf. Avec un Pikachu dans l'équipe, on
   **surfe sur Pikachu** (sprite de Jaune) au lieu du Phoque.
+- **Parmanie** (#28) : le poteau qui bloquait l'accès au Centre Pokémon
+  par l'est est retiré (comme dans Yellow Legacy).
 - **Centre Pokémon** (#27) : l'infirmière soigne directement, sans
   question ni menu.
 - **Casino** (#22) : le caissier laisse le choix entre 500 jetons
