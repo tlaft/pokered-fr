@@ -17,6 +17,16 @@ _GameCornerClerk1DoYouNeedSomeGameCoinsText::
 	line "jetons. OK?"
 	done
 
+_GameCornerClerk1WouldYouLike500CoinsText::
+	text "¥10000 pour 500"
+	line "jetons, alors?"
+	done
+
+_GameCornerClerk1ThanksHereAre500CoinsText::
+	text "Merci! Voici vos"
+	line "500 jetons!"
+	done
+
 _GameCornerClerk1ThanksHereAre50CoinsText::
 	text "Merci! Voici vos"
 	line "50 jetons!"

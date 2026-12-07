@@ -28,20 +28,20 @@ _OaksLabThoseArePokeBallsText::
 _OaksLabYouWantCharmanderText::
 	text "Veux-tu le"
 	line "#MON de feu,"
-	cont "SALAMECHE?"
+	cont "DRACAUFEU?"
 	done
 
 _OaksLabYouWantSquirtleText::
 	text "Veux-tu le"
 	line "#MON de l'eau,"
-	cont "CARAPUCE?"
+	cont "TORTANK?"
 	done
 
 _OaksLabYouWantBulbasaurText::
 	text "Veux-tu le"
 	line "#MON des"
 	cont "plantes,"
-	cont "BULBIZARRE?"
+	cont "FLORIZARRE?"
 	done
 
 _OaksLabMonEnergeticText::
@@ -386,3 +386,35 @@ _OaksLabScientistText::
 	cont "...ta daaa!..."
 	cont "ASSISTANT!"
 	done
+
+_OaksLabOakChallengeText::
+	text "CHEN: Tu es le"
+	line "nouveau MAITRE de"
+	cont "la LIGUE!"
+
+	para "Moi aussi, j'étais"
+	line "un sacré dresseur"
+	cont "dans ma jeunesse."
+
+	para "Ça te dirait"
+	line "d'affronter le"
+	cont "vieux PROF. CHEN?"
+	done
+
+_OaksLabOakAcceptedText::
+	text "CHEN: Parfait!"
+	line "Montre-moi ce que"
+	cont "tu vaux!"
+	done
+
+_OaksLabOakDefeatedText::
+	text "Formidable!"
+	line "Tu es vraiment"
+	cont "le meilleur!"
+	prompt
+
+_OaksLabOakWonText::
+	text "Hé hé! Le vieux"
+	line "CHEN a encore du"
+	cont "répondant!"
+	prompt

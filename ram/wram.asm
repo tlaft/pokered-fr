@@ -506,7 +506,14 @@ wLowHealthAlarmDisabled:: db
 
 wPlayerMonMinimized:: db
 
-	ds 13
+	ds 2
+
+; in-battle EXP bar (engine/gfx/exp_bar.asm)
+wEXPBarPixelLength::  ds 1
+wEXPBarBaseEXP::      ds 3
+wEXPBarCurEXP::       ds 3
+wEXPBarNeededEXP::    ds 3
+wEXPBarKeepFullFlag:: ds 1
 
 UNION
 ; the amount of damage accumulated by the enemy while biding
@@ -1933,14 +1940,15 @@ wToggleableObjectList:: ds 16 * 2 + 1
 wGameProgressFlags::
 wOaksLabCurScript:: db
 wPalletTownCurScript:: db
-	ds 1
+wRandomCityCurScript:: db
 wBluesHouseCurScript:: db
 wViridianCityCurScript:: db
-	ds 2
+wPlayerOnSkateboard:: db ; nz: riding the skateboard instead of the bicycle
+wRandomCaveCurScript:: db
 wPewterCityCurScript:: db
 wRoute3CurScript:: db
 wRoute4CurScript:: db
-	ds 1
+wRandomGymCurScript:: db
 wViridianGymCurScript:: db
 wPewterGymCurScript:: db
 wCeruleanGymCurScript:: db
@@ -1957,12 +1965,13 @@ wMtMoonB2FCurScript:: db
 wSSAnne1FRoomsCurScript:: db
 wSSAnne2FRoomsCurScript:: db
 wRoute22CurScript:: db
-	ds 1
+wFollowerHidden:: db ; nz: PIKACHU is put back in its Poké Ball
 wRedsHouse2FCurScript:: db
 wViridianMartCurScript:: db
 wRoute22GateCurScript:: db
 wCeruleanCityCurScript:: db
-	ds 7
+wVermilionDockCurScript:: db
+	ds 6
 wSSAnneBowCurScript:: db
 wViridianForestCurScript:: db
 wMuseum1FCurScript:: db
@@ -2104,7 +2113,7 @@ wDungeonWarpDestinationMap:: db
 ; which dungeon warp within the source map was used
 wWhichDungeonWarp:: db
 
-wUnusedCardKeyGateID:: db
+wSearchedMove:: db ; move searched in the party (field moves from the overworld)
 
 	ds 8
 
@@ -2255,6 +2264,20 @@ wBoxMonNicksEnd::
 wBoxDataEnd::
 
 
+SECTION "Follower RAM", WRAM0
+
+; first party Pokémon following the player (see engine/overworld/follower_oam.asm)
+wFollowerFromX:: db
+wFollowerFromY:: db
+wFollowerToX:: db
+wFollowerToY:: db
+wFollowerGfx:: db
+wFollowerAnimCounter:: db
+wFollowerMap:: db
+wFollowerIcon:: db ; party index of the following PIKACHU
+wFollowerFacing:: db ; FOLLOWER_FACING_* (4-direction sprites only)
+
+
 SECTION "Stack", WRAM0
 
 ; the stack grows downward
@@ -2262,3 +2285,4 @@ SECTION "Stack", WRAM0
 wStack:: db
 
 ENDSECTION
+
