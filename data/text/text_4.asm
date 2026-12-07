@@ -240,7 +240,7 @@ _GymLeaderRematchText::
 	done
 
 _GymLeaderRematchEndText::
-	text "Bravo! Tu es"
-	line "vraiment très"
-	cont "fort!"
+	text "Bravo!"
+	line "Tu es vraiment"
+	cont "très fort!"
 	prompt
