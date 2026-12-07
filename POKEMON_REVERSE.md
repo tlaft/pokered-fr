@@ -3,9 +3,13 @@
 Hack de Pokémon Rouge et Bleu (version française) où les Pokémon commencent
 à leur dernier stade et **régressent** en montant de niveau.
 
-État au 6 décembre 2026. La ROM compile. Les dernières nouveautés (Random
-City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
-émulateur ; le reste doit encore être vérifié en jouant.
+État au 7 décembre 2026. La ROM compile. Les dernières nouveautés (Random
+City, le rival qui choisit en premier, l'écran titre, la capture) ont été
+essayées sur émulateur ; le reste doit encore être vérifié en jouant.
+
+Il n'y a que deux patchs par couleur : le jeu complet (`Pokemon Reverse`)
+et la partie de test (`Pokemon Reverse TEST`). Random City fait partie des
+deux.
 
 ## Demandes de fusion
 
@@ -21,11 +25,11 @@ City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
 | [#10](https://github.com/tlaft/pokered-fr/pull/10) | CS sur la carte, objets interdits, niveaux plafonnés, barre d'EXP… |
 | [#11](https://github.com/tlaft/pokered-fr/pull/11) | Combat contre le Prof. Chen |
 | [#12](https://github.com/tlaft/pokered-fr/pull/12) | Régression de toutes les lignées et des dresseurs (inclut #5 et #1) |
-| [#13](https://github.com/tlaft/pokered-fr/pull/13) | « REVERSE » sur l'écran titre |
+| [#13](https://github.com/tlaft/pokered-fr/pull/13) | « VERSION REVERSE » en vert sur l'écran titre, Florizarre en premier |
 | [#14](https://github.com/tlaft/pokered-fr/pull/14) | Les adversaires utilisent leurs PP, attaque au réveil |
 | [#15](https://github.com/tlaft/pokered-fr/pull/15) | Bugs de combat d'origine corrigés (inclut #14) |
 | [#16](https://github.com/tlaft/pokered-fr/pull/16) | Les dresseurs n'utilisent plus d'objets (inclut #15) |
-| [#17](https://github.com/tlaft/pokered-fr/pull/17) | Boutiques : Poké Balls, Repousses et Total Soin seulement |
+| [#17](https://github.com/tlaft/pokered-fr/pull/17) | Boutiques : Poké Balls et Repousses ; plus de Super/Hyper Ball ; boissons limitées |
 | [#18](https://github.com/tlaft/pokered-fr/pull/18) | Attaques d'origine par lignée, niveaux d'origine inversés ×1,2 (inclut #12) |
 | [#19](https://github.com/tlaft/pokered-fr/pull/19) | Mode REVERSE au choix chez le Prof. Chen après la Ligue (inclut #11) |
 | [#20](https://github.com/tlaft/pokered-fr/pull/20) | Phrases du rival quand il gagne |
@@ -38,8 +42,12 @@ City, le rival qui choisit en premier, l'écran titre) ont été essayées sur
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
 
-Abandonné : le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
-fermée ; le code reste dans la branche `pokemon-qui-suit`).
+Idées abandonnées :
+- le Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
+  fermée ; le code reste dans la branche `pokemon-qui-suit`) ;
+- pour Random City : l'entrée à Bourg-Palette, la petite porte avec un
+  panneau, le tunnel du Machoc, la Boutique et l'arène au hasard
+  (remplacées par le poste de garde de Carmin et la maison de Giovanni).
 
 ## Régression de toutes les lignées (#12, #18)
 - Seule l'**apparence** est inversée : on commence avec l'apparence du
@@ -196,8 +204,9 @@ Branche `random-city`, incluse dans les patchs :
   chantier le dit aussi.
 - **Une nouvelle ville à chaque visite** (elle reste la même tant qu'on ne
   retourne pas à Carmin ; la ville tirée est enregistrée dans la
-  sauvegarde) : hautes herbes, arbres, Centre Pokémon, 2 habitants,
-  5 dresseurs aux équipes au hasard.
+  sauvegarde) : hautes herbes, Centre Pokémon (à la place de celui-ci
+  ou de la maison de Giovanni, en haut ou en bas), 2 habitants,
+  5 dresseurs aux équipes au hasard. Pas de Boutique.
 - **La petite maison de Giovanni** : après la Ligue, Giovanni quitte
   l'arène de Jadielle et attend dans une petite maison de Random City.
   On peut l'affronter une fois par visite, avec son équipe de revanche
@@ -214,23 +223,35 @@ Branche `random-city`, incluse dans les patchs :
 
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
-les 8 badges, le Panthéon déjà fait, tous les lieux de Vol, le Pokédex
-complet, des objets, de l'argent et une équipe niv. 100 (Mewtwo,
-Dracaufeu, Lokhlass, Ronflex, Électhor, Dracolosse).
+les 8 badges, le Champion battu et le Panthéon déjà fait (Random City est
+ouverte), tous les lieux de Vol, le Pokédex complet, 99 Master Balls,
+999 999 ¥ et une équipe niv. 100 avec les CS (Mewtwo, Dracaufeu,
+Lokhlass, Ronflex, Électhor, Dracolosse).
 
 ## Décisions en attente
 1. **Attaques choisies à la main** pour les Champions (et peut-être le
-   Conseil 4 et le rival).
-2. **CT** qui enseignent encore des attaques supprimées : Danse-Lames,
+   Conseil 4 et le rival), au lieu des attaques automatiques selon le
+   niveau.
+2. **Taux de capture selon le stade** (à faire ensemble avec une liste
+   des 151 Pokémon) :
+   - lignées à 3 stades : le premier stade (Salamèche, Ptitard…) le plus
+     dur, le dernier (Tartard…) le plus facile ;
+   - lignées à 2 stades (Rattata…) : moyennement dur ;
+   - Pokémon sans évolution (Tauros, Lippoutou…) : très dur.
+   En attendant, le taux de tous les Pokémon est divisé par 2.
+3. **CT** qui enseignent encore des attaques supprimées : Danse-Lames,
    Cyclone, Téléport, Reflet, Protection, Clonage → les remplacer par
    quelles attaques ?
-3. **CS05** (ancienne Flash) : quelle attaque à la place ?
-4. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
-5. Ce que dit **Miyazawa** quand on le bat.
-6. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
+4. **CS05** (ancienne Flash) : quelle attaque à la place ?
+5. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
+6. Ce que dit **Miyazawa** quand on le bat.
+7. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
 
 ## Reste à faire
-- **Tester en jeu** toutes les nouveautés ci-dessus.
+- **Tester en jeu** toutes les nouveautés ci-dessus, en particulier :
+  les phrases de fin de combat raccourcies (Chen, Miyazawa, revanches,
+  Random City), la phrase de Chen au premier Hall of Fame, Giovanni
+  absent de l'arène de Jadielle, Surf et pêche dans Random City.
 - **Pokémon sauvages** au dernier stade (prévu à la main).
 - Équilibrage : beaucoup de Pokémon commencent avec une seule attaque.
 
