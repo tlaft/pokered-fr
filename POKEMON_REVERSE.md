@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé |
 | [#31](https://github.com/tlaft/pokered-fr/pull/31) | Jessie, James et Miaouss aux endroits de Pokémon Jaune |
 | [#30](https://github.com/tlaft/pokered-fr/pull/30) | Sac : 50 places au lieu de 20 |
 | [#29](https://github.com/tlaft/pokered-fr/pull/29) | Céladopole : Claude chez les concepteurs, annonce de la 2e Ligue |
@@ -72,6 +73,9 @@ Idées abandonnées :
   la lignée d'origine selon le niveau (Dracaufeu niv. 9 apprend Flammèche
   comme Salamèche). Aucune attaque n'est ratée en régressant. La famille
   d'Évoli garde ses attaques.
+- **XP rapportée** (#32) : en mode Reverse, un adversaire rapporte l'XP du
+  stade opposé de sa lignée (Tortank rapporte comme Carapuce, Carapuce comme
+  Tortank, Carabaffe ne change pas ; lignées à 2 stades : échangées).
 - **Dresseurs, champions, Conseil 4 et rival** : chaque Pokémon a le stade
   qui correspond à son niveau. Exceptions : Miyazawa et le Prof. Chen.
 
