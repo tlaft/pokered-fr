@@ -1011,7 +1011,8 @@ _GotAwayText::
 
 _ItemsCantBeUsedHereText::
 	text "Les objets sont"
-	line "inutilisables."
+	line "interdits en"
+	cont "combat!"
 	prompt
 
 _AlreadyOutText::
