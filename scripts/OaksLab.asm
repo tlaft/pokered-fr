@@ -990,8 +990,12 @@ OaksLabOak1Text:
 	ld a, [wNumHoFTeams]
 	and a
 	jr z, .dex_rating
-	farcall ProfOakBattle ; after the Hall of Fame, Oak can be fought
-	jr nc, .dex_rating
+	farcall ProfOakHoFMenu ; after the Hall of Fame: Pokédex, battle or REVERSE mode
+	ld a, [wBuffer] ; wReverseMenuResult
+	and a
+	jr z, .dex_rating
+	dec a
+	jp nz, .done
 	ld a, SCRIPT_OAKSLAB_OAK_END_BATTLE
 	ld [wOaksLabCurScript], a
 	jp .done
