@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#33](https://github.com/tlaft/pokered-fr/pull/33) | Objet associé à SELECT |
 | [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé |
 | [#31](https://github.com/tlaft/pokered-fr/pull/31) | Jessie, James et Miaouss aux endroits de Pokémon Jaune |
 | [#30](https://github.com/tlaft/pokered-fr/pull/30) | Sac : 50 places au lieu de 20 |
@@ -172,6 +173,9 @@ Idées abandonnées :
   et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
   Il disparaît à vélo et en surf. Avec un Pikachu dans l'équipe, on
   **surfe sur Pikachu** (sprite de Jaune) au lieu du Phoque.
+- **Objet sur SELECT** (#33) : dans le sac, UTIL. / JETER / SELECT.
+  Bicyclette, skateboard, cherch'objet, cannes, corde sortie ou poké flûte
+  s'utilisent ensuite d'un appui sur SELECT.
 - **Jessie, James et Miaouss** (#31) : comme dans Pokémon Jaune, au Mont
   Sélénite, au Repaire Rocket, à la Tour Pokémon et chez Sylphe SARL. Ils
   parlent, combattent (équipes de Jaune), puis s'envolent et disparaissent.
