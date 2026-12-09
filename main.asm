@@ -387,3 +387,6 @@ INCLUDE "engine/events/nuzlocke.asm"
 SECTION "Jessie James", ROMX
 
 INCLUDE "engine/events/jessie_james.asm"
+SECTION "Test Game", ROMX
+
+INCLUDE "engine/debug/test_game.asm"

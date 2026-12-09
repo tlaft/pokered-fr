@@ -8,9 +8,7 @@ PrepareForSpecialWarp::
 	ld a, [wDestinationMap]
 	jr .next
 .debugNewGameWarp
-	bit BIT_DEBUG_MODE, [hl]
-	jr z, .setNewGameMatWarp ; apply to StartNewGameDebug only
-	call PrepareNewGameDebug
+	farcall PrepareTestGame ; test version: start as if the game was finished
 .setNewGameMatWarp
 	; This is called by OakSpeech during StartNewGame and
 	; loads the first warp event for the specified map index.
