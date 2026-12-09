@@ -117,8 +117,9 @@ Idées abandonnées :
   l'équipe à la fin du combat (ou après le poison). Si toute l'équipe
   meurt : « GAME OVER », la sauvegarde est effacée et le jeu redémarre.
   Pas de règle de première rencontre.
-- **Niveau maximum selon les badges** (#10) : 20 sans badge, puis 30, 40…
-  jusqu'à 100 avec les 8 badges. Au plafond, plus
+- **Niveau maximum selon les badges** (#10) : 10 sans badge, puis 20, 30…
+  jusqu'à 90 avec les 8 badges, et 100 après le Temple de la Renommée.
+  Au plafond, plus
   d'expérience, et les Super Bonbons sont sans effet.
 - **Attaques supprimées** des attaques apprises et de départ (#5) :
   Danse-Lames, Cyclone, Jet de Sable, Mimi-Queue, Groz'Yeux, Rugissement,
