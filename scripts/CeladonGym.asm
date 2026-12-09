@@ -35,6 +35,7 @@ CeladonGym_ScriptPointers:
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_CELADONGYM_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_CELADONGYM_END_BATTLE
 	dw_const CeladonGymErikaPostBattleScript,       SCRIPT_CELADONGYM_ERIKA_POST_BATTLE
+	dw_const CeladonGymResetScripts, SCRIPT_CELADONGYM_REMATCH_POST_BATTLE
 
 CeladonGymErikaPostBattleScript:
 	ld a, [wIsInBattle]
@@ -113,6 +114,17 @@ CeladonGymErikaText:
 	call DisableWaitingAfterTextDisplay
 	jr .done
 .afterBeat
+	ld a, [wNumHoFTeams]
+	and a
+	jr z, .noRematch
+	ld a, 4
+	ld [wGymLeaderNo], a
+	farcall GymLeaderRematch
+	ld a, SCRIPT_CELADONGYM_REMATCH_POST_BATTLE
+	ld [wCeladonGymCurScript], a
+	ld [wCurMapScript], a
+	jp TextScriptEnd
+.noRematch
 	ld hl, .PostBattleAdviceText
 	call PrintText
 	jr .done
