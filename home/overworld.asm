@@ -297,8 +297,7 @@ OverworldLoopLessDelay::
 	jr z, .bikeOrRun
 	inc a ; walking?
 	jr nz, .normalPlayerSpriteAdvancement
-	ldh a, [hJoyHeld]
-	bit B_PAD_B, a ; running: hold B to walk as fast as on a bike
+	call PlayerIsRunning ; running: hold B to walk as fast as on a bike
 	jr z, .normalPlayerSpriteAdvancement
 .bikeOrRun
 	ld a, [wMovementFlags]
