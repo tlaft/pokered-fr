@@ -565,8 +565,7 @@ DisplayOptionMenu:
 	ld [wOptionsBattleAnimCursorX], a
 	jp .eraseOldMenuCursor
 .cursorInBattleStyle
-	ld a, [wOptionsBattleStyleCursorX] ; battle style cursor X coordinate
-	xor 1 ^ 10 ; toggle between 1 and 10
+	ld a, 1 ; battle style is always Set (on the left)
 	ld [wOptionsBattleStyleCursorX], a
 	jp .eraseOldMenuCursor
 .pressedLeftInTextSpeed
@@ -604,7 +603,7 @@ BattleAnimationOptionText:
 
 BattleStyleOptionText:
 	db   "STYLE COMBAT"
-	next " CHOIX    DEFINI@"
+	next " DEFINI@" ; battle style is always Set
 
 OptionMenuCancelText:
 	db "RETOUR@"
@@ -632,14 +631,8 @@ SetOptionsFromCursorPositions:
 .battleAnimationOn
 	res BIT_BATTLE_ANIMATION, d
 .checkBattleStyle
-	ld a, [wOptionsBattleStyleCursorX] ; battle style cursor X coordinate
-	dec a
-	jr z, .battleStyleShift
-; battle style Set
+; battle style is always Set
 	set BIT_BATTLE_SHIFT, d
-	jr .storeOptions
-.battleStyleShift
-	res BIT_BATTLE_SHIFT, d
 .storeOptions
 	ld a, d
 	ld [wOptions], a
@@ -668,11 +661,7 @@ SetCursorPositionsFromOptions:
 	ld [wOptionsBattleAnimCursorX], a ; battle animation cursor X coordinate
 	hlcoord 0, 8
 	call .placeUnfilledRightArrow
-	sla c
-	ld a, 1
-	jr nc, .storeBattleStyleCursorX
-	ld a, 10
-.storeBattleStyleCursorX
+	ld a, 1 ; battle style is always Set (on the left)
 	ld [wOptionsBattleStyleCursorX], a ; battle style cursor X coordinate
 	hlcoord 0, 13
 	call .placeUnfilledRightArrow
