@@ -1,4 +1,5 @@
-DEF BAG_ITEM_CAPACITY EQU 20
+DEF BAG_ITEM_CAPACITY EQU 50 ; Pokémon Reverse: 20 in the original game
+DEF OLD_BAG_ITEM_CAPACITY EQU 20
 DEF PC_ITEM_CAPACITY  EQU 50
 
 ; text box IDs
@@ -42,6 +43,8 @@ DEF PC_ITEM_CAPACITY  EQU 50
 	const TRADE_CANCEL_MENU ; 5
 	const HEAL_CANCEL_MENU  ; 6
 	const NO_YES_MENU       ; 7
+	const BIKE_SKATE_MENU   ; 8
+	const COINS_MENU        ; 8 (Pokémon Reverse: 500 or 50 game coins)
 DEF NUM_TWO_OPTION_MENUS EQU const_value
 
 ; wTwoOptionMenuID

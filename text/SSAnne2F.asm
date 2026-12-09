@@ -43,8 +43,9 @@ _SSAnne2FRivalDefeatedText::
 	prompt
 
 _SSAnne2FRivalVictoryText::
-	text "<PLAYER>! Tu as"
-	line "le mal de mer?"
+	text "Hé!"
+	line "<PLAYER>! Tu as"
+	cont "le mal de mer?"
 
 	para "Tu devrais te"
 	line "mettre au frais!"

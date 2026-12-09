@@ -156,12 +156,13 @@ SilphCo11FSetCurScript:
 
 SilphCo11F_ScriptPointers:
 	def_script_pointers
-	dw_const SilphCo11FDefaultScript,               SCRIPT_SILPHCO11F_DEFAULT
+	dw_const SilphCo11FJessieJamesDefaultScript,               SCRIPT_SILPHCO11F_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_SILPHCO11F_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_SILPHCO11F_END_BATTLE
 	dw_const SilphCo11FGiovanniBattleFacingScript,  SCRIPT_SILPHCO11F_GIOVANNI_FACING
 	dw_const SilphCo11FGiovanniStartBattleScript,   SCRIPT_SILPHCO11F_GIOVANNI_START_BATTLE
 	dw_const SilphCo11FGiovanniAfterBattleScript,   SCRIPT_SILPHCO11F_GIOVANNI_AFTER_BATTLE
+	dw_const SilphCo11FJessieJamesScript, SCRIPT_SILPHCO11F_JESSIE_JAMES
 
 SilphCo11FDefaultScript:
 	CheckEvent EVENT_BEAT_SILPH_CO_GIOVANNI
@@ -280,7 +281,11 @@ SilphCo11F_TextPointers:
 	dw_const SilphCo11FGiovanniText,                  TEXT_SILPHCO11F_GIOVANNI
 	dw_const SilphCo11FRocket1Text,                   TEXT_SILPHCO11F_ROCKET1
 	dw_const SilphCo11FRocket2Text,                   TEXT_SILPHCO11F_ROCKET2
+	dw_const SilphCo11FJessieJamesTalkText, TEXT_SILPHCO11F_JESSIE
+	dw_const SilphCo11FJessieJamesTalkText, TEXT_SILPHCO11F_JAMES
 	dw_const SilphCo11FGiovanniYouRuinedOurPlansText, TEXT_SILPHCO11F_GIOVANNI_YOU_RUINED_OUR_PLANS
+	dw_const SilphCo11FJessieJamesIntroText, TEXT_SILPHCO11F_JESSIE_JAMES_INTRO
+	dw_const SilphCo11FJessieJamesBlastOffText, TEXT_SILPHCO11F_JESSIE_JAMES_BLAST_OFF
 
 SilphCo11TrainerHeaders:
 	def_trainers 4
@@ -392,4 +397,41 @@ SilphCo10FPorygonText: ; unreferenced
 
 .Text:
 	text_far _SilphCo10FPorygonText
+	text_end
+
+; Pokémon Reverse: JESSIE and JAMES (see engine/events/jessie_james.asm)
+SilphCo11FJessieJamesDefaultScript:
+	farcall JessieJamesCheckTrigger
+	jp nc, SilphCo11FDefaultScript
+	ld a, TEXT_SILPHCO11F_JESSIE_JAMES_INTRO
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesStartBattle
+	ld a, SCRIPT_SILPHCO11F_JESSIE_JAMES
+	ld [wCurMapScript], a
+	ret
+
+SilphCo11FJessieJamesScript:
+	ld a, [wIsInBattle]
+	cp $ff ; lost battle
+	jr z, .done
+	ld a, TEXT_SILPHCO11F_JESSIE_JAMES_BLAST_OFF
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesAfterBattle
+.done
+	ld a, SCRIPT_SILPHCO11F_DEFAULT
+	ld [wCurMapScript], a
+	ret
+
+SilphCo11FJessieJamesTalkText:
+	text_far JessieJamesTalkText
+	text_end
+
+SilphCo11FJessieJamesIntroText:
+	text_far JessieJamesSilphCoText
+	text_end
+
+SilphCo11FJessieJamesBlastOffText:
+	text_far JessieJamesBlastOffText
 	text_end
