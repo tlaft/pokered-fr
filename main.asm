@@ -39,6 +39,12 @@ INCLUDE "engine/pokemon/remove_mon.asm"
 INCLUDE "engine/events/display_pokedex.asm"
 
 
+SECTION "Reverse Comfort", ROMX
+
+INCLUDE "engine/items/repel_prompt.asm"
+INCLUDE "engine/overworld/field_moves_overworld.asm"
+
+
 SECTION "bank3", ROMX
 
 INCLUDE "engine/joypad.asm"
@@ -251,6 +257,7 @@ INCLUDE "engine/events/hidden_events/indigo_plateau_hq.asm"
 SECTION "Battle Engine 9", ROMX
 
 INCLUDE "engine/battle/experience.asm"
+INCLUDE "engine/gfx/exp_bar.asm"
 
 
 SECTION "Diploma", ROMX

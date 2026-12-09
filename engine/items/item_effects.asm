@@ -802,10 +802,70 @@ ItemUseVitamin:
 	and a
 	jp nz, ItemUseNotTime
 
+; Pokémon Reverse: healing items (HP, status, revives) can only be used at the
+; Pokémon League (Indigo Plateau, Elite Four and Champion rooms), and drinks
+; never heal (they're only for the trades on the Celadon roof and the guards)
+; sets carry and hl = text if [wCurItem] can't be used here
+CheckHealingItemAllowed:
+	ld a, [wPseudoItemID]
+	and a
+	ret nz ; Softboiled
+	ld a, [wCurItem]
+	ld hl, Drinks
+	ld de, 1
+	call IsInArray
+	ld hl, DrinksDontHealText
+	ret c
+	ld a, [wCurMap]
+	ld hl, PokemonLeagueMaps
+	ld de, 1
+	call IsInArray
+	ccf
+	ret nc ; at the League
+	ld a, [wCurItem]
+	ld hl, HealingItems
+	ld de, 1
+	call IsInArray
+	ld hl, HealingOnlyAtLeagueText
+	ret
+
+PokemonLeagueMaps:
+	db INDIGO_PLATEAU_LOBBY, LORELEIS_ROOM, BRUNOS_ROOM, AGATHAS_ROOM
+	db LANCES_ROOM, CHAMPIONS_ROOM, HALL_OF_FAME
+	db -1
+
+HealingItems:
+	db ANTIDOTE, BURN_HEAL, ICE_HEAL, AWAKENING, PARLYZ_HEAL
+	db FULL_RESTORE, MAX_POTION, HYPER_POTION, SUPER_POTION, POTION
+	db FULL_HEAL, REVIVE, MAX_REVIVE
+	db -1
+
+Drinks:
+	db FRESH_WATER, SODA_POP, LEMONADE
+	db -1
+
+DrinksDontHealText:
+	text "Garde cette"
+	line "boisson pour un"
+	cont "échange!"
+	prompt
+
+HealingOnlyAtLeagueText:
+	text "Les soins ne sont"
+	line "permis qu'à la"
+	cont "LIGUE #MON!"
+	prompt
+
 ItemUseMedicine:
 	ld a, [wPartyCount]
 	and a
 	jp z, .emptyParty
+	call CheckHealingItemAllowed ; Pokémon Reverse: healing only at the League
+	jr nc, .healingAllowed
+	xor a
+	ld [wActionResultOrTookBattleTurn], a ; item use failed
+	jp PrintText
+.healingAllowed
 	ld a, [wWhichPokemon]
 	push af
 	ld a, [wCurItem]
@@ -853,7 +913,7 @@ ItemUseMedicine:
 ; if using softboiled
 	ld a, [wWhichPokemon]
 	cp d ; is the pokemon trying to use softboiled on itself?
-	jr z, ItemUseMedicine ; if so, force another choice
+	jp z, ItemUseMedicine ; if so, force another choice
 .checkItemType
 	ld a, [wCurItem]
 	cp REVIVE
@@ -1333,9 +1393,16 @@ ItemUseMedicine:
 	push hl
 	ld bc, MON_LEVEL
 	add hl, bc ; hl now points to level
+	push hl
+	push de
+	farcall GetBadgeLevelCap ; d = level cap
+	ld a, d
+	pop de
+	pop hl
+	ld b, a
 	ld a, [hl] ; a = level
-	cp MAX_LEVEL
-	jr z, .vitaminNoEffect ; can't raise level above 100
+	cp b
+	jr nc, .vitaminNoEffect ; can't raise level above the cap (see GetBadgeLevelCap)
 	inc a
 	ld [hl], a ; store incremented level
 	ld [wCurEnemyLevel], a
@@ -1553,7 +1620,7 @@ ItemUseXAccuracy:
 ; The Card Key is handled in a different way.
 ItemUseCardKey:
 	xor a
-	ld [wUnusedCardKeyGateID], a
+	ld [wSearchedMove], a
 	call GetTileAndCoordsInFrontOfPlayer
 	ld a, [GetTileAndCoordsInFrontOfPlayer]
 	cp $18
@@ -1585,7 +1652,7 @@ ItemUseCardKey:
 	cp e
 	jr nz, .nextEntry3
 	ld a, [hl]
-	ld [wUnusedCardKeyGateID], a
+	ld [wSearchedMove], a
 	jr .done
 .nextEntry1
 	inc hl
@@ -2826,7 +2893,7 @@ SendNewMonToBox:
 ; checks if the tile in front of the player is a shore or water tile
 ; used for surfing and fishing
 ; unsets carry if it is, sets carry if not
-IsNextTileShoreOrWater:
+IsNextTileShoreOrWater::
 	ld a, [wCurMapTileset]
 	ld hl, WaterTilesets
 	ld de, 1

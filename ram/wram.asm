@@ -506,7 +506,14 @@ wLowHealthAlarmDisabled:: db
 
 wPlayerMonMinimized:: db
 
-	ds 13
+	ds 2
+
+; in-battle EXP bar (engine/gfx/exp_bar.asm)
+wEXPBarPixelLength::  ds 1
+wEXPBarBaseEXP::      ds 3
+wEXPBarCurEXP::       ds 3
+wEXPBarNeededEXP::    ds 3
+wEXPBarKeepFullFlag:: ds 1
 
 UNION
 ; the amount of damage accumulated by the enemy while biding
@@ -2104,7 +2111,7 @@ wDungeonWarpDestinationMap:: db
 ; which dungeon warp within the source map was used
 wWhichDungeonWarp:: db
 
-wUnusedCardKeyGateID:: db
+wSearchedMove:: db ; move searched in the party (field moves from the overworld)
 
 	ds 8
 
