@@ -144,6 +144,8 @@ PrepareOAMData::
 	cp LOW($100)
 	jp nz, .spriteLoop
 
+	call DrawFollower
+
 	; Clear unused OAM.
 	ldh a, [hOAMBufferOffset]
 	ld l, a
