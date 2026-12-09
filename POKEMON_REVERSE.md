@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#29](https://github.com/tlaft/pokered-fr/pull/29) | Céladopole : Claude chez les concepteurs, annonce de la 2e Ligue |
 | [#28](https://github.com/tlaft/pokered-fr/pull/28) | Parmanie : barrière retirée devant le Centre Pokémon |
 | [#27](https://github.com/tlaft/pokered-fr/pull/27) | Centre Pokémon : l'infirmière soigne directement |
 | [#26](https://github.com/tlaft/pokered-fr/pull/26) | Pikachu suit le joueur et surfe, comme dans Jaune (basée sur `random-city`) |
@@ -164,6 +165,9 @@ Idées abandonnées :
   et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
   Il disparaît à vélo et en surf. Avec un Pikachu dans l'équipe, on
   **surfe sur Pikachu** (sprite de Jaune) au lieu du Phoque.
+- **Claude** (#29) : un petit extraterrestre dans la salle des concepteurs
+  de Céladopole présente le jeu (« J'ai codé POKéMON REVERSE avec les
+  idées de TLAFT! »).
 - **Parmanie** (#28) : le poteau qui bloquait l'accès au Centre Pokémon
   par l'est est retiré (comme dans Yellow Legacy).
 - **Centre Pokémon** (#27) : l'infirmière soigne directement, sans
@@ -190,7 +194,10 @@ Idées abandonnées :
   Kangourex. Une fois battu, on pousse le camion d'une case avec **Force**
   (par la gauche ou la droite) et **Mew niv. 80** attaque aussitôt
   (combat unique).
-- **2e Ligue** (#6) : chaque membre tire à chaque combat 6 Pokémon
+- **2e Ligue** (#6, #29) : ouverte seulement une fois le Pokédex complété
+  (150 Pokémon capturés, sans Mew) et après le premier Temple de la
+  Renommée. Le concepteur de Céladopole l'annonce après le diplôme.
+  Chaque membre tire à chaque combat 6 Pokémon
   niv. 100 au premier stade, au hasard selon ses types. Le rival garde
   son starter (premier stade) en dernier.
 - **Revanches des champions d'arène** (#6) : on peut les redéfier en leur
