@@ -374,8 +374,8 @@ GrewLevelText:
 	sound_level_up
 	text_end
 
-; Pokémon Reverse: the level a mon can't go past: 20 without badge, 10 more per
-; badge (100 with all 8), and 100 after the Hall of Fame.
+; Pokémon Reverse: the level a mon can't go past: 10 without badge, 10 more per
+; badge (90 with all 8), and 100 after the Hall of Fame.
 ; Returns it in d.
 GetBadgeLevelCap::
 	ld d, MAX_LEVEL
