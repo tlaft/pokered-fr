@@ -43,7 +43,7 @@ ItemNames::
 	li "FOSSILE DOME"
 	li "NAUTILE"
 	li "CLE SECRETE"
-	li "?????" ; ITEM_2C
+	li "SKATEBOARD"
 	li "BON COMMANDE"
 	li "PRECISION +"
 	li "PIERREPLANTE"

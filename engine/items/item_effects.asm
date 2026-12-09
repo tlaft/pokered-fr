@@ -60,7 +60,7 @@ ItemUsePtrTable:
 	dw UnusableItem      ; DOME_FOSSIL
 	dw UnusableItem      ; HELIX_FOSSIL
 	dw UnusableItem      ; SECRET_KEY
-	dw UnusableItem      ; ITEM_2C
+	dw ItemUseSkateboard ; SKATEBOARD
 	dw UnusableItem      ; BIKE_VOUCHER
 	dw ItemUseXAccuracy  ; X_ACCURACY
 	dw ItemUseEvoStone   ; LEAF_STONE
@@ -468,15 +468,11 @@ ItemUseBall:
 
 	push hl
 
-; Bug: If the Pokémon is transformed, the Pokémon is assumed to be a Ditto.
-; This is a bug because a wild Pokémon could have used Transform via
-; Mirror Move even though the only wild Pokémon that knows Transform is Ditto.
+; Pokémon Reverse: a transformed Pokémon (like MEW) keeps its own species
+; (wEnemyMonSpecies2 isn't changed by Transform), instead of becoming a Ditto.
 	ld hl, wEnemyBattleStatus3
 	bit TRANSFORMED, [hl]
-	jr z, .notTransformed
-	ld a, DITTO
-	ld [wEnemyMonSpecies2], a
-	jr .skip6
+	jr nz, .skip6
 
 .notTransformed
 ; If the Pokémon is not transformed, set the transformed bit and copy the
@@ -635,7 +631,14 @@ ItemUseTownMap:
 	jp nz, ItemUseNotTime
 	farjp DisplayTownMap
 
+ItemUseSkateboard:
+	ld a, 1
+	jr ItemUseBicycleOrSkateboard
+
 ItemUseBicycle:
+	xor a
+ItemUseBicycleOrSkateboard:
+	ld b, a
 	ld a, [wIsInBattle]
 	and a
 	jp nz, ItemUseNotTime
@@ -651,10 +654,18 @@ ItemUseBicycle:
 	ld [wWalkBikeSurfState], a ; change player state to walking
 	call PlayDefaultMusic ; play walking music
 	ld hl, GotOffBicycleText
+	ld a, [wPlayerOnSkateboard]
+	and a
+	jr z, .printText
+	ld hl, GotOffSkateboardText
 	jr .printText
 .tryToGetOnBike
+	push bc
 	call IsBikeRidingAllowed
+	pop bc
 	jp nc, NoCyclingAllowedHere
+	ld a, b
+	ld [wPlayerOnSkateboard], a
 	call ItemUseReloadOverworldData
 	xor a ; no keys pressed
 	ldh [hJoyHeld], a ; current joypad state
@@ -802,10 +813,70 @@ ItemUseVitamin:
 	and a
 	jp nz, ItemUseNotTime
 
+; Pokémon Reverse: healing items (HP, status, revives) can only be used at the
+; Pokémon League (Indigo Plateau, Elite Four and Champion rooms), and drinks
+; never heal (they're only for the trades on the Celadon roof and the guards)
+; sets carry and hl = text if [wCurItem] can't be used here
+CheckHealingItemAllowed:
+	ld a, [wPseudoItemID]
+	and a
+	ret nz ; Softboiled
+	ld a, [wCurItem]
+	ld hl, Drinks
+	ld de, 1
+	call IsInArray
+	ld hl, DrinksDontHealText
+	ret c
+	ld a, [wCurMap]
+	ld hl, PokemonLeagueMaps
+	ld de, 1
+	call IsInArray
+	ccf
+	ret nc ; at the League
+	ld a, [wCurItem]
+	ld hl, HealingItems
+	ld de, 1
+	call IsInArray
+	ld hl, HealingOnlyAtLeagueText
+	ret
+
+PokemonLeagueMaps:
+	db INDIGO_PLATEAU_LOBBY, LORELEIS_ROOM, BRUNOS_ROOM, AGATHAS_ROOM
+	db LANCES_ROOM, CHAMPIONS_ROOM, HALL_OF_FAME
+	db -1
+
+HealingItems:
+	db ANTIDOTE, BURN_HEAL, ICE_HEAL, AWAKENING, PARLYZ_HEAL
+	db FULL_RESTORE, MAX_POTION, HYPER_POTION, SUPER_POTION, POTION
+	db FULL_HEAL, REVIVE, MAX_REVIVE
+	db -1
+
+Drinks:
+	db FRESH_WATER, SODA_POP, LEMONADE
+	db -1
+
+DrinksDontHealText:
+	text "Garde cette"
+	line "boisson pour un"
+	cont "échange!"
+	prompt
+
+HealingOnlyAtLeagueText:
+	text "Les soins ne sont"
+	line "permis qu'à la"
+	cont "LIGUE #MON!"
+	prompt
+
 ItemUseMedicine:
 	ld a, [wPartyCount]
 	and a
 	jp z, .emptyParty
+	call CheckHealingItemAllowed ; Pokémon Reverse: healing only at the League
+	jr nc, .healingAllowed
+	xor a
+	ld [wActionResultOrTookBattleTurn], a ; item use failed
+	jp PrintText
+.healingAllowed
 	ld a, [wWhichPokemon]
 	push af
 	ld a, [wCurItem]
@@ -853,7 +924,7 @@ ItemUseMedicine:
 ; if using softboiled
 	ld a, [wWhichPokemon]
 	cp d ; is the pokemon trying to use softboiled on itself?
-	jr z, ItemUseMedicine ; if so, force another choice
+	jp z, ItemUseMedicine ; if so, force another choice
 .checkItemType
 	ld a, [wCurItem]
 	cp REVIVE
@@ -909,7 +980,11 @@ ItemUseMedicine:
 	ld de, wBattleMonStats
 	ld bc, NUM_STATS * 2
 	call CopyData ; copy party stats to in-battle stat data
-	predef DoubleOrHalveSelectedStats
+; Pokémon Reverse: keep the stat stages (only burn/paralysis drops go away)
+	xor a
+	ld [wCalculateWhoseStats], a
+	callfar CalculateModifiedStats
+	callfar ApplyBadgeStatBoosts
 	jp .doneHealing
 .healHP
 	inc hl ; hl = address of current HP
@@ -1333,9 +1408,16 @@ ItemUseMedicine:
 	push hl
 	ld bc, MON_LEVEL
 	add hl, bc ; hl now points to level
+	push hl
+	push de
+	farcall GetBadgeLevelCap ; d = level cap
+	ld a, d
+	pop de
+	pop hl
+	ld b, a
 	ld a, [hl] ; a = level
-	cp MAX_LEVEL
-	jr z, .vitaminNoEffect ; can't raise level above 100
+	cp b
+	jr nc, .vitaminNoEffect ; can't raise level above the cap (see GetBadgeLevelCap)
 	inc a
 	ld [hl], a ; store incremented level
 	ld [wCurEnemyLevel], a
@@ -1553,7 +1635,7 @@ ItemUseXAccuracy:
 ; The Card Key is handled in a different way.
 ItemUseCardKey:
 	xor a
-	ld [wUnusedCardKeyGateID], a
+	ld [wSearchedMove], a
 	call GetTileAndCoordsInFrontOfPlayer
 	ld a, [GetTileAndCoordsInFrontOfPlayer]
 	cp $18
@@ -1585,7 +1667,7 @@ ItemUseCardKey:
 	cp e
 	jr nz, .nextEntry3
 	ld a, [hl]
-	ld [wUnusedCardKeyGateID], a
+	ld [wSearchedMove], a
 	jr .done
 .nextEntry1
 	inc hl
@@ -2077,10 +2159,7 @@ ItemUsePPRestore:
 	ret
 .fullyRestorePP
 	ld a, [hl] ; move PP
-; Bug: This code doesn't mask out the upper two bits, which are used to count
-; how many PP Ups have been used on the move.
-; So, Max Ethers and Max Elixirs will not be detected as having no effect on
-; a move with full PP if the move has had any PP Ups used on it.
+	and PP_MASK ; Pokémon Reverse: ignore the PP Ups bits
 	cp b ; does current PP equal max PP?
 	ret z
 	jr .storeNewAmount
@@ -2366,6 +2445,12 @@ GotOffBicycleText:
 	text_far _GotOffBicycleText1
 	text_low
 	text_far _GotOffBicycleText2
+	text_end
+
+GotOffSkateboardText:
+	text_far _GotOffBicycleText1
+	text_low
+	text_far _GotOffSkateboardText
 	text_end
 
 ; restores bonus PP (from PP Ups) when healing at a pokemon center
@@ -2826,7 +2911,7 @@ SendNewMonToBox:
 ; checks if the tile in front of the player is a shore or water tile
 ; used for surfing and fishing
 ; unsets carry if it is, sets carry if not
-IsNextTileShoreOrWater:
+IsNextTileShoreOrWater::
 	ld a, [wCurMapTileset]
 	ld hl, WaterTilesets
 	ld de, 1

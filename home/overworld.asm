@@ -8,6 +8,7 @@ EnterMap::
 	ld a, PAD_BUTTONS | PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 	call LoadMapData
+	farcall FollowerEnterMap
 	farcall ClearVariablesOnEnterMap
 	ld hl, wStatusFlags2
 	bit BIT_WILD_ENCOUNTER_COOLDOWN, [hl]
@@ -75,10 +76,20 @@ OverworldLoopLessDelay::
 	bit B_PAD_START, a
 	jr z, .startButtonNotPressed
 ; if START is pressed
+.openStartMenu
 	xor a ; TEXT_START_MENU
 	ldh [hTextID], a
 	jp .displayDialogue
 .startButtonNotPressed
+; Pokémon Reverse: SELECT uses the registered item
+	bit B_PAD_SELECT, a
+	jr z, .selectButtonNotPressed
+	ld a, [wRegisteredItem]
+	ld [wUseRegisteredItem], a
+	and a
+	jr nz, .openStartMenu
+.selectButtonNotPressed
+	ldh a, [hJoyPressed]
 	bit B_PAD_A, a
 	jp z, .checkIfDownButtonIsPressed
 ; if A is pressed
@@ -92,6 +103,10 @@ OverworldLoopLessDelay::
 	and a
 	jp z, OverworldLoop ; jump if a hidden event or bookshelf was found, but not if a card key door was found
 	call IsSpriteOrSignInFrontOfPlayer
+	ldh a, [hTextID]
+	and a
+	jr nz, .displayDialogue
+	farcall FollowerCheckInFront ; talking to the Pokémon following the player?
 	ldh a, [hTextID]
 	and a
 	jp z, OverworldLoop
@@ -261,6 +276,7 @@ OverworldLoopLessDelay::
 	jp c, OverworldLoop
 
 .noCollision
+	farcall FollowerStartStep
 	ld a, $08
 	ld [wWalkCounter], a
 	jr .moveAhead2
@@ -278,7 +294,13 @@ OverworldLoopLessDelay::
 	res BIT_TURNING, [hl]
 	ld a, [wWalkBikeSurfState]
 	dec a ; riding a bike?
+	jr z, .bikeOrRun
+	inc a ; walking?
 	jr nz, .normalPlayerSpriteAdvancement
+	ldh a, [hJoyHeld]
+	bit B_PAD_B, a ; running: hold B to walk as fast as on a bike
+	jr z, .normalPlayerSpriteAdvancement
+.bikeOrRun
 	ld a, [wMovementFlags]
 	bit BIT_LEDGE_OR_FISHING, a
 	jr nz, .normalPlayerSpriteAdvancement
@@ -494,12 +516,7 @@ WarpFound2::
 	ld [wUnusedLastMapWidth], a
 	ldh a, [hWarpDestinationMap]
 	ld [wCurMap], a
-	cp ROCK_TUNNEL_1F
-	jr nz, .notRockTunnel
-	ld a, $06
-	ld [wMapPalOffset], a
-	call GBFadeOutToBlack
-.notRockTunnel
+	; Rock Tunnel is no longer dark: Flash has been removed
 	call PlayMapChangeSound
 	jr .done
 
@@ -1008,7 +1025,18 @@ LoadTileBlockMap::
 	ldh [hEastWestConnectedMapWidth], a
 	call LoadEastWestConnectionsTileMap
 .done
-	ret
+	ld a, [wCurMap]
+	cp RANDOM_CITY
+	jr z, .randomCity
+	cp RANDOM_CAVE
+	jr z, .randomCave
+	cp VERMILION_CITY
+	ret nz
+	farjp RandomCityVermilionHook
+.randomCave
+	farjp RandomCaveGenerate
+.randomCity
+	farjp RandomCityGenerate
 
 LoadNorthSouthConnectionsTileMap::
 	ld c, MAP_BORDER
@@ -1976,18 +2004,25 @@ LoadWalkingPlayerSpriteGraphics::
 	jr LoadPlayerSpriteGraphicsCommon
 
 LoadSurfingPlayerSpriteGraphics::
-	ld de, SeelSprite
-	ld hl, vNPCSprites
-	jr LoadPlayerSpriteGraphicsCommon
+	farjp LoadSurfingPlayerSprite ; Pokémon Reverse: SURFing PIKACHU
 
 LoadBikePlayerSpriteGraphics::
 	ld de, RedBikeSprite
 	ld hl, vNPCSprites
+	ld a, [wPlayerOnSkateboard]
+	and a
+	jr z, LoadPlayerSpriteGraphicsCommon
+	ld de, RedSkateboardSprite
+	ld b, BANK(RedSkateboardSprite)
+	jr LoadPlayerSpriteGraphicsFromBank
 
 LoadPlayerSpriteGraphicsCommon::
+	ld b, BANK(RedSprite)
+LoadPlayerSpriteGraphicsFromBank::
+	push bc
 	push de
 	push hl
-	lb bc, BANK(RedSprite), $0c
+	ld c, $0c
 	call CopyVideoData
 	pop hl
 	pop de
@@ -1998,7 +2033,8 @@ LoadPlayerSpriteGraphicsCommon::
 	inc d
 .noCarry
 	set 3, h ; add $800 ($80 tiles) to hl (1 << 3 == $8)
-	lb bc, BANK(RedSprite), $0c
+	pop bc
+	ld c, $0c
 	jp CopyVideoData
 
 ; function to load data from the map header

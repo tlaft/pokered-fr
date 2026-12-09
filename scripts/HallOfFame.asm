@@ -108,5 +108,26 @@ HallOfFame_TextPointers:
 	dw_const HallOfFameOakText, TEXT_HALLOFFAME_OAK
 
 HallOfFameOakText:
+	text_asm
+	ld hl, .CongratulationsText
+	call PrintText
+; Pokémon Reverse: RANDOM CITY, told only the first time
+	CheckEvent EVENT_TOLD_ABOUT_RANDOM_CITY
+	jr nz, .done
+	SetEvent EVENT_TOLD_ABOUT_RANDOM_CITY
+	ld hl, .RandomCityText
+	call PrintText
+.done
+	jp TextScriptEnd
+
+.CongratulationsText:
 	text_far _HallOfFameOakText
 	text_end
+
+.RandomCityText:
+	text "Au fait! On m'a"
+	line "dit qu'un nouveau"
+	cont "bâtiment vient"
+	cont "d'ouvrir à"
+	cont "CARMIN SUR MER..."
+	done
