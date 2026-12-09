@@ -105,7 +105,13 @@ FollowerText::
 	call GetPartyMonName
 	ld hl, .NameText
 	call PrintText
-	ld a, PIKACHU
+	ld a, PIKACHU ; Pokémon Reverse: PIKACHU's cry in both modes
+	ld b, a
+	CheckEvent EVENT_REVERSE_MODE_OFF
+	ld a, b
+	jr nz, .gotCry
+	ld a, RAICHU ; shown (and heard) as PIKACHU
+.gotCry
 	call PlayCry
 	jp WaitForSoundToFinish
 
