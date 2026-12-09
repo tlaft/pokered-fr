@@ -1760,9 +1760,11 @@ wPokedexOwnedEnd::
 wPokedexSeen:: flag_array NUM_POKEMON
 wPokedexSeenEnd::
 
-wNumBagItems:: db
-; item, quantity
-wBagItems:: ds BAG_ITEM_CAPACITY * 2 + 1
+; Pokémon Reverse: the bag of the original game (20 items). The bag now
+; lives in the free bytes after wDestinationWarpID, so that the save layout
+; does not change; old saves get their items moved there (see LoadSAV0).
+wOldNumBagItems:: db
+wOldBagItems:: ds OLD_BAG_ITEM_CAPACITY * 2 + 1
 
 wPlayerMoney:: ds 3 ; BCD
 
@@ -1837,7 +1839,10 @@ wWarpEntries:: ds MAX_WARP_EVENTS * 4 ; Y, X, warp ID, map ID
 ; if $ff, the player's coordinates are not updated when entering the map
 wDestinationWarpID:: db
 
-	ds 128
+wNumBagItems:: db
+; item, quantity
+wBagItems:: ds BAG_ITEM_CAPACITY * 2 + 1
+	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1)
 
 ; number of signs in the current map (up to MAX_BG_EVENTS)
 wNumSigns:: db
