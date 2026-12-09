@@ -6348,6 +6348,11 @@ LoadEnemyMonData:
 	jr nz, .copyBaseStatsLoop
 	ld hl, wMonHCatchRate
 	ld a, [hli]
+; Pokémon Reverse: catching is harder (catch rate / 2, at least 1)
+	srl a
+	jr nz, .catchRateOK
+	inc a
+.catchRateOK
 	ld [de], a
 	inc de
 	ld a, [hl]     ; base exp
