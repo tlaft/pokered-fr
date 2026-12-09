@@ -376,3 +376,6 @@ INCLUDE "engine/events/reverse_mode.asm"
 SECTION "Decrement PP", ROMX
 
 INCLUDE "engine/battle/decrement_pp.asm"
+SECTION "Nuzlocke", ROMX
+
+INCLUDE "engine/events/nuzlocke.asm"
