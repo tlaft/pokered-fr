@@ -35,6 +35,28 @@ ReadTrainer:
 	add hl, de
 	jr .findPool
 .foundPool
+; the Elite Four and the Champion only pick these teams once the Pokédex
+; is complete (all Pokémon but Mew caught); gym leaders right after the
+; first Hall of Fame
+	push hl
+	push bc
+	ld a, b
+	ld hl, .eliteFourClasses
+	ld de, 1
+	call IsInArray
+	jr nc, .leagueUnlocked
+	ld hl, wPokedexOwned
+	ld b, wPokedexOwnedEnd - wPokedexOwned
+	call CountSetBits
+	ld a, [wNumSetBits]
+	cp NUM_POKEMON - 1 ; discount Mew, like the diploma
+	jr nc, .leagueUnlocked
+	pop bc
+	pop hl
+	jp .notLeagueRematch
+.leagueUnlocked
+	pop bc
+	pop hl
 	ld a, 100
 	ld [wCurEnemyLevel], a
 	ld d, PARTY_LENGTH
@@ -112,6 +134,9 @@ ReadTrainer:
 
 ; 2nd League: each member picks 6 Pokémon (the Champion 5 + his starter)
 ; at random from the first stage of the strongest lines of his types
+.eliteFourClasses:
+	db LORELEI, BRUNO, AGATHA, LANCE, RIVAL3, -1
+
 .leagueRematchPools:
 	db LORELEI, 8
 	db SHELLDER, STARYU, SEEL, LAPRAS, JYNX, POLIWAG, SQUIRTLE, HORSEA
