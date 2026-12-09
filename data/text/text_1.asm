@@ -47,6 +47,32 @@ _BoulderText::
 	line "ne bougera pas!"
 	done
 
+_LikeToUseStrengthText::
+	text "Utiliser FORCE?"
+	done
+
+_BouldersCanBeMovedText::
+	text "On peut déplacer"
+	line "les rochers."
+	done
+
+_TreeCanBeCutText::
+	text "Cet arbre peut"
+	line "être coupé."
+	done
+
+_LikeToUseCutText::
+	text "Utiliser COUPE?"
+	done
+
+_WaterIsCalmText::
+	text "L'eau est calme."
+	done
+
+_LikeToUseSurfText::
+	text "Utiliser SURF?"
+	done
+
 _MartSignText::
 	text "Faites le plein"
 	line "d'objets!"

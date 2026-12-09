@@ -1219,3 +1219,20 @@ INCLUDE "data/maps/headers/AgathasRoom.asm"
 INCLUDE "scripts/AgathasRoom.asm"
 INCLUDE "data/maps/objects/AgathasRoom.asm"
 AgathasRoom_Blocks: INCBIN "maps/AgathasRoom.blk"
+
+
+SECTION "Random City", ROMX
+
+INCLUDE "data/maps/headers/RandomCity.asm"
+INCLUDE "data/maps/objects/RandomCity.asm"
+RandomCity_Blocks: INCBIN "maps/RandomCity.blk"
+INCLUDE "data/maps/headers/RandomCave.asm"
+INCLUDE "data/maps/objects/RandomCave.asm"
+RandomCave_Blocks: INCBIN "maps/RandomCave.blk"
+INCLUDE "data/maps/headers/RandomGym.asm"
+INCLUDE "data/maps/objects/RandomGym.asm"
+RandomGym_Blocks: INCBIN "maps/RandomGym.blk"
+INCLUDE "data/maps/headers/RandomGate.asm"
+INCLUDE "data/maps/objects/RandomGate.asm"
+RandomGate_Blocks: INCBIN "maps/RandomGate.blk"
+INCLUDE "scripts/RandomCity.asm"
