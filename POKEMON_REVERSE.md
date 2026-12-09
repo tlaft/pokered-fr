@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#34](https://github.com/tlaft/pokered-fr/pull/34) | Le colis de Chen contenait les chaussures de course |
 | [#33](https://github.com/tlaft/pokered-fr/pull/33) | Objet associé à SELECT |
 | [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé |
 | [#31](https://github.com/tlaft/pokered-fr/pull/31) | Jessie, James et Miaouss aux endroits de Pokémon Jaune |
@@ -154,7 +155,8 @@ Idées abandonnées :
   Morphing garde son espèce (avant, il devenait Métamorph).
 
 ## Confort (#8, #9, #10)
-- **Courir** en maintenant B (vitesse du vélo).
+- **Courir** en maintenant B (vitesse du vélo), une fois le colis livré au
+  Prof. Chen : il contenait des chaussures de course pour le joueur (#34).
 - **Skateboard** : au magasin de vélos d’Azuria, choix entre la
   Bicyclette et le Skateboard (sprite de la démo Space World 1997), et
   échange possible à tout moment.
