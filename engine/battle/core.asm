@@ -308,7 +308,7 @@ MainInBattleLoop:
 	and a
 	ret nz ; return if pokedoll was used to escape from battle
 	ld a, [wBattleMonStatus]
-	and (1 << FRZ) | SLP_MASK
+	and 1 << FRZ ; Pokémon Reverse: a sleeping mon picks its move (it may wake up)
 	jr nz, .selectEnemyMove ; if so, jump
 	ld a, [wPlayerBattleStatus1]
 	and (1 << STORING_ENERGY) | (1 << USING_TRAPPING_MOVE) ; check player is using Bide or using a multi-turn attack like wrap
@@ -2536,6 +2536,7 @@ MoveSelectionMenu:
 	ret
 
 .regularmenu
+	ld e, 0 ; player
 	call AnyMoveToSelect
 	ret z
 	ld hl, wBattleMonMoves
@@ -2766,11 +2767,21 @@ SelectMenuItem_CursorDown:
 
 AnyMoveToSelect:
 ; return z and Struggle as the selected move if all moves have 0 PP and/or are disabled
-	ld a, STRUGGLE
-	ld [wPlayerSelectedMove], a
-	ld a, [wPlayerDisabledMove]
+; e = 0 for the player, 1 for the enemy
+	ld a, e
 	and a
+	ld hl, wPlayerSelectedMove
+	jr z, .gotSelectedMove
+	ld hl, wEnemySelectedMove
+.gotSelectedMove
+	ld [hl], STRUGGLE
 	ld hl, wBattleMonPP
+	ld a, [wPlayerDisabledMove]
+	jr z, .gotDisabledMove
+	ld hl, wEnemyMonPP
+	ld a, [wEnemyDisabledMove]
+.gotDisabledMove
+	and a
 	jr nz, .handleDisabledMove
 	ld a, [hli]
 	or [hl]
@@ -2797,9 +2808,15 @@ AnyMoveToSelect:
 	or c
 	jr .handleDisabledMovePPLoop
 .allMovesChecked
-	and a ; any PP left?
+	and PP_MASK ; any PP left?
 	ret nz ; return if a move has PP left
 .noMovesLeft
+	ld a, e
+	and a
+	jr z, .playerNoMovesLeft
+	xor a ; enemy: no text, return z
+	ret
+.playerNoMovesLeft
 	ld hl, NoMovesLeftText
 	call PrintText
 	ld c, 60
@@ -2995,7 +3012,7 @@ SelectEnemyMove:
 	and (1 << CHARGING_UP) | (1 << THRASHING_ABOUT) ; using a charging move or thrash/petal dance
 	ret nz
 	ld a, [wEnemyMonStatus]
-	and (1 << FRZ) | SLP_MASK
+	and 1 << FRZ ; Pokémon Reverse: a sleeping mon picks its move (it may wake up)
 	ret nz
 	ld a, [wEnemyBattleStatus1]
 	and (1 << USING_TRAPPING_MOVE) | (1 << STORING_ENERGY) ; using a trapping move like wrap or bide
@@ -3007,15 +3024,10 @@ SelectEnemyMove:
 	ld a, $ff
 	jr .done
 .canSelectMove
-	ld hl, wEnemyMonMoves+1 ; 2nd enemy move
-	ld a, [hld]
-	and a
-	jr nz, .atLeastTwoMovesAvailable
-	ld a, [wEnemyDisabledMove]
-	and a
-	ld a, STRUGGLE ; struggle if the only move is disabled
-	jr nz, .done
-.atLeastTwoMovesAvailable
+	ld e, 1 ; enemy: Struggle if no move has PP left (or isn't disabled)
+	call AnyMoveToSelect
+	jr z, .done2
+	ld hl, wEnemyMonMoves
 	ld a, [wIsInBattle]
 	dec a
 	jr z, .chooseRandomMove ; wild encounter
@@ -3040,6 +3052,22 @@ SelectEnemyMove:
 	ld a, b
 	dec a
 	ld [wEnemyMoveListIndex], a
+; no PP left: try again among all its moves
+	push hl
+	push bc
+	ld c, a
+	ld b, 0
+	ld hl, wEnemyMonPP
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	pop hl
+	and PP_MASK
+	jr nz, .hasPP
+	pop hl
+	ld hl, wEnemyMonMoves
+	jr .chooseRandomMove
+.hasPP
 	ld a, [wEnemyDisabledMove]
 	swap a
 	and $f
@@ -3051,6 +3079,7 @@ SelectEnemyMove:
 	jr z, .chooseRandomMove ; move non-existent, try again
 .done
 	ld [wEnemySelectedMove], a
+.done2 ; from AnyMoveToSelect: Struggle is already selected
 	ret
 .linkedOpponentUsedStruggle
 	ld a, STRUGGLE
@@ -3398,6 +3427,8 @@ CheckPlayerStatusConditions:
 .WakeUp
 	ld hl, WokeUpText
 	call PrintText
+	ld hl, wBattleMonStatus
+	jr .FrozenCheck ; Pokémon Reverse: attack right after waking up
 .sleepDone
 	xor a
 	ld [wPlayerUsedMove], a
@@ -5662,6 +5693,10 @@ EnemyCanExecuteMove:
 	xor a
 	ld [wMonIsDisobedient], a
 	call DisplayUsedMoveText
+	ld hl, DecrementPP ; Pokémon Reverse: the enemy uses PP too
+	ld de, wEnemySelectedMove ; pointer to the move just used
+	ld b, BANK(DecrementPP)
+	call Bankswitch
 	ld a, [wEnemyMoveEffect]
 	ld hl, ResidualEffects1
 	ld de, $1
@@ -5844,6 +5879,8 @@ CheckEnemyStatusConditions:
 .wokeUp
 	ld hl, WokeUpText
 	call PrintText
+	ld hl, wEnemyMonStatus
+	jr .checkIfFrozen ; Pokémon Reverse: attack right after waking up
 .sleepDone
 	xor a
 	ld [wEnemyUsedMove], a
@@ -6252,9 +6289,22 @@ LoadEnemyMonData:
 	ld [wLearningMovesFromDayCare], a
 	predef WriteMonMoves ; get moves based on current level
 .loadMovePPs
+	ld a, [wIsInBattle]
+	cp 2 ; trainer battle: PP comes from the trainer's party (kept between switches)
+	jr z, .copyPPFromEnemyPartyData
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP - 1
 	predef LoadMovePPs
+	jr .loadedMovePPs
+.copyPPFromEnemyPartyData
+	ld hl, wEnemyMon1PP
+	ld a, [wWhichPokemon]
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld de, wEnemyMonPP
+	ld bc, NUM_MOVES
+	call CopyData
+.loadedMovePPs
 	ld hl, wMonHBaseStats
 	ld de, wEnemyMonBaseStats
 	ld b, NUM_STATS
@@ -6829,6 +6879,7 @@ InitBattleCommon:
 	ld [wTrainerClass], a
 	call GetTrainerInformation
 	callfar ReadTrainer
+	callfar SetEnemyPartyMovePPs ; Pokémon Reverse: the enemy uses PP
 	call DoBattleTransitionAndInitBattleVariables
 	call _LoadTrainerPic
 	xor a
