@@ -382,7 +382,7 @@ GetBadgeLevelCap::
 	ld a, [wNumHoFTeams]
 	and a
 	ret nz
-	ld d, 20 ; 20 without badge, +10 per badge: 100 with the 8 badges
+	ld d, 10 ; 10 without badge, +10 per badge: 90 with the 8 badges, 100 after the Hall of Fame
 	ld a, [wObtainedBadges]
 .countBadges
 	srl a
