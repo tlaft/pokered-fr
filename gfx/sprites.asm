@@ -71,3 +71,8 @@ AgathaSprite::           INCBIN "gfx/sprites/agatha.2bpp"
 BrunoSprite::            INCBIN "gfx/sprites/bruno.2bpp"
 LoreleiSprite::          INCBIN "gfx/sprites/lorelei.2bpp"
 SeelSprite::             INCBIN "gfx/sprites/seel.2bpp"
+
+
+SECTION "Skateboard Sprite", ROMX
+
+RedSkateboardSprite::    INCBIN "gfx/sprites/red_skateboard.2bpp"
