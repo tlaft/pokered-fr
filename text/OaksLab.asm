@@ -28,20 +28,20 @@ _OaksLabThoseArePokeBallsText::
 _OaksLabYouWantCharmanderText::
 	text "Veux-tu le"
 	line "#MON de feu,"
-	cont "SALAMECHE?"
+	cont "DRACAUFEU?"
 	done
 
 _OaksLabYouWantSquirtleText::
 	text "Veux-tu le"
 	line "#MON de l'eau,"
-	cont "CARAPUCE?"
+	cont "TORTANK?"
 	done
 
 _OaksLabYouWantBulbasaurText::
 	text "Veux-tu le"
 	line "#MON des"
 	cont "plantes,"
-	cont "BULBIZARRE?"
+	cont "FLORIZARRE?"
 	done
 
 _OaksLabMonEnergeticText::
