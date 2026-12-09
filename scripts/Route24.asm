@@ -287,7 +287,7 @@ Route24DamianText:
 	text_asm
 	ld hl, .NotGoodText
 	ld a, [wPlayerStarter]
-	cp CHARIZARD
+	cp CHARMANDER
 	jr z, .print ; the player already chose it
 	CheckEvent EVENT_GOT_CHARIZARD_ON_ROUTE_24
 	ld hl, .HowIsItText
@@ -299,13 +299,13 @@ Route24DamianText:
 	and a
 	ld hl, .RefusedText
 	jr nz, .print
-	ld a, CHARIZARD
+	ld a, CHARMANDER
 	ld [wNamedObjectIndex], a
 	ld [wCurPartySpecies], a
 	call GetMonName
 	ld a, $1
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
-	lb bc, CHARIZARD, 10
+	lb bc, CHARMANDER, 10
 	call GivePokemon
 	jp nc, TextScriptEnd
 	ld a, [wAddedToParty]

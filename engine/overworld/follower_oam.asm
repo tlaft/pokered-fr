@@ -263,11 +263,17 @@ FollowerGetPikachu::
 ; carry if there is none
 	ld hl, wPartySpecies
 	ld c, 0
+; Pokémon Reverse: the one shown as PIKACHU (a real RAICHU in REVERSE mode)
+	ld b, PIKACHU
+	ld a, [wEventFlags + EVENT_REVERSE_MODE_OFF / 8]
+	bit EVENT_REVERSE_MODE_OFF % 8, a
+	jr nz, .loop
+	ld b, RAICHU
 .loop
 	ld a, [hli]
 	cp -1
 	jr z, .none
-	cp PIKACHU
+	cp b
 	jr z, .checkHP
 .next
 	inc c
