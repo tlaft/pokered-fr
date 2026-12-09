@@ -348,24 +348,19 @@ StartMenu_Item::
 	call PlaceUnfilledArrowMenuCursor
 	xor a
 	ld [wMenuItemToSwap], a
-	ld a, [wCurItem]
-	cp BICYCLE
-	jp z, .useOrTossItem
-	cp SKATEBOARD
-	jp z, .useOrTossItem
-; not Bicycle
+; Pokémon Reverse: the Bicycle gets the menu too (to register it for SELECT)
 	ld a, USE_TOSS_MENU_TEMPLATE
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
 	ld hl, wTopMenuItemY
 	ld a, 11
 	ld [hli], a ; top menu item Y
-	ld a, 13
+	ld a, 12 ; Pokémon Reverse: wider box for "SELECT"
 	ld [hli], a ; top menu item X
 	xor a
 	ld [hli], a ; current menu item ID
 	inc hl
-	inc a ; a = 1
+	ld a, 2
 	ld [hli], a ; max menu item ID
 	ld a, PAD_A | PAD_B
 	ld [hli], a ; menu watched keys
@@ -377,6 +372,11 @@ StartMenu_Item::
 	jr z, .useOrTossItem
 	jp ItemMenuLoop
 .useOrTossItem
+	ld a, [wCurrentMenuItem]
+	cp 2
+	jp z, .registerItem
+	and a
+	jp nz, .tossItem
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -453,6 +453,86 @@ StartMenu_Item::
 	call TossItem
 .tossZeroItems
 	jp ItemMenuLoop
+
+; Pokémon Reverse: register the item for SELECT
+.registerItem
+	ld a, [wCurItem]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	call CopyToStringBuffer
+	ld a, [wCurItem]
+	ld hl, RegistrableItems
+	ld de, 1
+	call IsInArray
+	jr nc, .cannotRegister
+	ld a, [wCurItem]
+	ld [wRegisteredItem], a
+	ld hl, RegisteredItemText
+	call PrintText
+	jp ItemMenuLoop
+.cannotRegister
+	ld hl, CannotRegisterItemText
+	call PrintText
+	jp ItemMenuLoop
+
+; Pokémon Reverse: SELECT on the map (from DisplayStartMenu)
+StartMenu_RegisteredItem::
+	xor a
+	ld [wUseRegisteredItem], a
+	ld a, [wRegisteredItem]
+	ld [wCurItem], a
+	ld b, a
+	call IsItemInBag
+	jr nz, .inBag
+	xor a ; tossed or sold: forget it
+	ld [wRegisteredItem], a
+	jp CloseStartMenu
+.inBag
+	ld a, [wCurItem]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	call CopyToStringBuffer
+	ld a, [wCurItem]
+	cp BICYCLE
+	jr z, .isBicycle
+	cp SKATEBOARD
+	jr nz, .use
+.isBicycle
+	ld a, [wStatusFlags6]
+	bit BIT_ALWAYS_ON_BIKE, a
+	jr z, .use
+	ld hl, CannotGetOffHereText
+	call PrintText
+	jp CloseStartMenu
+.use
+	xor a
+	ld [wPseudoItemID], a
+	call UseItem
+	jp CloseStartMenu
+
+RegistrableItems:
+	db BICYCLE
+	db SKATEBOARD
+	db ITEMFINDER
+	db OLD_ROD
+	db GOOD_ROD
+	db SUPER_ROD
+	db ESCAPE_ROPE
+	db POKE_FLUTE
+	db -1 ; end
+
+RegisteredItemText:
+	text_ram wStringBuffer
+	text_start
+	line "est associé à"
+	cont "SELECT!"
+	prompt
+
+CannotRegisterItemText:
+	text "On ne peut pas"
+	line "associer cet"
+	cont "objet à SELECT."
+	prompt
 
 CannotUseItemsHereText:
 	text_far _CannotUseItemsHereText
