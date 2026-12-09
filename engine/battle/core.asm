@@ -1136,17 +1136,23 @@ HandlePlayerBlackOut:
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	jr z, .notRival1Battle
+; Pokémon Reverse: every rival battle prints the rival's victory speech
+; (restored, see the pokered wiki « Restore Rival Victory Speeches »)
 	ld a, [wCurOpponent]
 	cp OPP_RIVAL1
+	jr z, .rivalBattle
+	cp OPP_RIVAL2
+	jr z, .rivalBattle
+	cp OPP_RIVAL3
 	jr nz, .notRival1Battle
-	hlcoord 0, 0  ; rival 1 battle
+.rivalBattle
+	hlcoord 0, 0
 	lb bc, 8, 21
 	call ClearScreenArea
 	call ScrollTrainerPicAfterBattle
 	ld c, 40
 	call DelayFrames
-	ld hl, Rival1WinText
-	call PrintText
+	call PrintEndBattleText
 	ld a, [wCurMap]
 	cp OAKS_LAB
 	ret z            ; starter battle in oak's lab: don't black out
