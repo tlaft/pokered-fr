@@ -15,13 +15,14 @@ ViridianGym_Script:
 	ret
 
 .ShowGiovanniAfterLeague:
-; Giovanni comes back for rematches after the first Hall of Fame
+; Pokémon Reverse: after the first Hall of Fame, Giovanni has left the gym:
+; he waits in his little house in RANDOM CITY
 	ld a, [wNumHoFTeams]
 	and a
 	ret z
 	ld a, TOGGLE_VIRIDIAN_GYM_GIOVANNI
 	ld [wToggleableObjectIndex], a
-	predef_jump ShowObject
+	predef_jump HideObject
 
 .CityName:
 	db "JADIELLE@"
