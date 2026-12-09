@@ -308,7 +308,7 @@ MainInBattleLoop:
 	and a
 	ret nz ; return if pokedoll was used to escape from battle
 	ld a, [wBattleMonStatus]
-	and (1 << FRZ) | SLP_MASK
+	and 1 << FRZ ; Pokémon Reverse: a sleeping mon picks its move (it may wake up)
 	jr nz, .selectEnemyMove ; if so, jump
 	ld a, [wPlayerBattleStatus1]
 	and (1 << STORING_ENERGY) | (1 << USING_TRAPPING_MOVE) ; check player is using Bide or using a multi-turn attack like wrap
@@ -817,6 +817,16 @@ FaintEnemyPokemon:
 	ld [wBattleResult], a
 	ld b, EXP_ALL
 	call IsItemInBag
+	jr z, .gotExpAll ; no exp all
+; exp all only works with a second party mon
+	ld a, [wPartyCount]
+	cp 2
+	jr nc, .expAllWorks
+	xor a ; act as if there was no exp all
+	jr .gotExpAll
+.expAllWorks
+	and a ; nz
+.gotExpAll
 	push af
 	jr z, .giveExpToMonsThatFought ; if no exp all, then jump
 
@@ -842,18 +852,11 @@ FaintEnemyPokemon:
 	ret z ; return if no exp all
 
 ; the player has exp all
-; now, set the gain exp flag for every party member
-; half of the total stat exp and normal exp will divided evenly amongst every party member
+; now, set the gain exp flag for the second party member only:
+; it gets the other half of the stat exp and normal exp
 	ld a, TRUE
 	ld [wBoostExpByExpAll], a
-	ld a, [wPartyCount]
-	ld b, 0
-.gainExpFlagsLoop
-	scf
-	rl b
-	dec a
-	jr nz, .gainExpFlagsLoop
-	ld a, b
+	ld a, 1 << 1 ; second party mon
 	ld [wPartyGainExpFlags], a
 	jpfar GainExperience
 
@@ -1133,29 +1136,35 @@ HandlePlayerBlackOut:
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	jr z, .notRival1Battle
+; Pokémon Reverse: every rival battle prints the rival's victory speech
+; (restored, see the pokered wiki « Restore Rival Victory Speeches »)
 	ld a, [wCurOpponent]
 	cp OPP_RIVAL1
+	jr z, .rivalBattle
+	cp OPP_RIVAL2
+	jr z, .rivalBattle
+	cp OPP_RIVAL3
 	jr nz, .notRival1Battle
-	hlcoord 0, 0  ; rival 1 battle
+.rivalBattle
+	hlcoord 0, 0
 	lb bc, 8, 21
 	call ClearScreenArea
 	call ScrollTrainerPicAfterBattle
 	ld c, 40
 	call DelayFrames
-	ld hl, Rival1WinText
-	call PrintText
+	call PrintEndBattleText
 	ld a, [wCurMap]
 	cp OAKS_LAB
 	ret z            ; starter battle in oak's lab: don't black out
 .notRival1Battle
 	ld b, SET_PAL_BATTLE_BLACK
 	call RunPaletteCommand
-	ld hl, PlayerBlackedOutText2
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
-	jr nz, .noLinkBattle
+	jr z, .linkBattle
+	farjp NuzlockeGameOver ; Pokémon Reverse: all dead, game over
+.linkBattle
 	ld hl, LinkBattleLostText
-.noLinkBattle
 	call PrintText
 	ld a, [wStatusFlags6]
 	res BIT_ALWAYS_ON_BIKE, a
@@ -1372,9 +1381,7 @@ EnemySendOutFirstMon:
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	jr z, .next4
-	ld a, [wOptions]
-	bit BIT_BATTLE_SHIFT, a
-	jr nz, .next4
+	jr .next4 ; battle style is always Set: no free switch
 	ld hl, TrainerAboutToUseText
 	call PrintText
 	hlcoord 0, 7
@@ -1825,6 +1832,7 @@ DrawPlayerHUDAndHPBar:
 	hlcoord 10, 7
 	call CenterMonName
 	call PlaceString
+	callfar PrintEXPBar
 	ld hl, wBattleMonSpecies
 	ld de, wLoadedMon
 	ld bc, wBattleMonDVs - wBattleMonSpecies
@@ -1880,6 +1888,29 @@ DrawEnemyHUDAndHPBar:
 	lb bc, 4, 12
 	call ClearScreenArea
 	callfar PlaceEnemyHUDTiles
+; wild Pokémon already caught: Poké Ball icon next to its level
+	ld a, [wIsInBattle]
+	dec a ; wild battle?
+	jr nz, .notOwned
+	ld a, [wPokedexNum]
+	push af
+	ld a, [wEnemyMonSpecies2]
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	pop af
+	ld [wPokedexNum], a
+	ld b, FLAG_TEST
+	ld hl, wPokedexOwned
+	predef FlagActionPredef
+	ld a, c
+	and a
+	jr z, .notOwned
+	hlcoord 1, 1
+	ld [hl], $72 ; Poké Ball icon (gfx/font/font_battle_extra.png)
+.notOwned
 	ld de, wEnemyMonNick
 	hlcoord 1, 0
 	call CenterMonName
@@ -2239,6 +2270,12 @@ DisplayBagMenu:
 
 UseBagItem:
 	; either use an item from the bag or use a safari zone item
+	call CheckBattleItemAllowed
+	jr nc, .itemAllowed
+	ld hl, ItemsCantBeUsedHereText
+	call PrintText
+	jp DisplayBattleMenu
+.itemAllowed
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -2297,6 +2334,26 @@ UseBagItem:
 ItemsCantBeUsedHereText:
 	text_far _ItemsCantBeUsedHereText
 	text_end
+
+; Pokémon Reverse: no items in battle, except Poké Balls against wild
+; Pokémon (the old man's tutorial and the Safari Zone work as usual).
+; Sets carry if the item is forbidden.
+CheckBattleItemAllowed:
+	ld a, [wBattleType]
+	and a ; BATTLE_TYPE_NORMAL
+	jr nz, .allowed
+	ld a, [wIsInBattle]
+	cp 2 ; trainer battle?
+	jr z, .forbidden
+	ld a, [wCurItem]
+	cp POKE_BALL + 1 ; Master, Ultra, Great or Poké Ball?
+	jr c, .allowed
+.forbidden
+	scf
+	ret
+.allowed
+	and a
+	ret
 
 PartyMenuOrRockOrRun:
 	dec a ; was Run selected?
@@ -2485,6 +2542,7 @@ MoveSelectionMenu:
 	ret
 
 .regularmenu
+	ld e, 0 ; player
 	call AnyMoveToSelect
 	ret z
 	ld hl, wBattleMonMoves
@@ -2715,11 +2773,21 @@ SelectMenuItem_CursorDown:
 
 AnyMoveToSelect:
 ; return z and Struggle as the selected move if all moves have 0 PP and/or are disabled
-	ld a, STRUGGLE
-	ld [wPlayerSelectedMove], a
-	ld a, [wPlayerDisabledMove]
+; e = 0 for the player, 1 for the enemy
+	ld a, e
 	and a
+	ld hl, wPlayerSelectedMove
+	jr z, .gotSelectedMove
+	ld hl, wEnemySelectedMove
+.gotSelectedMove
+	ld [hl], STRUGGLE
 	ld hl, wBattleMonPP
+	ld a, [wPlayerDisabledMove]
+	jr z, .gotDisabledMove
+	ld hl, wEnemyMonPP
+	ld a, [wEnemyDisabledMove]
+.gotDisabledMove
+	and a
 	jr nz, .handleDisabledMove
 	ld a, [hli]
 	or [hl]
@@ -2746,9 +2814,15 @@ AnyMoveToSelect:
 	or c
 	jr .handleDisabledMovePPLoop
 .allMovesChecked
-	and a ; any PP left?
+	and PP_MASK ; any PP left?
 	ret nz ; return if a move has PP left
 .noMovesLeft
+	ld a, e
+	and a
+	jr z, .playerNoMovesLeft
+	xor a ; enemy: no text, return z
+	ret
+.playerNoMovesLeft
 	ld hl, NoMovesLeftText
 	call PrintText
 	ld c, 60
@@ -2761,6 +2835,9 @@ NoMovesLeftText:
 	text_end
 
 SwapMovesInMenu:
+	ld a, [wPlayerBattleStatus3]
+	bit TRANSFORMED, a
+	jp nz, MoveSelectionMenu ; Pokémon Reverse: no move swapping while transformed
 	ld a, [wMenuItemToSwap]
 	and a
 	jr z, .noMenuItemSelected
@@ -2944,7 +3021,7 @@ SelectEnemyMove:
 	and (1 << CHARGING_UP) | (1 << THRASHING_ABOUT) ; using a charging move or thrash/petal dance
 	ret nz
 	ld a, [wEnemyMonStatus]
-	and (1 << FRZ) | SLP_MASK
+	and 1 << FRZ ; Pokémon Reverse: a sleeping mon picks its move (it may wake up)
 	ret nz
 	ld a, [wEnemyBattleStatus1]
 	and (1 << USING_TRAPPING_MOVE) | (1 << STORING_ENERGY) ; using a trapping move like wrap or bide
@@ -2956,15 +3033,10 @@ SelectEnemyMove:
 	ld a, $ff
 	jr .done
 .canSelectMove
-	ld hl, wEnemyMonMoves+1 ; 2nd enemy move
-	ld a, [hld]
-	and a
-	jr nz, .atLeastTwoMovesAvailable
-	ld a, [wEnemyDisabledMove]
-	and a
-	ld a, STRUGGLE ; struggle if the only move is disabled
-	jr nz, .done
-.atLeastTwoMovesAvailable
+	ld e, 1 ; enemy: Struggle if no move has PP left (or isn't disabled)
+	call AnyMoveToSelect
+	jr z, .done2
+	ld hl, wEnemyMonMoves
 	ld a, [wIsInBattle]
 	dec a
 	jr z, .chooseRandomMove ; wild encounter
@@ -2989,6 +3061,22 @@ SelectEnemyMove:
 	ld a, b
 	dec a
 	ld [wEnemyMoveListIndex], a
+; no PP left: try again among all its moves
+	push hl
+	push bc
+	ld c, a
+	ld b, 0
+	ld hl, wEnemyMonPP
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	pop hl
+	and PP_MASK
+	jr nz, .hasPP
+	pop hl
+	ld hl, wEnemyMonMoves
+	jr .chooseRandomMove
+.hasPP
 	ld a, [wEnemyDisabledMove]
 	swap a
 	and $f
@@ -3000,6 +3088,7 @@ SelectEnemyMove:
 	jr z, .chooseRandomMove ; move non-existent, try again
 .done
 	ld [wEnemySelectedMove], a
+.done2 ; from AnyMoveToSelect: Struggle is already selected
 	ret
 .linkedOpponentUsedStruggle
 	ld a, STRUGGLE
@@ -3347,6 +3436,8 @@ CheckPlayerStatusConditions:
 .WakeUp
 	ld hl, WokeUpText
 	call PrintText
+	ld hl, wBattleMonStatus
+	jr .FrozenCheck ; Pokémon Reverse: attack right after waking up
 .sleepDone
 	xor a
 	ld [wPlayerUsedMove], a
@@ -3461,7 +3552,7 @@ CheckPlayerStatusConditions:
 	ld hl, wPlayerBattleStatus1
 	ld a, [hl]
 	; clear bide, thrashing, charging up, and trapping moves such as warp (already cleared for confusion damage)
-	and ~((1 << STORING_ENERGY) | (1 << THRASHING_ABOUT) | (1 << CHARGING_UP) | (1 << USING_TRAPPING_MOVE))
+	and ~((1 << STORING_ENERGY) | (1 << THRASHING_ABOUT) | (1 << CHARGING_UP) | (1 << USING_TRAPPING_MOVE) | (1 << INVULNERABLE)) ; + Fly/Dig
 	ld [hl], a
 	ld a, [wPlayerMoveEffect]
 	cp FLY_EFFECT
@@ -4488,8 +4579,7 @@ CriticalHitTest:
 	ld [wCurSpecies], a
 	call GetMonHeader
 	ld a, [wMonHBaseSpeed]
-	ld b, a
-	srl b                        ; (effective (base speed/2))
+	ld b, a                      ; Pokémon Reverse: (effective (base speed))
 	ldh a, [hWhoseTurn]
 	and a
 	ld hl, wPlayerMovePower
@@ -4505,14 +4595,15 @@ CriticalHitTest:
 	ld c, [hl]                   ; read move id
 	ld a, [de]
 	bit GETTING_PUMPED, a        ; test for focus energy
-	jr nz, .focusEnergyUsed      ; bug: using focus energy causes a shift to the right instead of left,
-	                             ; resulting in 1/4 the usual crit chance
-	sla b                        ; (effective (base speed/2)*2)
+; Pokémon Reverse: Focus Energy quadruples the critical hit chance (instead of
+; quartering it), the normal rate is unchanged
+	jr z, .noFocusEnergyUsed
+	sla b                        ; *2 for focus energy
+	jr c, .capFocus
+	sla b                        ; *4 for focus energy
 	jr nc, .noFocusEnergyUsed
+.capFocus
 	ld b, $ff                    ; cap at 255/256
-	jr .noFocusEnergyUsed
-.focusEnergyUsed
-	srl b
 .noFocusEnergyUsed
 	ld hl, HighCriticalMoves     ; table of high critical hit moves
 .Loop
@@ -4525,19 +4616,22 @@ CriticalHitTest:
 	jr .SkipHighCritical         ; continue as a normal move
 .HighCritical
 	sla b                        ; *2 for high critical hit moves
-	jr nc, .noCarry
-	ld b, $ff                    ; cap at 255/256
-.noCarry
-	sla b                        ; *4 for high critical move (effective (base speed/2)*8))
+	jr c, .capCritical
+	sla b                        ; *4 for high critical move
 	jr nc, .SkipHighCritical
+.capCritical
 	ld b, $ff
 .SkipHighCritical
+	ld a, b
+	inc a ; Pokémon Reverse: a 255/256 rate is a guaranteed critical hit
+	jr z, .guaranteedCriticalHit
 	call BattleRandom            ; generates a random value, in "a"
 	rlc a
 	rlc a
 	rlc a
 	cp b                         ; check a against calculated crit rate
 	ret nc                       ; no critical hit if no borrow
+.guaranteedCriticalHit
 	ld a, $1
 	ld [wCriticalHitOrOHKO], a   ; set critical hit flag
 	ret
@@ -5150,6 +5244,22 @@ AdjustDamageForMoveType:
 	ld b, a
 	ld a, [hl] ; a = damage multiplier
 	ldh [hMultiplier], a
+; Pokémon Reverse: combine both types' multipliers for the effectiveness message
+	and a ; NO_EFFECT
+	jr z, .gotMultiplier
+	cp NOT_VERY_EFFECTIVE
+	jr nz, .notHalf
+	ld a, [wDamageMultipliers]
+	and ~(1 << BIT_STAB_DAMAGE)
+	srl a
+	jr .gotMultiplier
+.notHalf
+	cp SUPER_EFFECTIVE
+	jr nz, .gotMultiplier
+	ld a, [wDamageMultipliers]
+	and ~(1 << BIT_STAB_DAMAGE)
+	sla a
+.gotMultiplier
 	add b
 	ld [wDamageMultipliers], a
 	xor a
@@ -5223,6 +5333,105 @@ AIGetTypeEffectiveness:
 	ld [wTypeEffectiveness], a ; store damage multiplier
 	ret
 
+; Estimates how much damage the enemy move in wEnemyMove* would do to the
+; player's mon: power x type effectiveness (both of the player's types)
+; x STAB x accuracy. Result in [hProduct + 1] (high) and [hProduct + 2]
+; (low); 0 if the move does no damage (or is Explosion/Self-Destruct).
+AIGetMoveDamageScore:
+	xor a
+	ldh [hProduct], a
+	ldh [hProduct + 1], a
+	ldh [hProduct + 2], a
+	ld a, [wEnemyMoveEffect]
+	cp EXPLODE_EFFECT
+	ret z
+	ld a, [wEnemyMovePower]
+	and a
+	ret z
+	cp 1 ; fixed damage moves (Seismic Toss, Dragon Rage, ...) and OHKO moves
+	jr nz, .gotPower
+	ld a, [wEnemyMonLevel]
+.gotPower
+	ld b, a
+	ld a, [wEnemyMoveEffect]
+	cp CHARGE_EFFECT
+	jr z, .twoTurnMove
+	cp FLY_EFFECT
+	jr nz, .gotPowerB
+.twoTurnMove
+	srl b ; half as good, since they take two turns
+.gotPowerB
+; c = type effectiveness, 10 = neutral
+	ld a, [wEnemyMoveType]
+	ld d, a
+	ld c, 10
+	ld hl, TypeEffects
+.typeLoop
+	ld a, [hli]
+	cp $ff
+	jr z, .gotEffectiveness
+	cp d
+	jr nz, .skipDefender
+	ld a, [hli]
+	ld e, a
+	ld a, [wBattleMonType1]
+	cp e
+	jr z, .typeMatch
+	ld a, [wBattleMonType2]
+	cp e
+	jr nz, .skipMultiplier
+.typeMatch
+	ld a, [hl]
+	and a ; NO_EFFECT
+	jr z, .noEffect
+	cp SUPER_EFFECTIVE
+	jr z, .superEffective
+	srl c ; NOT_VERY_EFFECTIVE
+	jr .skipMultiplier
+.superEffective
+	sla c
+	jr .skipMultiplier
+.noEffect
+	ld c, 0
+	jr .skipMultiplier
+.skipDefender
+	inc hl
+.skipMultiplier
+	inc hl
+	jr .typeLoop
+.gotEffectiveness
+	ld a, c
+	and a
+	ret z ; no effect
+; power x effectiveness
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, b
+	ldh [hMultiplicand + 2], a
+	ld a, c
+	ldh [hMultiplier], a
+	call Multiply
+; x 3 with STAB, x 2 without
+	ld c, 2
+	ld a, [wEnemyMoveType]
+	ld hl, wEnemyMonType1
+	cp [hl]
+	jr z, .stab
+	inc hl
+	cp [hl]
+	jr nz, .gotStab
+.stab
+	ld c, 3
+.gotStab
+	ld a, c
+	ldh [hMultiplier], a
+	call Multiply
+; x accuracy (out of 255), then / 256
+	ld a, [wEnemyMoveAccuracy]
+	ldh [hMultiplier], a
+	jp Multiply
+
 INCLUDE "data/types/type_matchups.asm"
 
 ; some tests that need to pass for a move to hit
@@ -5251,6 +5460,7 @@ MoveHitTest:
 	ret z ; Swift never misses (this was fixed from the Japanese versions)
 	call CheckTargetSubstitute ; substitute check (note that this overwrites a)
 	jr z, .checkForDigOrFlyStatus
+	ld a, [de] ; Pokémon Reverse: draining moves and Dream Eater miss substitutes
 ; The fix for Swift broke this code. It's supposed to prevent HP draining moves from working on Substitutes.
 ; Since CheckTargetSubstitute overwrites a with either $00 or $01, it never works.
 	cp DRAIN_HP_EFFECT
@@ -5322,6 +5532,9 @@ MoveHitTest:
 .doAccuracyCheck
 ; if the random number generated is greater than or equal to the scaled accuracy, the move misses
 ; note that this means that even the highest accuracy is still just a 255/256 chance, not 100%
+	ld a, b
+	cp $ff ; Pokémon Reverse: 100% accuracy never misses
+	ret z
 	call BattleRandom
 	cp b
 	jr nc, .moveMissed
@@ -5512,6 +5725,10 @@ EnemyCanExecuteMove:
 	xor a
 	ld [wMonIsDisobedient], a
 	call DisplayUsedMoveText
+	ld hl, DecrementPP ; Pokémon Reverse: the enemy uses PP too
+	ld de, wEnemySelectedMove ; pointer to the move just used
+	ld b, BANK(DecrementPP)
+	call Bankswitch
 	ld a, [wEnemyMoveEffect]
 	ld hl, ResidualEffects1
 	ld de, $1
@@ -5694,6 +5911,8 @@ CheckEnemyStatusConditions:
 .wokeUp
 	ld hl, WokeUpText
 	call PrintText
+	ld hl, wEnemyMonStatus
+	jr .checkIfFrozen ; Pokémon Reverse: attack right after waking up
 .sleepDone
 	xor a
 	ld [wEnemyUsedMove], a
@@ -5838,7 +6057,7 @@ CheckEnemyStatusConditions:
 	ld hl, wEnemyBattleStatus1
 	ld a, [hl]
 	; clear bide, thrashing about, charging up, and multi-turn moves such as warp
-	and ~((1 << STORING_ENERGY) | (1 << THRASHING_ABOUT) | (1 << CHARGING_UP) | (1 << USING_TRAPPING_MOVE))
+	and ~((1 << STORING_ENERGY) | (1 << THRASHING_ABOUT) | (1 << CHARGING_UP) | (1 << USING_TRAPPING_MOVE) | (1 << INVULNERABLE)) ; + Fly/Dig
 	ld [hl], a
 	ld a, [wEnemyMoveEffect]
 	cp FLY_EFFECT
@@ -6102,9 +6321,22 @@ LoadEnemyMonData:
 	ld [wLearningMovesFromDayCare], a
 	predef WriteMonMoves ; get moves based on current level
 .loadMovePPs
+	ld a, [wIsInBattle]
+	cp 2 ; trainer battle: PP comes from the trainer's party (kept between switches)
+	jr z, .copyPPFromEnemyPartyData
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP - 1
 	predef LoadMovePPs
+	jr .loadedMovePPs
+.copyPPFromEnemyPartyData
+	ld hl, wEnemyMon1PP
+	ld a, [wWhichPokemon]
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld de, wEnemyMonPP
+	ld bc, NUM_MOVES
+	call CopyData
+.loadedMovePPs
 	ld hl, wMonHBaseStats
 	ld de, wEnemyMonBaseStats
 	ld b, NUM_STATS
@@ -6116,10 +6348,16 @@ LoadEnemyMonData:
 	jr nz, .copyBaseStatsLoop
 	ld hl, wMonHCatchRate
 	ld a, [hli]
+; Pokémon Reverse: catching is harder (catch rate / 2, at least 1)
+	srl a
+	jr nz, .catchRateOK
+	inc a
+.catchRateOK
 	ld [de], a
 	inc de
 	ld a, [hl]     ; base exp
 	ld [de], a
+	farcall ReverseModeEnemyBaseExp ; Pokémon Reverse
 	ld a, [wEnemyMonSpecies2]
 	ld [wNamedObjectIndex], a
 	call GetMonName
@@ -6453,6 +6691,7 @@ CalculateModifiedStat:
 	ret
 
 ApplyBadgeStatBoosts:
+	ret ; badge stat boosts disabled: badges no longer raise any stat
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	ret z ; return if link battle
@@ -6678,6 +6917,7 @@ InitBattleCommon:
 	ld [wTrainerClass], a
 	call GetTrainerInformation
 	callfar ReadTrainer
+	callfar SetEnemyPartyMovePPs ; Pokémon Reverse: the enemy uses PP
 	call DoBattleTransitionAndInitBattleVariables
 	call _LoadTrainerPic
 	xor a
