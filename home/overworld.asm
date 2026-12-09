@@ -1009,7 +1009,18 @@ LoadTileBlockMap::
 	ldh [hEastWestConnectedMapWidth], a
 	call LoadEastWestConnectionsTileMap
 .done
-	ret
+	ld a, [wCurMap]
+	cp RANDOM_CITY
+	jr z, .randomCity
+	cp RANDOM_CAVE
+	jr z, .randomCave
+	cp VERMILION_CITY
+	ret nz
+	farjp RandomCityVermilionHook
+.randomCave
+	farjp RandomCaveGenerate
+.randomCity
+	farjp RandomCityGenerate
 
 LoadNorthSouthConnectionsTileMap::
 	ld c, MAP_BORDER
