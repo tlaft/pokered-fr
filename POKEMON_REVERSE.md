@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#31](https://github.com/tlaft/pokered-fr/pull/31) | Jessie, James et Miaouss aux endroits de Pokémon Jaune |
 | [#30](https://github.com/tlaft/pokered-fr/pull/30) | Sac : 50 places au lieu de 20 |
 | [#29](https://github.com/tlaft/pokered-fr/pull/29) | Céladopole : Claude chez les concepteurs, annonce de la 2e Ligue |
 | [#28](https://github.com/tlaft/pokered-fr/pull/28) | Parmanie : barrière retirée devant le Centre Pokémon |
@@ -167,6 +168,10 @@ Idées abandonnées :
   et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
   Il disparaît à vélo et en surf. Avec un Pikachu dans l'équipe, on
   **surfe sur Pikachu** (sprite de Jaune) au lieu du Phoque.
+- **Jessie, James et Miaouss** (#31) : comme dans Pokémon Jaune, au Mont
+  Sélénite, au Repaire Rocket, à la Tour Pokémon et chez Sylphe SARL. Ils
+  parlent, combattent (équipes de Jaune), puis s'envolent et disparaissent.
+  Musique : celle des sbires Rocket (celle de Jaune ne rentre pas).
 - **Sac** (#30) : 50 places au lieu de 20. Les anciennes sauvegardes
   gardent leurs objets.
 - **Claude** (#29) : un petit extraterrestre dans la salle des concepteurs
