@@ -370,7 +370,7 @@ DEF ANY_FACING EQU $d0
 	hidden_events_for SS_ANNE_KITCHEN
 	hidden_event 13,  5, PrintTrashText, SPRITE_FACING_DOWN
 	hidden_event 13,  7, PrintTrashText, SPRITE_FACING_DOWN
-	hidden_event 13,  9, HiddenItems, GREAT_BALL
+	hidden_event 13,  9, HiddenItems, POKE_BALL ; Pokémon Reverse: was GREAT_BALL
 	db -1 ; end
 
 	hidden_events_for SS_ANNE_B1F_ROOMS
@@ -433,7 +433,7 @@ DEF ANY_FACING EQU $d0
 	db -1 ; end
 
 	hidden_events_for CERULEAN_CAVE_B1F
-	hidden_event 27,  3, HiddenItems, ULTRA_BALL
+	hidden_event 27,  3, HiddenItems, POKE_BALL ; Pokémon Reverse: was ULTRA_BALL
 	db -1 ; end
 
 	hidden_events_for POWER_PLANT
@@ -446,7 +446,7 @@ DEF ANY_FACING EQU $d0
 	db -1 ; end
 
 	hidden_events_for SEAFOAM_ISLANDS_B4F
-	hidden_event 25, 17, HiddenItems, ULTRA_BALL
+	hidden_event 25, 17, HiddenItems, POKE_BALL ; Pokémon Reverse: was ULTRA_BALL
 	db -1 ; end
 
 	hidden_events_for POKEMON_MANSION_1F
@@ -471,12 +471,12 @@ DEF ANY_FACING EQU $d0
 
 	hidden_events_for ROUTE_23
 	hidden_event  9, 44, HiddenItems, FULL_RESTORE
-	hidden_event 19, 70, HiddenItems, ULTRA_BALL
+	hidden_event 19, 70, HiddenItems, POKE_BALL ; Pokémon Reverse: was ULTRA_BALL
 	hidden_event  8, 90, HiddenItems, MAX_ETHER
 	db -1 ; end
 
 	hidden_events_for VICTORY_ROAD_2F
-	hidden_event  5,  2, HiddenItems, ULTRA_BALL
+	hidden_event  5,  2, HiddenItems, POKE_BALL ; Pokémon Reverse: was ULTRA_BALL
 	hidden_event 26,  7, HiddenItems, FULL_RESTORE
 	db -1 ; end
 
@@ -595,5 +595,5 @@ DEF ANY_FACING EQU $d0
 	db -1 ; end
 
 	hidden_events_for ROUTE_4
-	hidden_event 40,  3, HiddenItems, GREAT_BALL
+	hidden_event 40,  3, HiddenItems, POKE_BALL ; Pokémon Reverse: was GREAT_BALL
 	db -1 ; end
