@@ -1,9 +1,11 @@
 # Pokémon Reverse — récapitulatif
 
-Hack de Pokémon Rouge et Bleu (version française) où les Pokémon commencent
-à leur dernier stade et **régressent** en montant de niveau.
+Hack de Pokémon Rouge et Bleu (version française) où les Pokémon ont
+**l'apparence inversée** : ils ont l'air d'être à leur dernier stade au
+début et « régressent » en évoluant. Seule l'apparence change : ce sont
+les vrais Pokémon du jeu d'origine.
 
-État au 7 décembre 2026. La ROM compile. Les dernières nouveautés (Random
+État au 9 décembre 2026. La ROM compile. Les dernières nouveautés (Random
 City, le rival qui choisit en premier, l'écran titre, la capture) ont été
 essayées sur émulateur ; le reste doit encore être vérifié en jouant.
 
@@ -40,7 +42,8 @@ deux.
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
 | [#34](https://github.com/tlaft/pokered-fr/pull/34) | Le colis de Chen contenait les chaussures de course |
 | [#33](https://github.com/tlaft/pokered-fr/pull/33) | Objet associé à SELECT |
-| [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé |
+| [#35](https://github.com/tlaft/pokered-fr/pull/35) | Mode Reverse : seule l'apparence s'inverse (remplace #1, #12, #18, #32) |
+| [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé (retiré par #35) |
 | [#31](https://github.com/tlaft/pokered-fr/pull/31) | Jessie, James et Miaouss aux endroits de Pokémon Jaune |
 | [#30](https://github.com/tlaft/pokered-fr/pull/30) | Sac : 50 places au lieu de 20 |
 | [#29](https://github.com/tlaft/pokered-fr/pull/29) | Céladopole : Claude chez les concepteurs, annonce de la 2e Ligue |
@@ -58,37 +61,27 @@ Idées abandonnées :
   panneau, le tunnel du Machoc, la Boutique et l'arène au hasard
   (remplacées par le poste de garde de Carmin et la maison de Giovanni).
 
-## Régression de toutes les lignées (#12, #18)
-- Seule l'**apparence** est inversée : on commence avec l'apparence du
-  dernier stade, puis le Pokémon régresse.
-- **Niveaux** : ceux du jeu d'origine, inversés, avec le même
-  multiplicateur ×1,2 pour tous. Le dernier stade régresse au niveau de
-  la première évolution d'origine ×1,2, le stade du milieu au niveau de
-  la seconde ×1,2. Exemples : Dracaufeu → Reptincelle au niv. 19,
-  Reptincelle → Salamèche au niv. 43 ; Léviator → Magicarpe au niv. 24.
-- Anciennes évolutions **par échange** (Alakazam, Mackogneur, Grolem,
-  Ectoplasma) : la seconde régression se fait au **niv. 55**.
-- Anciennes évolutions **par pierre** : au niveau qui suit la dernière
-  attaque de la pré-évolution, ×1,2 (ex. Raichu → Pikachu au niv. 53).
-- Aquali, Voltali et Pyroli → Évoli au **niv. 42**.
-- **Attaques** : tous les stades d'une lignée apprennent les attaques de
-  la lignée d'origine selon le niveau (Dracaufeu niv. 9 apprend Flammèche
-  comme Salamèche). Aucune attaque n'est ratée en régressant. La famille
-  d'Évoli garde ses attaques.
-- **XP rapportée** (#32) : en mode Reverse, un adversaire rapporte l'XP du
-  stade opposé de sa lignée (Tortank rapporte comme Carapuce, Carapuce comme
-  Tortank, Carabaffe ne change pas ; lignées à 2 stades : échangées).
-- **Dresseurs, champions, Conseil 4 et rival** : chaque Pokémon a le stade
-  qui correspond à son niveau. Exceptions : Miyazawa et le Prof. Chen.
-
-## Régression des starters (#1)
-- Starters : **Dracaufeu, Tortank, Florizarre** (niv. 5).
-- Régression : dernier stade → stade du milieu au **niv. 25** → premier
-  stade au **niv. 45**. Le texte reste « évolue ».
-- Les attaques suivent la progression d'origine : Florizarre a les
-  attaques de départ et la liste d'apprentissage de Bulbizarre, et
-  inversement (pareil pour les deux autres lignées).
-- Le starter du rival suit la même règle selon son niveau.
+## Apparence inversée (#35, remplace #1, #12, #18 et #32)
+- Chaque Pokémon est le **vrai Pokémon d'origine** : stats, types,
+  attaques, XP rapportée, taux de capture et évolutions normales
+  (Bulbizarre au niv. 16 et 32…). Les évolutions **par échange** se font
+  au **niv. 37**.
+- En mode REVERSE, il est seulement **montré** comme l'autre bout de sa
+  lignée : image, nom, cri, icône et entrée du Pokédex. Un vrai
+  BULBIZARRE (stats et attaques de Bulbizarre, Fouet Lianes au niv. 13)
+  s'affiche **FLORIZARRE** ; il prend l'apparence d'HERBIZARRE au niv. 16,
+  puis de BULBIZARRE au niv. 32, en étant en vrai un Florizarre.
+- Lignée à 2 stades : les deux apparences sont échangées (un vrai
+  Magicarpe s'affiche LEVIATOR). Le stade du milieu, Évoli et ses
+  évolutions, et les Pokémon sans évolution gardent leur apparence.
+- **Starters** : un vrai Bulbizarre, Salamèche ou Carapuce (niv. 5),
+  affiché FLORIZARRE, DRACAUFEU ou TORTANK.
+- **Dresseurs** : équipes du jeu d'origine (un Rattata du début
+  s'affiche RATTATAC). Chen, Miyazawa, Mew, Jessie et James gardent
+  leurs vrais Pokémon, donc affichés à l'envers (le Léviator de Chen
+  s'affiche MAGICARPE).
+- Les Pokémon sauvages sont ceux du jeu d'origine (Route 1 : des
+  Roucool affichés ROUCARNAGE).
 
 ## Règles du jeu
 - **Badges** : plus aucun bonus de stats (#1).
@@ -226,9 +219,9 @@ Idées abandonnées :
   REVERSE. POKéDEX : il évalue le Pokédex. Son équipe d'origine inutilisée de Rouge/Bleu, au
   **niv. 100** : Tauros, Noeunoeuf, Arcanin, Léviator et le starter que
   ni le joueur ni le rival n'ont pris. Musique du combat final.
-  REVERSE (#19) : active ou désactive le mode Reverse à tout moment. Sans
-  le mode Reverse, les Pokémon évoluent comme dans le jeu d'origine ;
-  l'équipe et les boîtes du PC sont converties.
+  REVERSE (#19, #35) : active ou désactive le mode Reverse à tout moment.
+  Sans le mode Reverse, chaque Pokémon a sa vraie apparence ; ceux qui
+  portent encore le nom de leur espèce sont renommés (équipe et boîtes).
 - **Écran titre** (#13) : « VERSION REVERSE » en vert sous le logo
   Pokémon, à la place de « Version Rouge / Bleue », et Florizarre est le
   premier Pokémon affiché.
