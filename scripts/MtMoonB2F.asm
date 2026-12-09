@@ -46,12 +46,13 @@ MtMoonB2FResetScripts:
 
 MtMoonB2F_ScriptPointers:
 	def_script_pointers
-	dw_const MtMoonB2FDefaultScript,                   SCRIPT_MTMOONB2F_DEFAULT
+	dw_const MtMoonB2FJessieJamesDefaultScript,                   SCRIPT_MTMOONB2F_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle,    SCRIPT_MTMOONB2F_START_BATTLE
 	dw_const EndTrainerBattle,                         SCRIPT_MTMOONB2F_END_BATTLE
 	dw_const MtMoonB2FDefeatedSuperNerdScript,         SCRIPT_MTMOONB2F_DEFEATED_SUPER_NERD
 	dw_const MtMoonB2FMoveSuperNerdScript,             SCRIPT_MTMOONB2F_MOVE_SUPER_NERD
 	dw_const MtMoonB2FSuperNerdTakesOtherFossilScript, SCRIPT_MTMOONB2F_SUPER_NERD_TAKES_OTHER_FOSSIL
+	dw_const MtMoonB2FJessieJamesScript, SCRIPT_MTMOONB2F_JESSIE_JAMES
 
 MtMoonB2FDefaultScript:
 	CheckEvent EVENT_BEAT_MT_MOON_EXIT_SUPER_NERD
@@ -166,7 +167,11 @@ MtMoonB2F_TextPointers:
 	dw_const MtMoonB2FHelixFossilText,             TEXT_MTMOONB2F_HELIX_FOSSIL
 	dw_const PickUpItemText,                       TEXT_MTMOONB2F_HP_UP
 	dw_const PickUpItemText,                       TEXT_MTMOONB2F_TM_MEGA_PUNCH
+	dw_const MtMoonB2FJessieJamesTalkText, TEXT_MTMOONB2F_JESSIE
+	dw_const MtMoonB2FJessieJamesTalkText, TEXT_MTMOONB2F_JAMES
 	dw_const MtMoonB2FSuperNerdThenThisIsMineText, TEXT_MTMOONB2F_SUPER_NERD_THEN_THIS_IS_MINE
+	dw_const MtMoonB2FJessieJamesIntroText, TEXT_MTMOONB2F_JESSIE_JAMES_INTRO
+	dw_const MtMoonB2FJessieJamesBlastOffText, TEXT_MTMOONB2F_JESSIE_JAMES_BLAST_OFF
 
 MtMoon3TrainerHeaders:
 	def_trainers 2
@@ -379,4 +384,41 @@ MtMoonB2FRocket4EndBattleText:
 
 MtMoonB2FRocket4AfterBattleText:
 	text_far _MtMoonB2FRocket4AfterBattleText
+	text_end
+
+; Pokémon Reverse: JESSIE and JAMES (see engine/events/jessie_james.asm)
+MtMoonB2FJessieJamesDefaultScript:
+	farcall JessieJamesCheckTrigger
+	jp nc, MtMoonB2FDefaultScript
+	ld a, TEXT_MTMOONB2F_JESSIE_JAMES_INTRO
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesStartBattle
+	ld a, SCRIPT_MTMOONB2F_JESSIE_JAMES
+	ld [wCurMapScript], a
+	ret
+
+MtMoonB2FJessieJamesScript:
+	ld a, [wIsInBattle]
+	cp $ff ; lost battle
+	jr z, .done
+	ld a, TEXT_MTMOONB2F_JESSIE_JAMES_BLAST_OFF
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesAfterBattle
+.done
+	ld a, SCRIPT_MTMOONB2F_DEFAULT
+	ld [wCurMapScript], a
+	ret
+
+MtMoonB2FJessieJamesTalkText:
+	text_far JessieJamesTalkText
+	text_end
+
+MtMoonB2FJessieJamesIntroText:
+	text_far JessieJamesMtMoonText
+	text_end
+
+MtMoonB2FJessieJamesBlastOffText:
+	text_far JessieJamesBlastOffText
 	text_end

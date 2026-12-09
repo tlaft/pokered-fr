@@ -133,6 +133,12 @@ RedrawPartyMenu_::
 	ld a, BANK(EvosMovesPointerTable)
 	ld bc, wEvoDataBufferEnd - wEvoDataBuffer
 	call FarCopyData
+	CheckEvent EVENT_REVERSE_MODE_OFF
+	jr z, .gotEvolutions
+	ld a, [wLoadedMonSpecies] ; Pokémon Reverse: original evolutions
+	ld [wEvoOldSpecies], a
+	farcall GetOriginalEvolutions
+.gotEvolutions
 	ld hl, wEvoDataBuffer
 	ld de, .notAbleToEvolveText
 ; loop through the pokemon's evolution entries
@@ -163,7 +169,7 @@ RedrawPartyMenu_::
 	add hl, bc
 	call PlaceString
 	pop hl
-	jr .printLevel
+	jp .printLevel
 .ableToEvolveText
 	db "APTE@"
 .notAbleToEvolveText
