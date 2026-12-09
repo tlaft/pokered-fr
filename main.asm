@@ -312,7 +312,6 @@ INCLUDE "engine/events/hidden_events/pokecenter_pc.asm"
 
 SECTION "Battle Engine 11", ROMX
 
-INCLUDE "engine/battle/decrement_pp.asm"
 INCLUDE "gfx/version.asm"
 
 
@@ -374,3 +373,6 @@ INCLUDE "engine/events/prof_oak_battle.asm"
 SECTION "Reverse Mode", ROMX
 
 INCLUDE "engine/events/reverse_mode.asm"
+SECTION "Decrement PP", ROMX
+
+INCLUDE "engine/battle/decrement_pp.asm"
