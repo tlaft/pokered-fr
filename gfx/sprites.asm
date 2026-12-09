@@ -76,3 +76,10 @@ SeelSprite::             INCBIN "gfx/sprites/seel.2bpp"
 SECTION "Skateboard Sprite", ROMX
 
 RedSkateboardSprite::    INCBIN "gfx/sprites/red_skateboard.2bpp"
+
+
+SECTION "Pikachu Sprite", ROMX
+
+; from Pokémon Yellow: the PIKACHU following the player
+PikachuSprite:: INCBIN "gfx/sprites/pikachu.2bpp"
+SurfingPikachuSprite:: INCBIN "gfx/sprites/surfing_pikachu.2bpp" ; the player SURFing on PIKACHU
