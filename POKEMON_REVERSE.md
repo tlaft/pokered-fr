@@ -38,6 +38,7 @@ deux.
 | [#23](https://github.com/tlaft/pokered-fr/pull/23) | Les deux autres starters à recevoir, comme dans Jaune |
 | [#24](https://github.com/tlaft/pokered-fr/pull/24) | Le rival choisit son starter en premier (inclut #19) |
 | [#25](https://github.com/tlaft/pokered-fr/pull/25) | Capture plus difficile (taux ÷2) |
+| [#30](https://github.com/tlaft/pokered-fr/pull/30) | Sac : 50 places au lieu de 20 |
 | [#29](https://github.com/tlaft/pokered-fr/pull/29) | Céladopole : Claude chez les concepteurs, annonce de la 2e Ligue |
 | [#28](https://github.com/tlaft/pokered-fr/pull/28) | Parmanie : barrière retirée devant le Centre Pokémon |
 | [#27](https://github.com/tlaft/pokered-fr/pull/27) | Centre Pokémon : l'infirmière soigne directement |
@@ -166,6 +167,8 @@ Idées abandonnées :
   et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
   Il disparaît à vélo et en surf. Avec un Pikachu dans l'équipe, on
   **surfe sur Pikachu** (sprite de Jaune) au lieu du Phoque.
+- **Sac** (#30) : 50 places au lieu de 20. Les anciennes sauvegardes
+  gardent leurs objets.
 - **Claude** (#29) : un petit extraterrestre dans la salle des concepteurs
   de Céladopole présente le jeu (« J'ai codé POKéMON REVERSE avec les
   idées de TLAFT! »).
