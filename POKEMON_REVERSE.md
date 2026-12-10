@@ -254,17 +254,6 @@ Branche `random-city`, incluse dans les patchs :
 - Pas d'arbres au hasard dans la ville (aucune zone inaccessible), et les
   dresseurs n'engagent pas le combat quand le joueur surfe.
 
-## Mini-jeu PIXOU AVENTURE (#36)
-Sur la console de la chambre à Bourg-Palette, dès le début du jeu.
-- Jeu de plateforme original : héros, ennemis, décors et niveau inventés.
-- Un niveau à défilement : trous, ronces, caisses, escaliers, une maison
-  à l'arrivée.
-- Gauche/droite pour marcher, B pour courir, A pour sauter (plus haut en
-  le gardant appuyé), START pour quitter.
-- 3 vies, 16 baies, chrono ; le meilleur temps est sauvegardé.
-- On peut écraser la boule grognon en lui sautant dessus ; la boule à
-  épines fait perdre une vie.
-
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
 les 8 badges, le Champion battu et le Panthéon déjà fait (Random City est
