@@ -411,6 +411,50 @@ NEXTU
 wSimulatedJoypadStatesEnd::
 
 NEXTU
+; Pokémon Reverse: PIXOU AVENTURE (platform minigame)
+wPlatSavedSCX:: db
+wPlatSavedSCY:: db
+wPlatSavedTileAnim:: db
+wPlatResult:: db
+wPlatNewRecord:: db
+wPlatLives:: db
+wPlatJoy:: db
+wPlatJoyNew:: db
+wPlatTmpCol:: db
+wPlatTmpRow:: db
+wPlatTmpR:: db
+wPlatTmpRight:: db
+wPlatTmpIdx:: db
+wPlatEnemyPtr:: dw
+wPlatEType:: db
+wPlatEX:: dw
+wPlatEY:: db
+wPlatEDir:: db
+wPlatLevelVars::
+wPlatXF:: dw
+wPlatYF:: dw
+wPlatX:: dw
+wPlatY:: db
+wPlatVX:: db
+wPlatVY:: db
+wPlatOnGround:: db
+wPlatFacing:: db
+wPlatState:: db
+wPlatTimer:: db
+wPlatAnim:: db
+wPlatCamX:: dw
+wPlatNextCol:: db
+wPlatRedrawCol:: db
+wPlatBerries:: db
+wPlatFrames:: db
+wPlatTime:: dw ; big-endian, in seconds
+wPlatHudDirty:: db
+wPlatCollected:: ds 16
+wPlatEnemySpawned:: ds 16
+wPlatEnemies:: ds 4 * 6
+wPlatLevelVarsEnd::
+
+NEXTU
 wUnusedFlag::
 wBoostExpByExpAll:: db
 
@@ -1855,7 +1899,9 @@ wRegisteredItem:: db
 wUseRegisteredItem:: db
 ; Pokémon Reverse: species passed to and from ReverseHook
 wReverseHookSpecies:: db
-	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1) - 3
+; Pokémon Reverse: best time in PIXOU AVENTURE (big-endian seconds, 0 = none)
+wPlatBestTime:: dw
+	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1) - 5
 
 ; number of signs in the current map (up to MAX_BG_EVENTS)
 wNumSigns:: db

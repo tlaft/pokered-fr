@@ -1,6 +1,6 @@
 PrintRedSNESText:
-	call EnableAutoTextBoxDrawing
-	tx_pre_jump RedBedroomSNESText
+	farcall RedSNESPlatformer
+	ret
 
 RedBedroomSNESText::
 	text_far _RedBedroomSNESText
