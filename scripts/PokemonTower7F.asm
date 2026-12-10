@@ -16,11 +16,12 @@ PokemonTower7FSetDefaultScript:
 
 PokemonTower7F_ScriptPointers:
 	def_script_pointers
-	dw_const CheckFightingMapTrainers,              SCRIPT_POKEMONTOWER7F_DEFAULT
+	dw_const PokemonTower7FJessieJamesDefaultScript,              SCRIPT_POKEMONTOWER7F_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_POKEMONTOWER7F_START_BATTLE
 	dw_const PokemonTower7FEndBattleScript,         SCRIPT_POKEMONTOWER7F_END_BATTLE
 	dw_const PokemonTower7FHideNPCScript,           SCRIPT_POKEMONTOWER7F_HIDE_NPC
 	dw_const PokemonTower7FWarpToMrFujiHouseScript, SCRIPT_POKEMONTOWER7F_WARP_TO_MR_FUJI_HOUSE
+	dw_const PokemonTower7FJessieJamesScript, SCRIPT_POKEMONTOWER7F_JESSIE_JAMES
 
 PokemonTower7FEndBattleScript:
 	ld hl, wMiscFlags
@@ -193,6 +194,10 @@ PokemonTower7F_TextPointers:
 	dw_const PokemonTower7FRocket2Text, TEXT_POKEMONTOWER7F_ROCKET2
 	dw_const PokemonTower7FRocket3Text, TEXT_POKEMONTOWER7F_ROCKET3
 	dw_const PokemonTower7FMrFujiText,  TEXT_POKEMONTOWER7F_MR_FUJI
+	dw_const PokemonTower7FJessieJamesTalkText, TEXT_POKEMONTOWER7F_JESSIE
+	dw_const PokemonTower7FJessieJamesTalkText, TEXT_POKEMONTOWER7F_JAMES
+	dw_const PokemonTower7FJessieJamesIntroText, TEXT_POKEMONTOWER7F_JESSIE_JAMES_INTRO
+	dw_const PokemonTower7FJessieJamesBlastOffText, TEXT_POKEMONTOWER7F_JESSIE_JAMES_BLAST_OFF
 
 PokemonTower7TrainerHeaders:
 	def_trainers
@@ -280,4 +285,41 @@ PokemonTower7FRocket3EndBattleText:
 
 PokemonTower7FRocket3AfterBattleText:
 	text_far _PokemonTower7FRocket3AfterBattleText
+	text_end
+
+; Pokémon Reverse: JESSIE and JAMES (see engine/events/jessie_james.asm)
+PokemonTower7FJessieJamesDefaultScript:
+	farcall JessieJamesCheckTrigger
+	jp nc, CheckFightingMapTrainers
+	ld a, TEXT_POKEMONTOWER7F_JESSIE_JAMES_INTRO
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesStartBattle
+	ld a, SCRIPT_POKEMONTOWER7F_JESSIE_JAMES
+	ld [wCurMapScript], a
+	ret
+
+PokemonTower7FJessieJamesScript:
+	ld a, [wIsInBattle]
+	cp $ff ; lost battle
+	jr z, .done
+	ld a, TEXT_POKEMONTOWER7F_JESSIE_JAMES_BLAST_OFF
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesAfterBattle
+.done
+	ld a, SCRIPT_POKEMONTOWER7F_DEFAULT
+	ld [wCurMapScript], a
+	ret
+
+PokemonTower7FJessieJamesTalkText:
+	text_far JessieJamesTalkText
+	text_end
+
+PokemonTower7FJessieJamesIntroText:
+	text_far JessieJamesPokemonTowerText
+	text_end
+
+PokemonTower7FJessieJamesBlastOffText:
+	text_far JessieJamesBlastOffText
 	text_end
