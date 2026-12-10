@@ -1853,7 +1853,9 @@ wBagItems:: ds BAG_ITEM_CAPACITY * 2 + 1
 wRegisteredItem:: db
 ; set when SELECT asks the start menu code to use wRegisteredItem
 wUseRegisteredItem:: db
-	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1) - 2
+; Pokémon Reverse: species passed to and from ReverseHook
+wReverseHookSpecies:: db
+	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1) - 3
 
 ; number of signs in the current map (up to MAX_BG_EVENTS)
 wNumSigns:: db
