@@ -6,12 +6,11 @@ SECTION "rst0", ROM0[$0000]
 	ds $08 - @, 0 ; unused
 
 SECTION "rst8", ROM0[$0008]
-	rst $38
-
-	ds $10 - @, 0 ; unused
-
-SECTION "rst10", ROM0[$0010]
-	rst $38
+; rst $08 and rst $10 are unused: this space holds DisplayFollowerText,
+; since the home bank is full
+DisplayFollowerText::
+	farcall FollowerText
+	jp AfterDisplayingTextID
 
 	ds $18 - @, 0 ; unused
 
