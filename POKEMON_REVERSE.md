@@ -254,6 +254,17 @@ Branche `random-city`, incluse dans les patchs :
 - Pas d'arbres au hasard dans la ville (aucune zone inaccessible), et les
   dresseurs n'engagent pas le combat quand le joueur surfe.
 
+## Mini-jeu PIXOU AVENTURE (#36)
+Sur la console de la chambre à Bourg-Palette, dès le début du jeu.
+- Jeu de plateforme original : héros, ennemis, décors et niveau inventés.
+- Un niveau à défilement : trous, ronces, caisses, escaliers, une maison
+  à l'arrivée.
+- Gauche/droite pour marcher, B pour courir, A pour sauter (plus haut en
+  le gardant appuyé), START pour quitter.
+- 3 vies, 16 baies, chrono ; le meilleur temps est sauvegardé.
+- On peut écraser la boule grognon en lui sautant dessus ; la boule à
+  épines fait perdre une vie.
+
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
 les 8 badges, le Champion battu et le Panthéon déjà fait (Random City est
@@ -298,6 +309,11 @@ avec [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) :
 | `Pokemon Reverse (Bleu).ips` | Pokémon Version Bleue (France) | `47faa910d0e073c600665bf9c83b6bd17babdf8a` |
 
 Les patchs `TEST` donnent la partie de test décrite plus haut.
+
+**Versions** : la v1 (branches `stable-v1` et `stable-v1-test`) est figée.
+Les nouveautés arrivent dans les patchs `BETA` (« Pokemon Reverse BETA
+(Bleu).ips », etc.). Une sauvegarde faite sur une BETA peut ne pas marcher
+sur la v1.
 
 Pour compiler soi-même : installer RGBDS 1.0, fusionner les branches
 voulues (toutes les demandes de fusion ouvertes, plus `version-test` pour
