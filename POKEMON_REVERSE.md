@@ -263,6 +263,8 @@ menu d'un Pokémon quand :
 3. le Pokémon peut apprendre cette CS.
 Le Pokémon n'a pas besoin de connaître l'attaque. On peut toujours
 apprendre la CS comme vraie attaque pour combattre avec.
+C'est valable dans le menu et quand on appuie sur A devant un arbre,
+l'eau ou un rocher.
 
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
