@@ -254,6 +254,16 @@ Branche `random-city`, incluse dans les patchs :
 - Pas d'arbres au hasard dans la ville (aucune zone inaccessible), et les
   dresseurs n'engagent pas le combat quand le joueur surfe.
 
+## CS comme dans Let's Go (#37, BETA)
+Idée de TLAFT : c'est le joueur qui « connaît » les CS, pas un Pokémon
+(Pikachu n'est pas forcément dans l'équipe). Une CS s'utilise depuis le
+menu d'un Pokémon quand :
+1. le joueur a obtenu la CS une fois (pas besoin de la garder dans le sac) ;
+2. il a le badge requis ;
+3. le Pokémon peut apprendre cette CS.
+Le Pokémon n'a pas besoin de connaître l'attaque. On peut toujours
+apprendre la CS comme vraie attaque pour combattre avec.
+
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
 les 8 badges, le Champion battu et le Panthéon déjà fait (Random City est
