@@ -387,8 +387,3 @@ INCLUDE "engine/events/nuzlocke.asm"
 SECTION "Jessie James", ROMX
 
 INCLUDE "engine/events/jessie_james.asm"
-
-
-SECTION "Reverse Base Exp", ROMX
-
-INCLUDE "data/pokemon/reverse_base_exp.asm"
