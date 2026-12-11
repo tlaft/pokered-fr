@@ -6,6 +6,7 @@ GetMonName::
 	ldh [hLoadedROMBank], a
 	ld [rROMB], a
 	ld a, [wNamedObjectIndex]
+	call ReverseHook ; Pokémon Reverse: name of the species it is shown as
 	dec a
 	ld hl, MonsterNames
 	ld c, NAME_LENGTH - 1

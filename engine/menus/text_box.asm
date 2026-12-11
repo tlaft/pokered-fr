@@ -559,6 +559,107 @@ GetMonFieldMoves:
 	jr .loop
 .done
 	pop hl
+	call AddObtainedHMFieldMoves
+; the PIKACHU following the player can be put back in its Poké Ball or let
+; out again
+	push hl
+	farcall FollowerGetPikachu
+	pop hl
+	ret c
+	ld a, [wFollowerIcon] ; party index of the following PIKACHU
+	ld c, a
+	ld a, [wWhichPokemon]
+	cp c
+	ret nz
+	ld a, [wNumFieldMoves]
+	cp NUM_MOVES
+	ret nc
+	ld a, [wFollowerHidden]
+	and a
+	ld a, FIELD_MOVE_FOLLOWER_OUT
+	jr nz, .gotFollowerOption
+	ld a, FIELD_MOVE_FOLLOWER_IN
+.gotFollowerOption
+	ld [hl], a
+	ld hl, wNumFieldMoves
+	inc [hl]
+	ld a, [wFieldMovesLeftmostXCoord]
+	cp $0c
+	ret c
+	ld a, $0c
+	ld [wFieldMovesLeftmostXCoord], a
 	ret
+
+; Pokémon Reverse: HMs work like in Pokémon Let's Go. Once the player has
+; obtained an HM, every party Pokémon that can learn it gets its field move in
+; the menu, without having to know the move. The badge is still checked when
+; the move is used. Teaching the HM as a real move stays possible.
+; hl = next free entry of wFieldMoves
+AddObtainedHMFieldMoves:
+	CheckEvent EVENT_GOT_HM01
+	lb de, CUT, 1
+	call nz, .tryAdd
+	CheckEvent EVENT_GOT_HM02
+	lb de, FLY, 2
+	call nz, .tryAdd
+	CheckEvent EVENT_GOT_HM03
+	lb de, SURF, 4
+	call nz, .tryAdd
+	CheckEvent EVENT_GOT_HM04
+	lb de, STRENGTH, 5
+	call nz, .tryAdd
+	CheckEvent EVENT_GOT_HM05
+	lb de, FLASH, 6
+	call nz, .tryAdd
+	ret
+
+; d = move, e = FieldMoveNames index
+.tryAdd
+	ld a, [wNumFieldMoves]
+	cp NUM_MOVES
+	ret nc
+	push hl
+; already in the list because the Pokémon knows the move?
+	ld hl, wFieldMoves
+	ld b, NUM_MOVES
+.checkListed
+	ld a, [hli]
+	cp e
+	jr z, .skip
+	dec b
+	jr nz, .checkListed
+; can this Pokémon learn the HM?
+	ld a, [wCurPartySpecies]
+	push af
+	ld a, [wWhichPokemon]
+	ld c, a
+	ld b, 0
+	ld hl, wPartySpecies
+	add hl, bc
+	ld a, [hl]
+	ld [wCurPartySpecies], a
+	ld a, d
+	ld [wMoveNum], a
+	push de
+	predef CanLearnTM
+	pop de
+	pop af
+	ld [wCurPartySpecies], a
+	ld a, c
+	and a
+	jr z, .skip
+	pop hl
+	ld a, e
+	ld [hli], a
+	ld a, [wNumFieldMoves]
+	inc a
+	ld [wNumFieldMoves], a
+	ret
+.skip
+	pop hl
+	ret
+
+DEF FIELD_MOVE_FOLLOWER_IN  EQU 10 ; "RANGER" in FieldMoveNames
+DEF FIELD_MOVE_FOLLOWER_OUT EQU 11 ; "SORTIR"
 
 INCLUDE "data/moves/field_moves.asm"

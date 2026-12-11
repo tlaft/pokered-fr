@@ -498,13 +498,15 @@ Rival1Data:
 	db $FF, 18, PIDGEOTTO, 15, ABRA, 15, RATTATA, 17, CHARMANDER, 0
 
 ProfOakData:
-; Unused
-	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, BLASTOISE, 70, GYARADOS, 0
-	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, VENUSAUR, 70, GYARADOS, 0
-	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, CHARIZARD, 70, GYARADOS, 0
+; Pokémon Reverse: fought in his lab after the Hall of Fame, at level 100
+	db $FF, 100, TAUROS, 100, EXEGGUTOR, 100, ARCANINE, 100, BLASTOISE, 100, GYARADOS, 0
+	db $FF, 100, TAUROS, 100, EXEGGUTOR, 100, ARCANINE, 100, VENUSAUR, 100, GYARADOS, 0
+	db $FF, 100, TAUROS, 100, EXEGGUTOR, 100, ARCANINE, 100, CHARIZARD, 100, GYARADOS, 0
 
 ChiefData:
-; none
+; Miyazawa, winner of the first official Pokémon tournament
+; (Nintendo Cup '97, Space World 1997), Vermilion Dock
+	db $FF, 100, JYNX, 100, ARTICUNO, 100, TAUROS, 100, ELECTRODE, 100, STARMIE, 100, KANGASKHAN, 0
 
 ScientistData:
 ; Unused
@@ -603,6 +605,11 @@ RocketData:
 ; Silph Co. 11F
 	db 25, RATTATA, RATTATA, ZUBAT, RATTATA, EKANS, 0
 	db 32, CUBONE, DROWZEE, MAROWAK, 0
+; Pokémon Reverse: JESSIE & JAMES, as in Pokémon Yellow (42 to 45)
+	db 14, EKANS, MEOWTH, KOFFING, 0 ; Mt. Moon B2F
+	db 25, KOFFING, MEOWTH, EKANS, 0 ; Rocket Hideout B4F
+	db 27, MEOWTH, ARBOK, WEEZING, 0 ; Pokémon Tower 7F
+	db 31, WEEZING, ARBOK, MEOWTH, 0 ; Silph Co. 11F
 
 CooltrainerMData:
 ; Viridian Gym
