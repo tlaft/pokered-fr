@@ -1965,7 +1965,7 @@ wMtMoonB2FCurScript:: db
 wSSAnne1FRoomsCurScript:: db
 wSSAnne2FRoomsCurScript:: db
 wRoute22CurScript:: db
-	ds 1
+wFollowerHidden:: db ; nz: PIKACHU is put back in its Poké Ball
 wRedsHouse2FCurScript:: db
 wViridianMartCurScript:: db
 wRoute22GateCurScript:: db
@@ -2262,6 +2262,20 @@ ENDR
 wBoxMonNicksEnd::
 
 wBoxDataEnd::
+
+
+SECTION "Follower RAM", WRAM0
+
+; first party Pokémon following the player (see engine/overworld/follower_oam.asm)
+wFollowerFromX:: db
+wFollowerFromY:: db
+wFollowerToX:: db
+wFollowerToY:: db
+wFollowerGfx:: db
+wFollowerAnimCounter:: db
+wFollowerMap:: db
+wFollowerIcon:: db ; party index of the following PIKACHU
+wFollowerFacing:: db ; FOLLOWER_FACING_* (4-direction sprites only)
 
 
 SECTION "Stack", WRAM0

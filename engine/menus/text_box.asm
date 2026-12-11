@@ -559,6 +559,37 @@ GetMonFieldMoves:
 	jr .loop
 .done
 	pop hl
+; the PIKACHU following the player can be put back in its Poké Ball or let
+; out again
+	push hl
+	farcall FollowerGetPikachu
+	pop hl
+	ret c
+	ld a, [wFollowerIcon] ; party index of the following PIKACHU
+	ld c, a
+	ld a, [wWhichPokemon]
+	cp c
+	ret nz
+	ld a, [wNumFieldMoves]
+	cp NUM_MOVES
+	ret nc
+	ld a, [wFollowerHidden]
+	and a
+	ld a, FIELD_MOVE_FOLLOWER_OUT
+	jr nz, .gotFollowerOption
+	ld a, FIELD_MOVE_FOLLOWER_IN
+.gotFollowerOption
+	ld [hl], a
+	ld hl, wNumFieldMoves
+	inc [hl]
+	ld a, [wFieldMovesLeftmostXCoord]
+	cp $0c
+	ret c
+	ld a, $0c
+	ld [wFieldMovesLeftmostXCoord], a
 	ret
+
+DEF FIELD_MOVE_FOLLOWER_IN  EQU 10 ; "RANGER" in FieldMoveNames
+DEF FIELD_MOVE_FOLLOWER_OUT EQU 11 ; "SORTIR"
 
 INCLUDE "data/moves/field_moves.asm"
