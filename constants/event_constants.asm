@@ -25,7 +25,12 @@
 	const_next $28
 	const EVENT_VIRIDIAN_GYM_OPEN
 	const EVENT_GOT_TM42
-	const_skip 14
+; Pokémon Reverse: REVERSE mode switched off (Prof. Oak), and boxes still to
+; convert to the current mode (EVENT_REVERSE_BOX_1 must stay below 256)
+	const EVENT_REVERSE_MODE_OFF
+	const EVENT_REVERSE_BOX_1
+	const_skip NUM_BOXES - 1
+	const_skip 14 - 1 - NUM_BOXES
 	const EVENT_OAK_GOT_PARCEL
 	const EVENT_GOT_OAKS_PARCEL
 	const_skip 22
