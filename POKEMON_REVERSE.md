@@ -268,7 +268,7 @@ l'eau ou un rocher.
 
 ## Écran titre : les trois starters (#38, BETA)
 Salamèche à gauche, Bulbizarre au milieu, Carapuce à droite, resserrés et
-centrés. Ils restent affichés sans défiler ni changer. Le joueur n'est
+centrés entre « VERSION REVERSE » et le copyright. Ils restent affichés sans défiler ni changer. Le joueur n'est
 plus sur l'écran titre.
 
 ## Version de test
