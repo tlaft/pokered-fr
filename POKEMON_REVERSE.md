@@ -266,6 +266,10 @@ apprendre la CS comme vraie attaque pour combattre avec.
 C'est valable dans le menu et quand on appuie sur A devant un arbre,
 l'eau ou un rocher.
 
+## Écran titre : les trois starters (#38, BETA)
+Salamèche à gauche, Bulbizarre au milieu, Carapuce à droite, devant le
+joueur. Ils restent affichés sans défiler ni changer.
+
 ## Version de test
 Branche `version-test` (sans demande de fusion) : nouvelle partie avec
 les 8 badges, le Champion battu et le Panthéon déjà fait (Random City est
