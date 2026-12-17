@@ -258,6 +258,7 @@ WriteMonPartySpriteOAM:
 	jp CopyData
 
 GetPartyMonSpriteID:
+	call ReverseHook ; Pokémon Reverse: icon of the species it is shown as
 	ld [wPokedexNum], a
 	predef IndexToPokedex
 	ld a, [wPokedexNum]

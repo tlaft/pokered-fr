@@ -97,7 +97,11 @@ ApplyOutOfBattlePoisonDamage:
 	predef AnyPartyAlive
 	ld a, d
 	and a
-	jr nz, .noBlackOut
+	jr nz, .removeDeadMons
+	farjp NuzlockeGameOver ; Pokémon Reverse: all dead, game over
+.removeDeadMons
+	callfar NuzlockeRemoveDeadMons ; Pokémon Reverse: fainted Pokémon are dead
+	jr .noBlackOut
 	call EnableAutoTextBoxDrawing
 	ld a, TEXT_BLACKED_OUT
 	ldh [hTextID], a

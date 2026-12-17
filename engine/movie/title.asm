@@ -60,7 +60,7 @@ DisplayTitleScreen:
 	ld a, BANK(PokemonLogoGraphics)
 	call FarCopyData2          ; second chunk
 	ld hl, Version_GFX
-	ld de, vChars2 tile $60 + (10 tiles - (Version_GFXEnd - Version_GFX) * 2) / 2
+	ld de, vChars2 tile $60 + (12 tiles - (Version_GFXEnd - Version_GFX) * 2) / 2
 	ld bc, Version_GFXEnd - Version_GFX
 	ld a, BANK(Version_GFX)
 	call FarCopyDataDouble
@@ -94,7 +94,7 @@ DisplayTitleScreen:
 	dec b
 	jr nz, .pokemonLogoLastTileRowLoop
 
-	call DrawPlayerCharacter
+	call ClearSprites ; Pokémon Reverse: no player on the title screen
 
 ; put a pokeball in the player's hand
 	ld hl, wShadowOAMSprite10
@@ -119,18 +119,10 @@ DisplayTitleScreen:
 .tileScreenCopyrightTilesEnd
 
 .next
+	call EnableLCD
+	call LoadTitleStarters
 	call SaveScreenTilesToBuffer2
 	call LoadScreenTilesFromBuffer2
-	call EnableLCD
-
-IF DEF(_RED)
-	ld a, STARTER1 ; which Pokemon to show first on the title screen
-ENDC
-IF DEF(_BLUE)
-	ld a, STARTER2 ; which Pokemon to show first on the title screen
-ENDC
-	ld [wTitleMonSpecies], a
-	call LoadTitleMonSprite
 
 	ld a, HIGH(vBGMap0 + $300)
 	call TitleScreenCopyTileMapToVRAM
@@ -223,18 +215,13 @@ ENDC
 	xor a
 	ld [wUnusedFlag], a
 
-; Keep scrolling in new mons indefinitely until the user performs input.
+; Pokémon Reverse: the three starters stay on screen, nothing scrolls.
+	xor a
+	ldh [hWY], a
 .awaitUserInterruptionLoop
 	ld c, 200
 	call CheckForUserInterruption
-	jr c, .finishedWaiting
-	call TitleScreenScrollInMon
-	ld c, 1
-	call CheckForUserInterruption
-	jr c, .finishedWaiting
-	farcall TitleScreenAnimateBallIfStarterOut
-	call TitleScreenPickNewMon
-	jr .awaitUserInterruptionLoop
+	jr nc, .awaitUserInterruptionLoop
 
 .finishedWaiting
 	ld a, [wTitleMonSpecies]
@@ -344,7 +331,8 @@ DrawPlayerCharacter:
 	ld [hli], a ; tile
 	inc a
 	ld [wPlayerCharacterOAMTile], a
-	inc hl
+	ld a, OAM_PRIO ; Pokémon Reverse: the player stands behind the starters
+	ld [hli], a
 	dec c
 	jr nz, .innerLoop
 	pop de
@@ -360,6 +348,178 @@ ClearBothBGMaps:
 	ld bc, 2 * TILEMAP_AREA
 	ld a, ' '
 	jp FillMemory
+
+; Pokémon Reverse: SALAMÈCHE, BULBIZARRE and CARAPUCE side by side on the
+; title screen. The species below are the ones displayed as those pictures.
+TitleStarters:
+	db CHARIZARD, 1  ; species, left column of its 7x7 picture area
+	db VENUSAUR,  6
+	db BLASTOISE, 11
+	db 0
+
+; Only the used part of each picture is copied to VRAM, one column of tiles
+; at a time, into the tiles that the title screen leaves free.
+TitleStarterTileRanges:
+	db $00, $31 ; first tile, tile after the last one (0 = 256)
+	db $50, $60
+	db $e0, $00
+	db $ff
+
+LoadTitleStarters:
+	xor a
+	ld [wBuffer], a ; next free tile
+	ld a, LOW(TitleStarterTileRanges)
+	ld [wBuffer + 6], a
+	ld a, HIGH(TitleStarterTileRanges)
+	ld [wBuffer + 7], a
+	ld hl, TitleStarters
+.loop
+	ld a, [hli]
+	and a
+	ret z
+	push hl
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
+	ld [wTitleMonSpecies], a
+	call GetMonHeader
+	ld de, vSprites tile $30 ; scratch: the full 7x7 picture
+	call LoadMonFrontSprite ; also leaves it in sSpriteBuffer1
+	pop hl
+	ld a, [hli]
+	push hl
+	ld [wBuffer + 1], a ; left column
+	ld a, [wMonHSpriteDim]
+	ld b, a
+	and $f
+	ld [wBuffer + 2], a ; width
+	ld a, b
+	swap a
+	and $f
+	ld [wBuffer + 3], a ; height
+; first column of the picture inside the 7x7 area: (8 - width) / 2
+	ld a, [wBuffer + 2]
+	ld b, a
+	ld a, 8
+	sub b
+	srl a
+	ld [wBuffer + 4], a
+	xor a
+	ld [wBuffer + 5], a ; column being copied
+.columnLoop
+; source: sSpriteBuffer1 + ((first column + column) * 7 + 7 - height) tiles
+	ld a, [wBuffer + 4]
+	ld b, a
+	ld a, [wBuffer + 5]
+	add b
+	ld b, a
+	add a
+	add a
+	add a
+	sub b ; * 7
+	ld b, a
+	ld a, [wBuffer + 3]
+	ld c, a
+	ld a, 7
+	sub c
+	add b
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, sSpriteBuffer1
+	add hl, de
+	ld d, h
+	ld e, l
+; is there room for this column in the current range?
+	push de
+	ld a, [wBuffer + 6]
+	ld l, a
+	ld a, [wBuffer + 7]
+	ld h, a
+	inc hl
+	ld a, [wBuffer]
+	ld b, a
+	ld a, [hld] ; end of the range
+	sub b
+	ld b, a
+	ld a, [wBuffer + 3]
+	ld c, a
+	ld a, b
+	cp c
+	jr nc, .roomInRange
+	inc hl
+	inc hl
+	ld a, l
+	ld [wBuffer + 6], a
+	ld a, h
+	ld [wBuffer + 7], a
+	ld a, [hl]
+	ld [wBuffer], a
+.roomInRange
+	pop de
+; destination: the tile in VRAM ($00-$7f from vChars2, $80-$ff from vChars1)
+	ld a, [wBuffer]
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld bc, vChars2
+	bit 7, a
+	jr z, .gotBase
+	ld bc, vChars1 - $80 tiles
+.gotBase
+	add hl, bc
+	ld a, [wBuffer + 3]
+	ld c, a
+	ldh a, [hLoadedROMBank]
+	ld b, a
+	call CopyVideoData
+; tile map: this column, from row 17 - height down to row 16
+	ld a, [wBuffer + 3]
+	ld b, a
+	ld a, SCREEN_HEIGHT - 1
+	sub b
+	ld hl, wTileMap
+	ld de, SCREEN_WIDTH
+	and a
+	jr z, .gotRow
+.rowLoop
+	add hl, de
+	dec a
+	jr nz, .rowLoop
+.gotRow
+	ld a, [wBuffer + 1]
+	ld e, a
+	ld a, [wBuffer + 4]
+	add e
+	ld e, a
+	ld a, [wBuffer + 5]
+	add e
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld de, SCREEN_WIDTH
+	ld a, [wBuffer]
+	ld c, b ; height
+.tileLoop
+	ld [hl], a
+	add hl, de
+	inc a
+	dec c
+	jr nz, .tileLoop
+	ld [wBuffer], a
+	ld a, [wBuffer + 5]
+	inc a
+	ld [wBuffer + 5], a
+	ld hl, wBuffer + 2
+	cp [hl]
+	jp nz, .columnLoop
+	pop hl
+	jp .loop
 
 LoadTitleMonSprite:
 	ld [wCurPartySpecies], a
@@ -397,13 +557,13 @@ INCLUDE "data/pokemon/title_mons.asm"
 
 ; prints version text (red, blue)
 PrintGameVersionOnTitleScreen:
-	hlcoord 6, 8
+	hlcoord 4, 8
 	ld de, VersionOnTitleScreenText
 	jp PlaceString
 
 ; these point to special tiles specifically loaded for that purpose and are not usual text
 VersionOnTitleScreenText:
-db $60,$61,$62,$63,$64,$65,$66,$67,$68,$69,"@" ; "Version Rouge" or "Version Bleue"
+db $60,$61,$62,$63,$64,$65,$66,$67,$68,$69,$6a,$6b,"@" ; "VERSION REVERSE" (Pokémon Reverse)
 
 DebugNewGamePlayerName:
 	db "NINTEN@"

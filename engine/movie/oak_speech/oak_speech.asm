@@ -49,13 +49,7 @@ OakSpeech:
 	call ClearScreen
 	call LoadTextBoxTilePatterns
 	call PrepareOakSpeech
-	predef InitPlayerData2
-	ld hl, wNumBoxItems
-	ld a, POTION
-	ld [wCurItem], a
-	ld a, 1
-	ld [wItemQuantity], a
-	call AddItemToInventory
+	predef InitPlayerData2 ; Pokémon Reverse: no Potion in the PC
 	ld a, [wDefaultMap]
 	ld [wDestinationMap], a
 	call PrepareForSpecialWarp

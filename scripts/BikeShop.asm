@@ -11,29 +11,81 @@ BikeShopClerkText:
 	text_asm
 	CheckEvent EVENT_GOT_BICYCLE
 	jr z, .dontHaveBike
+; swap the bicycle and the skateboard
+	ld b, BICYCLE
+	call IsItemInBag
+	ld hl, BikeShopClerkSwapBicycleText
+	jr nz, .gotSwapText
+	ld hl, BikeShopClerkSwapSkateboardText
+.gotSwapText
+	call PrintText
+	call YesNoChoice
+	ld a, [wCurrentMenuItem]
+	and a
+	jr nz, .noSwap
+	ld b, BICYCLE
+	call IsItemInBag
+	lb de, BICYCLE, SKATEBOARD ; d = item to take back, e = item to give
+	jr nz, .swap
+	lb de, SKATEBOARD, BICYCLE
+.swap
+	ld a, d
+	ldh [hItemToRemoveID], a
+	push de
+	farcall RemoveItemByID
+	pop de
+	ld b, e
+	call BikeShopGiveVehicle
+	ld hl, BikeShopSwappedText
+	call PrintText
+	jp .Done
+.noSwap
 	ld hl, BikeShopClerkHowDoYouLikeYourBicycleText
 	call PrintText
 	jp .Done
 .dontHaveBike
 	ld b, BIKE_VOUCHER
 	call IsItemInBag
-	jr z, .dontHaveVoucher
+	jp z, .dontHaveVoucher
 	ld hl, BikeShopClerkOhThatsAVoucherText
 	call PrintText
-	lb bc, BICYCLE, 1
-	call GiveItem
+	ld hl, BikeShopClerkWhichOneText
+	call PrintText
+	call SaveScreenTilesToBuffer1
+	ld a, BIKE_SKATE_MENU
+	ld [wTwoOptionMenuID], a
+	hlcoord 12, 7
+	lb bc, 8, 13
+	ld a, TWO_OPTION_MENU
+	ld [wTextBoxID], a
+	call DisplayTextBoxID
+	call LoadScreenTilesFromBuffer1
+	ld b, BICYCLE
+	ld a, [wCurrentMenuItem]
+	and a
+	jr z, .gotChoice
+	ld b, SKATEBOARD
+.gotChoice
+	ld a, b
+	ld [wCurItem], a
+	call BikeShopGiveVehicle
 	jr nc, .BagFull
 	ld a, BIKE_VOUCHER
 	ldh [hItemToRemoveID], a
 	farcall RemoveItemByID
 	SetEvent EVENT_GOT_BICYCLE
 	ld hl, BikeShopExchangedVoucherText
+	ld a, [wCurItem]
+	cp SKATEBOARD
+	jr nz, .printExchanged
+	ld hl, BikeShopExchangedVoucherForSkateboardText
+.printExchanged
 	call PrintText
-	jr .Done
+	jp .Done
 .BagFull
 	ld hl, BikeShopBagFullText
 	call PrintText
-	jr .Done
+	jp .Done
 .dontHaveVoucher
 	ld hl, BikeShopClerkWelcomeText
 	call PrintText
@@ -145,4 +197,45 @@ BikeShopYoungsterText:
 
 .CoolBikeText:
 	text_far _BikeShopYoungsterCoolBikeText
+	text_end
+
+; give item b (bicycle or skateboard) and remember which one the player has
+; carry set if it was given
+BikeShopGiveVehicle:
+	ld a, b
+	push af
+	ld c, 1
+	call GiveItem
+	pop bc
+	ret nc
+	ld a, b
+	cp SKATEBOARD
+	ld a, 0
+	jr nz, .setVehicle
+	inc a
+.setVehicle
+	ld [wPlayerOnSkateboard], a
+	scf
+	ret
+
+BikeShopClerkSwapBicycleText:
+	text_far _BikeShopClerkSwapBicycleText
+	text_end
+
+BikeShopClerkSwapSkateboardText:
+	text_far _BikeShopClerkSwapSkateboardText
+	text_end
+
+BikeShopSwappedText:
+	text_far _BikeShopSwappedText
+	sound_get_key_item
+	text_end
+
+BikeShopClerkWhichOneText:
+	text_far _BikeShopClerkWhichOneText
+	text_end
+
+BikeShopExchangedVoucherForSkateboardText:
+	text_far _BikeShopExchangedVoucherForSkateboardText
+	sound_get_key_item
 	text_end
