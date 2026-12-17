@@ -94,7 +94,7 @@ DisplayTitleScreen:
 	dec b
 	jr nz, .pokemonLogoLastTileRowLoop
 
-	call DrawPlayerCharacter
+	call ClearSprites ; Pokémon Reverse: no player on the title screen
 
 ; put a pokeball in the player's hand
 	ld hl, wShadowOAMSprite10
@@ -352,9 +352,9 @@ ClearBothBGMaps:
 ; Pokémon Reverse: SALAMÈCHE, BULBIZARRE and CARAPUCE side by side on the
 ; title screen. The species below are the ones displayed as those pictures.
 TitleStarters:
-	db CHARIZARD, 0  ; species, left column of its 7x7 picture area
+	db CHARIZARD, 1  ; species, left column of its 7x7 picture area
 	db VENUSAUR,  6
-	db BLASTOISE, 12
+	db BLASTOISE, 11
 	db 0
 
 ; Only the used part of each picture is copied to VRAM, one column of tiles
