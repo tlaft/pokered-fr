@@ -1849,7 +1849,11 @@ wDestinationWarpID:: db
 wNumBagItems:: db
 ; item, quantity
 wBagItems:: ds BAG_ITEM_CAPACITY * 2 + 1
-	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1)
+; Pokémon Reverse: item used with SELECT on the map (0 = none)
+wRegisteredItem:: db
+; set when SELECT asks the start menu code to use wRegisteredItem
+wUseRegisteredItem:: db
+	ds 128 - 1 - (BAG_ITEM_CAPACITY * 2 + 1) - 2
 
 ; number of signs in the current map (up to MAX_BG_EVENTS)
 wNumSigns:: db

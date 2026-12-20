@@ -76,10 +76,20 @@ OverworldLoopLessDelay::
 	bit B_PAD_START, a
 	jr z, .startButtonNotPressed
 ; if START is pressed
+.openStartMenu
 	xor a ; TEXT_START_MENU
 	ldh [hTextID], a
 	jp .displayDialogue
 .startButtonNotPressed
+; Pokémon Reverse: SELECT uses the registered item
+	bit B_PAD_SELECT, a
+	jr z, .selectButtonNotPressed
+	ld a, [wRegisteredItem]
+	ld [wUseRegisteredItem], a
+	and a
+	jr nz, .openStartMenu
+.selectButtonNotPressed
+	ldh a, [hJoyPressed]
 	bit B_PAD_A, a
 	jp z, .checkIfDownButtonIsPressed
 ; if A is pressed
