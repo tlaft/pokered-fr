@@ -60,7 +60,7 @@ ItemUsePtrTable:
 	dw UnusableItem      ; DOME_FOSSIL
 	dw UnusableItem      ; HELIX_FOSSIL
 	dw UnusableItem      ; SECRET_KEY
-	dw UnusableItem      ; ITEM_2C
+	dw ItemUseSkateboard ; SKATEBOARD
 	dw UnusableItem      ; BIKE_VOUCHER
 	dw ItemUseXAccuracy  ; X_ACCURACY
 	dw ItemUseEvoStone   ; LEAF_STONE
@@ -631,7 +631,14 @@ ItemUseTownMap:
 	jp nz, ItemUseNotTime
 	farjp DisplayTownMap
 
+ItemUseSkateboard:
+	ld a, 1
+	jr ItemUseBicycleOrSkateboard
+
 ItemUseBicycle:
+	xor a
+ItemUseBicycleOrSkateboard:
+	ld b, a
 	ld a, [wIsInBattle]
 	and a
 	jp nz, ItemUseNotTime
@@ -647,10 +654,18 @@ ItemUseBicycle:
 	ld [wWalkBikeSurfState], a ; change player state to walking
 	call PlayDefaultMusic ; play walking music
 	ld hl, GotOffBicycleText
+	ld a, [wPlayerOnSkateboard]
+	and a
+	jr z, .printText
+	ld hl, GotOffSkateboardText
 	jr .printText
 .tryToGetOnBike
+	push bc
 	call IsBikeRidingAllowed
+	pop bc
 	jp nc, NoCyclingAllowedHere
+	ld a, b
+	ld [wPlayerOnSkateboard], a
 	call ItemUseReloadOverworldData
 	xor a ; no keys pressed
 	ldh [hJoyHeld], a ; current joypad state
@@ -2362,6 +2377,12 @@ GotOffBicycleText:
 	text_far _GotOffBicycleText1
 	text_low
 	text_far _GotOffBicycleText2
+	text_end
+
+GotOffSkateboardText:
+	text_far _GotOffBicycleText1
+	text_low
+	text_far _GotOffSkateboardText
 	text_end
 
 ; restores bonus PP (from PP Ups) when healing at a pokemon center
