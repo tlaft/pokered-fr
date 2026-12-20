@@ -79,7 +79,6 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 - Pokémon de la démo Space World.
 - Combats contre deux dresseurs à la suite (alternative aux vrais combats
   en double, jugés trop lourds).
-- Fermer la PR #32 (`xp-inversee`), abandonnée mais encore ouverte.
 
 ## Pas encore testé dans l'émulateur
 - Choix du starter chez Chen, équipes de la 2e Ligue, starters offerts.
@@ -89,5 +88,7 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   qui ne connaît pas l'attaque (Surf testé et OK).
 
 ## Abandonné
+- PR #32 `xp-inversee` (XP selon le stade inversé) : fermée le 20/12/2026,
+  retirée de `buildall.sh` (patch identique sans elle).
 - Pikachu Surfeur et le mini-jeu de plateforme (branche `pixou-aventure`,
   PR #36 fermée).

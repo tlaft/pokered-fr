@@ -43,7 +43,7 @@ deux.
 | [#34](https://github.com/tlaft/pokered-fr/pull/34) | Le colis de Chen contenait les chaussures de course |
 | [#33](https://github.com/tlaft/pokered-fr/pull/33) | Objet associé à SELECT |
 | [#35](https://github.com/tlaft/pokered-fr/pull/35) | Mode Reverse : seule l'apparence s'inverse (remplace #1, #12, #18, #32) |
-| [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé (retiré par #35) |
+| [#32](https://github.com/tlaft/pokered-fr/pull/32) | Mode Reverse : l'XP rapportée suit le stade inversé (retiré par #35, fermée) |
 | [#31](https://github.com/tlaft/pokered-fr/pull/31) | Jessie, James et Miaouss aux endroits de Pokémon Jaune |
 | [#30](https://github.com/tlaft/pokered-fr/pull/30) | Sac : 50 places au lieu de 20 |
 | [#29](https://github.com/tlaft/pokered-fr/pull/29) | Céladopole : Claude chez les concepteurs, annonce de la 2e Ligue |
