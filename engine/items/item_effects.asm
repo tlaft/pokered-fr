@@ -1958,6 +1958,7 @@ RodResponse:
 	ld [wCurEnemyLevel], a
 	ld a, c ; species
 	ld [wCurOpponent], a
+	farcall ReverseFishingLevelBoost ; Pokémon Reverse
 
 .next
 	ld hl, wWalkBikeSurfState

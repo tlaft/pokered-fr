@@ -165,3 +165,135 @@ ClampEnemyMonHP::
 	ld a, [hl]
 	ld [de], a
 	ret
+
+; Wild Pokémon levels follow the player's strongest Pokémon, like trainers:
+; if the strongest Pokémon of the list (grass, water or fishing rod) is below
+; it, every Pokémon of the list goes up by the difference. Random City keeps
+; its own levels, and so do the Pokémon met in a fixed place (Snorlax, Mew...).
+
+; de points into wGrassMons or wWaterMons (TryDoWildEncounter)
+ReverseWildEncounterLevelBoost::
+	call ReverseIsRandomMap
+	ret z
+	ld hl, wWaterMons
+	ld a, e
+	sub l
+	ld a, d
+	sbc h
+	jr nc, .gotTable
+	ld hl, wGrassMons
+.gotTable
+	ld e, 0
+	ld b, NUM_WILDMONS
+.loop
+	ld a, [hli]
+	inc hl ; skip the species
+	cp e
+	jr c, .notHigher
+	ld e, a
+.notHigher
+	dec b
+	jr nz, .loop
+	jr ReverseApplyWildLevelBoost
+
+; called by RodResponse when a Pokémon bites
+ReverseFishingLevelBoost::
+	call ReverseIsRandomMap
+	ret z
+	ld a, [wCurItem]
+	ld e, 5 ; the Old Rod's MAGIKARP
+	cp OLD_ROD
+	jr z, ReverseApplyWildLevelBoost
+	ld e, 10 ; GoodRodMons
+	cp GOOD_ROD
+	jr z, ReverseApplyWildLevelBoost
+; Super Rod: highest level of this map's fishing group
+	ld hl, SuperRodData
+.findMap
+	call .readByte
+	cp -1
+	ret z
+	ld b, a
+	call .readByte
+	ld c, a
+	call .readByte
+	ld d, a
+	ld a, [wCurMap]
+	cp b
+	jr nz, .findMap
+	ld h, d
+	ld l, c
+	call .readByte
+	ld b, a ; how many Pokémon in the group
+	ld e, 0
+.groupLoop
+	call .readByte
+	inc hl ; skip the species
+	cp e
+	jr c, .groupNotHigher
+	ld e, a
+.groupNotHigher
+	dec b
+	jr nz, .groupLoop
+	jr ReverseApplyWildLevelBoost
+
+; a = byte at hl in the Super Rod data's bank; hl goes to the next byte
+.readByte
+	push bc
+	push de
+	push hl
+	ld de, hMultiplier ; a free byte here
+	ld bc, 1
+	ld a, BANK(SuperRodData)
+	call FarCopyData
+	pop hl
+	inc hl
+	pop de
+	pop bc
+	ldh a, [hMultiplier]
+	ret
+
+; e = highest level of the list; raises [wCurEnemyLevel]
+ReverseApplyWildLevelBoost:
+	call ReverseGetPlayerMaxLevel
+	sub e
+	ret c
+	ret z
+	ld b, a
+	ld a, [wCurEnemyLevel]
+	add b
+	cp MAX_LEVEL + 1
+	jr c, .gotLevel
+	ld a, MAX_LEVEL
+.gotLevel
+	ld [wCurEnemyLevel], a
+	ret
+
+; z if the player is in Random City
+ReverseIsRandomMap:
+	ld a, [wCurMap]
+	cp RANDOM_CITY
+	ret z
+	cp RANDOM_CAVE
+	ret
+
+; a = highest level of the player's party
+ReverseGetPlayerMaxLevel:
+	ld hl, wPartyMon1Level
+	ld a, [wPartyCount]
+	ld c, a
+	ld d, 0
+.loop
+	ld a, [hl]
+	cp d
+	jr c, .notHigher
+	ld d, a
+.notHigher
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	dec c
+	jr nz, .loop
+	ld a, d
+	ret
