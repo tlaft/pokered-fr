@@ -169,11 +169,19 @@ ClampEnemyMonHP::
 ; Wild Pokémon levels follow the player's strongest Pokémon, like trainers:
 ; if the strongest Pokémon of the list (grass, water or fishing rod) is below
 ; it, every Pokémon of the list goes up by the difference. Random City keeps
-; its own levels, and so do the Pokémon met in a fixed place (Snorlax, Mew...).
+; its own levels, and so does Route 1 (to train), and so do the Pokémon met in
+; a fixed place (Snorlax, Mew...).
+; Repel: it blocks every wild Pokémon whose level isn't above the level of
+; the player's strongest Pokémon.
 
 ; de points into wGrassMons or wWaterMons (TryDoWildEncounter)
 ReverseWildEncounterLevelBoost::
-	call ReverseIsRandomMap
+	push de
+	call ReverseGetPlayerMaxLevel
+	inc a
+	ldh [hMultiplier], a ; for the Repel check in TryDoWildEncounter
+	pop de
+	call ReverseIsUnscaledMap
 	ret z
 	ld hl, wWaterMons
 	ld a, e
@@ -198,7 +206,7 @@ ReverseWildEncounterLevelBoost::
 
 ; called by RodResponse when a Pokémon bites
 ReverseFishingLevelBoost::
-	call ReverseIsRandomMap
+	call ReverseIsUnscaledMap
 	ret z
 	ld a, [wCurItem]
 	ld e, 5 ; the Old Rod's MAGIKARP
@@ -269,9 +277,11 @@ ReverseApplyWildLevelBoost:
 	ld [wCurEnemyLevel], a
 	ret
 
-; z if the player is in Random City
-ReverseIsRandomMap:
+; z if the wild Pokémon of this map keep their levels
+ReverseIsUnscaledMap:
 	ld a, [wCurMap]
+	cp ROUTE_1
+	ret z
 	cp RANDOM_CITY
 	ret z
 	cp RANDOM_CAVE
