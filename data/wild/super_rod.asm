@@ -2,6 +2,8 @@
 SuperRodData:
 	; map, fishing group
 	dbw PALLET_TOWN,         .Group1
+	dbw RANDOM_CITY,         wWaterRate ; random (count = wWaterRate)
+	dbw RANDOM_CAVE,         wWaterRate
 	dbw VIRIDIAN_CITY,       .Group1
 	dbw CERULEAN_CITY,       .Group3
 	dbw VERMILION_CITY,      .Group4

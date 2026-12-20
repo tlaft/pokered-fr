@@ -14,6 +14,17 @@ ReadTrainer:
 	dec a
 	ld [hl], a
 
+; Pokémon Reverse: random teams in RANDOM CITY
+	ld a, [wCurMap]
+	cp RANDOM_CITY
+	jr z, .randomCity
+	cp RANDOM_CAVE
+	jr nz, .notRandomCity
+.randomCity
+	farcall RandomCityTrainerParty
+	jp .FinishUp
+.notRandomCity
+
 ; after the first Hall of Fame, the Elite Four, the Champion and the gym
 ; leaders pick a random team of level 100 Pokémon in their first stage
 	ld a, [wNumHoFTeams]
