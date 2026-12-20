@@ -503,6 +503,7 @@ ItemUseBall:
 	ld [hld], a
 	pop af
 	ld [hl], a
+	farcall ClampEnemyMonHP ; Pokémon Reverse: back to normal stats
 	ld a, [wEnemyMonSpecies]
 	ld [wCapturedMonSpecies], a
 	ld [wCurPartySpecies], a
