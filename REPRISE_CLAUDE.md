@@ -98,6 +98,9 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   Depuis #40, les niveaux du tableau sont des niveaux de base que le jeu
   remonte selon l'équipe (sauf Route 1 et Random City).
 - Niveaux des dresseurs +10 ou 20 % (proposé, pas demandé pour l'instant).
+- Décidé (20/12) : les Pokémon placés à un endroit fixe (Ronflex, oiseaux
+  légendaires, Mewtwo, Mew) gardent leur niveau. Ne plus le proposer.
+  TLAFT remaniera lui-même les Pokémon sauvages.
 - Faire évoluer les Pokémon des dresseurs et des sauvages dont le niveau
   monte (TLAFT : « on verra après »).
 - Attaques choisies à la main pour les champions d'arène.
