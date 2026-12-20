@@ -1826,6 +1826,7 @@ DrawPlayerHUDAndHPBar:
 	hlcoord 10, 7
 	call CenterMonName
 	call PlaceString
+	callfar PrintEXPBar
 	ld hl, wBattleMonSpecies
 	ld de, wLoadedMon
 	ld bc, wBattleMonDVs - wBattleMonSpecies
@@ -1881,6 +1882,29 @@ DrawEnemyHUDAndHPBar:
 	lb bc, 4, 12
 	call ClearScreenArea
 	callfar PlaceEnemyHUDTiles
+; wild Pokémon already caught: Poké Ball icon next to its level
+	ld a, [wIsInBattle]
+	dec a ; wild battle?
+	jr nz, .notOwned
+	ld a, [wPokedexNum]
+	push af
+	ld a, [wEnemyMonSpecies2]
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	pop af
+	ld [wPokedexNum], a
+	ld b, FLAG_TEST
+	ld hl, wPokedexOwned
+	predef FlagActionPredef
+	ld a, c
+	and a
+	jr z, .notOwned
+	hlcoord 1, 1
+	ld [hl], $72 ; Poké Ball icon (gfx/font/font_battle_extra.png)
+.notOwned
 	ld de, wEnemyMonNick
 	hlcoord 1, 0
 	call CenterMonName
@@ -2240,6 +2264,12 @@ DisplayBagMenu:
 
 UseBagItem:
 	; either use an item from the bag or use a safari zone item
+	call CheckBattleItemAllowed
+	jr nc, .itemAllowed
+	ld hl, ItemsCantBeUsedHereText
+	call PrintText
+	jp DisplayBattleMenu
+.itemAllowed
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -2298,6 +2328,26 @@ UseBagItem:
 ItemsCantBeUsedHereText:
 	text_far _ItemsCantBeUsedHereText
 	text_end
+
+; Pokémon Reverse: no items in battle, except Poké Balls against wild
+; Pokémon (the old man's tutorial and the Safari Zone work as usual).
+; Sets carry if the item is forbidden.
+CheckBattleItemAllowed:
+	ld a, [wBattleType]
+	and a ; BATTLE_TYPE_NORMAL
+	jr nz, .allowed
+	ld a, [wIsInBattle]
+	cp 2 ; trainer battle?
+	jr z, .forbidden
+	ld a, [wCurItem]
+	cp POKE_BALL + 1 ; Master, Ultra, Great or Poké Ball?
+	jr c, .allowed
+.forbidden
+	scf
+	ret
+.allowed
+	and a
+	ret
 
 PartyMenuOrRockOrRun:
 	dec a ; was Run selected?
