@@ -30,6 +30,7 @@ OaksLab_ScriptPointers:
 	dw_const OaksLabOakGivesPokedexScript,           SCRIPT_OAKSLAB_OAK_GIVES_POKEDEX
 	dw_const OaksLabRivalLeavesWithPokedexScript,    SCRIPT_OAKSLAB_RIVAL_LEAVES_WITH_POKEDEX
 	dw_const OaksLabNoopScript,                      SCRIPT_OAKSLAB_NOOP
+	dw_const OaksLabOakEndBattleScript,              SCRIPT_OAKSLAB_OAK_END_BATTLE
 
 OaksLabDefaultScript:
 	CheckEvent EVENT_OAK_APPEARED_IN_PALLET
@@ -651,6 +652,17 @@ OaksLabRivalLeavesWithPokedexScript:
 OaksLabNoopScript:
 	ret
 
+OaksLabOakEndBattleScript:
+; after the battle against Prof. Oak (engine/events/prof_oak_battle.asm)
+	ld hl, wStatusFlags3
+	res BIT_TALKED_TO_TRAINER, [hl]
+	res BIT_PRINT_END_BATTLE_TEXT, [hl]
+	xor a
+	ld [wJoyIgnore], a
+	ld a, SCRIPT_OAKSLAB_NOOP
+	ld [wOaksLabCurScript], a
+	ret
+
 OaksLabScript_RemoveParcel:
 	ld hl, wBagItems
 	ld bc, 0
@@ -975,6 +987,15 @@ OaksLabOak1Text:
 	CheckEvent EVENT_GOT_POKEDEX
 	jr z, .check_for_poke_balls
 .already_got_poke_balls
+	ld a, [wNumHoFTeams]
+	and a
+	jr z, .dex_rating
+	farcall ProfOakBattle ; after the Hall of Fame, Oak can be fought
+	jr nc, .dex_rating
+	ld a, SCRIPT_OAKSLAB_OAK_END_BATTLE
+	ld [wOaksLabCurScript], a
+	jp .done
+.dex_rating
 	ld hl, .HowIsYourPokedexComingText
 	call PrintText
 	ld a, $1

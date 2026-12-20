@@ -386,3 +386,36 @@ _OaksLabScientistText::
 	cont "...ta daaa!..."
 	cont "ASSISTANT!"
 	done
+
+_OaksLabOakChallengeText::
+	text "CHEN: Tu es le"
+	line "nouveau MAITRE de"
+	cont "la LIGUE!"
+
+	para "Moi aussi, j'étais"
+	line "un sacré dresseur"
+	cont "dans ma jeunesse."
+
+	para "Ça te dirait"
+	line "d'affronter le"
+	cont "vieux PROF. CHEN?"
+	done
+
+_OaksLabOakAcceptedText::
+	text "CHEN: Parfait!"
+	line "Montre-moi ce que"
+	cont "tu vaux!"
+	done
+
+_OaksLabOakDefeatedText::
+	text "Ouah!"
+	line "Formidable! Tu es"
+	cont "le meilleur!"
+	prompt
+
+_OaksLabOakWonText::
+	text "Hé hé!"
+	line "Le vieux CHEN a"
+	cont "encore du"
+	cont "répondant!"
+	prompt
