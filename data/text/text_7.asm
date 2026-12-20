@@ -26,6 +26,10 @@ _GotOffBicycleText2::
 	text "."
 	prompt
 
+_GotOffSkateboardText::
+	text "le SKATEBOARD."
+	prompt
+
 _ThrewAwayItemText::
 	text "Adieu,"
 	line "@"
