@@ -51,6 +51,65 @@ CheckPartyForMove:
 .done
 	pop hl
 	pop de
+	ret nc
+	; fallthrough
+
+; Pokémon Reverse: HMs like in Let's Go. If nobody knows the move but the
+; player has obtained its HM, a party Pokémon that can learn it is enough.
+; sets carry if there is none; otherwise like CheckPartyForMove
+CheckPartyForObtainedHM:
+	push de
+	ld a, [wSearchedMove]
+	cp CUT
+	jr nz, .notCut
+	CheckEvent EVENT_GOT_HM01
+	jr .gotEvent
+.notCut
+	cp SURF
+	jr nz, .notSurf
+	CheckEvent EVENT_GOT_HM03
+	jr .gotEvent
+.notSurf
+	cp STRENGTH
+	jr nz, .none
+	CheckEvent EVENT_GOT_HM04
+.gotEvent
+	jr z, .none
+	ld e, 0 ; party slot being checked
+.loop
+	ld a, [wPartyCount]
+	cp e
+	jr z, .none
+	ld hl, wPartySpecies
+	ld c, e
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	ld [wCurPartySpecies], a
+	ld a, [wSearchedMove]
+	ld [wMoveNum], a
+	push de
+	predef CanLearnTM
+	pop de
+	ld a, c
+	and a
+	jr nz, .found
+	inc e
+	jr .loop
+.found
+	ld hl, wPartyMon1Nick
+	ld a, e
+	ld bc, wPartyMon2Nick - wPartyMon1Nick
+	call AddNTimes
+	ld de, wNameBuffer
+	ld bc, NAME_LENGTH
+	call CopyData
+	pop de
+	and a ; clear carry
+	ret
+.none
+	pop de
+	scf
 	ret
 
 BoulderTextScript::
