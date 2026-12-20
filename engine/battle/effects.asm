@@ -1320,8 +1320,7 @@ DisableEffect:
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	pop hl ; wEnemyMonMoves
-	jr nz, .playerTurnNotLinkBattle
-; player's turn, Link Battle
+; Pokémon Reverse: the enemy uses PP, so always pick a move with PP left
 	push hl
 	ld hl, wEnemyMonPP
 .enemyTurn
