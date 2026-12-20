@@ -283,8 +283,9 @@ _OaksLabRivalIPickedTheWrongPokemonText::
 	prompt
 
 _OaksLabRivalAmIGreatOrWhatText::
-	text "<RIVAL>: Yeah! Je"
-	line "suis fort, hein?"
+	text "Yeah!"
+	line "Je suis fort,"
+	cont "hein?"
 	prompt
 
 _OaksLabRivalSmellYouLaterText::
