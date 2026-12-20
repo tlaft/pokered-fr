@@ -366,3 +366,6 @@ INCLUDE "engine/items/tm_prices.asm"
 SECTION "Gym Leader Rematch", ROMX
 
 INCLUDE "engine/events/gym_rematch.asm"
+SECTION "Prof Oak Battle", ROMX
+
+INCLUDE "engine/events/prof_oak_battle.asm"
