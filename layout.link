@@ -6,9 +6,7 @@ ROM0
 	org $0008
 	"rst8" ; also uses the space of rst10
 	org $0018
-	"rst18"
-	org $0020
-	"rst20"
+	"rst18" ; also uses the space of rst20
 	org $0028
 	"rst28"
 	org $0030

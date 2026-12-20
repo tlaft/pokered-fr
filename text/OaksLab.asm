@@ -107,10 +107,23 @@ _OaksLabOak1DeliverParcelText::
 _OaksLabOak1ParcelThanksText::
 	text_start
 
-	para "Ah! C'est la"
-	line "# BALL que"
-	cont "j'ai commandée!"
-	cont "Merci!"
+	para "Ah! C'est pile"
+	line "poil ce que"
+	cont "j'avais commandé!"
+
+	para "Des CHAUSSURES de"
+	line "course! Elles"
+	cont "sont pour toi!"
+
+	para "<PLAYER> reçoit"
+	line "les CHAUSSURES!@"
+	sound_get_key_item
+	text_promptbutton
+	text_start
+
+	para "Maintenant, tu"
+	line "peux courir en"
+	cont "gardant B appuyé!"
 	done
 
 _OaksLabOak1PokemonAroundTheWorldText::
