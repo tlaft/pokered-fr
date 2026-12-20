@@ -1,0 +1,93 @@
+# Reprendre Pokémon Reverse avec Claude
+
+Ce fichier sert de mémoire pour reprendre le projet dans une nouvelle
+conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
+
+## Le projet
+- ROM hack « Pokémon Reverse » de TLAFT, basé sur la décompilation
+  française de Rouge/Bleu : https://github.com/tlaft/pokered-fr
+- Chaque modification a sa branche et sa demande de fusion (PR) sur GitHub.
+- La branche `recap` contient `POKEMON_REVERSE.md` (description complète
+  et historique), ce fichier et le dossier `outils/`.
+
+## Versions
+- **v1** : figée le 10/12/2026. Branches `stable-v1` et `stable-v1-test`.
+  On n'y touche plus.
+- **BETA** : v1 + les nouveautés. Contenu actuel en plus de la v1 :
+  - #37 `cs-automatiques` : CS comme dans Let's Go (CS obtenue une fois +
+    badge + Pokémon compatible ; menu et devant l'arbre, l'eau, le rocher) ;
+  - #38 `titre-starters` : écran titre avec Carapuce, Bulbizarre, Salamèche
+    côte à côte, centrés, sans le joueur, sans défilement.
+- On ne livre plus que le patch BETA (plus de « BETA TEST »).
+
+## Règles de travail avec TLAFT
+- Réponses en français. TLAFT parle souvent en vocal : réponses courtes,
+  faciles à lire à voix haute.
+- **Livrer uniquement des patchs IPS**, jamais de ROM :
+  « Pokemon Reverse BETA (Bleu).ips » (et Rouge si besoin).
+- Toujours donner le lien https://www.marcrobledo.com/RomPatcher.js/ et :
+  « Choisis ta ROM d'origine, puis le patch de la même couleur, et clique
+  sur « Apply patch » ».
+- TLAFT aime les petites captures d'écran du résultat.
+- Une question, « regarde », « juste dis-moi si c'est possible »,
+  « ne le fais pas » : répondre **sans rien modifier**.
+- « go », « fais », « je veux », « oui », « tu peux / tu pourrais [faire X] » :
+  implémenter (sauf s'il dit ensuite de ne pas le faire).
+- Pour un changement visuel important : envoyer des images d'abord et le
+  laisser choisir.
+- Noter chaque modification dans l'historique : la PR sur GitHub **et**
+  `POKEMON_REVERSE.md` (branche `recap`).
+- Ne pas ajouter de personnages Pokémon dans du contenu entièrement nouveau
+  (mini-jeux, etc.) : le mini-jeu de plateforme a été abandonné pour ça.
+
+## Construire les patchs
+1. Outils : RGBDS 1.0, Python 3, PyBoy pour tester.
+2. Les ROM de base (`pokered.gbc`, `pokeblue.gbc`) se construisent depuis
+   `master` : `make RGBDS=<chemin rgbds>/ pokered.gbc pokeblue.gbc`.
+3. `outils/buildall.sh` fusionne dans l'ordre toutes les branches de la
+   liste `BR` dans `origin/master` (branche `build-normal`), corrige les
+   conflits avec `outils/resoudre_conflits.py`, compile, puis crée les IPS
+   avec `outils/make_ips.py`. Adapter les chemins `B` (ROM de base) et
+   `O` (dossier de sortie) au début du script.
+4. Nouvelle modification : créer une branche depuis `build-normal`, la
+   pousser, ouvrir une PR, puis l'ajouter à la fin de `BR`.
+
+## Pièges techniques connus
+- La banque « home » est pleine. Place libre utilisée : rst $18/$20
+  (PlayerIsRunning) et « High Home » $00BE-$00FF (environ 10 octets libres).
+  rst $28/$30 sont encore libres.
+- Toutes les banques audio sont pleines : pas de musiques de Jaune.
+- `farcall` écrase a, bc et hl : renvoyer les résultats par la RAM.
+- `FarCopyData` utilise wBuffer, partagé avec wEvoOldSpecies.
+- RAM sauvegardée libre : environ 20 octets dans le bloc de 128 octets
+  après wDestinationWarpID.
+- Événements libres : $918-$9B0 ($980-$983 pris par Jessie et James).
+  Trouver un numéro d'événement :
+  `printf 'PRINTLN EVENT_X\n' > ev.asm; rgbasm -P includes.asm -o /dev/null ev.asm`
+- Apparence inversée : les espèces affichées sont échangées (ex. l'espèce
+  VENUSAUR s'affiche en Bulbizarre). Voir `data/pokemon/reverse_display.asm`.
+- Écran titre : les tuiles libres sont $00-$30, $50-$5F et $E0-$FF.
+- Après `buildall.sh`, le dépôt de travail est sur `build-normal` :
+  revenir sur la bonne branche avant de modifier (erreur déjà commise).
+- PyBoy : faire `tick(2, True)` avant une capture, sinon l'écran est noir.
+
+## Idées en attente
+- Pokémon sauvages qui « débordent » d'une route à l'autre (TLAFT fait les
+  listes à la main ; tableau « Pokémon sauvages – Pokémon Reverse »).
+- Attaques choisies à la main pour les champions d'arène.
+- Taux de capture selon le stade d'évolution.
+- Pokémon de la démo Space World.
+- Combats contre deux dresseurs à la suite (alternative aux vrais combats
+  en double, jugés trop lourds).
+- Fermer la PR #32 (`xp-inversee`), abandonnée mais encore ouverte.
+
+## Pas encore testé dans l'émulateur
+- Choix du starter chez Chen, équipes de la 2e Ligue, starters offerts.
+- Pikachu qui suit en mode Reverse, icônes et fiches du Pokédex.
+- SELECT avec les cannes, la Corde Sortie et la Poké Flûte.
+- Coupe et Force devant un arbre ou un rocher avec un Pokémon compatible
+  qui ne connaît pas l'attaque (Surf testé et OK).
+
+## Abandonné
+- Pikachu Surfeur et le mini-jeu de plateforme (branche `pixou-aventure`,
+  PR #36 fermée).
