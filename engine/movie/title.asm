@@ -349,12 +349,12 @@ ClearBothBGMaps:
 	ld a, ' '
 	jp FillMemory
 
-; Pokémon Reverse: SALAMÈCHE, BULBIZARRE and CARAPUCE side by side on the
+; Pokémon Reverse: CARAPUCE, BULBIZARRE and SALAMÈCHE side by side on the
 ; title screen. The species below are the ones displayed as those pictures.
 TitleStarters:
-	db CHARIZARD, 1  ; species, left column of its 7x7 picture area
+	db BLASTOISE, 1  ; species, left column of its 7x7 picture area
 	db VENUSAUR,  6
-	db BLASTOISE, 11
+	db CHARIZARD, 11
 	db 0
 
 ; Only the used part of each picture is copied to VRAM, one column of tiles
@@ -478,10 +478,10 @@ LoadTitleStarters:
 	ldh a, [hLoadedROMBank]
 	ld b, a
 	call CopyVideoData
-; tile map: this column, from row 17 - height down to row 16
+; tile map: this column, from row 15 - height down to row 14
 	ld a, [wBuffer + 3]
 	ld b, a
-	ld a, SCREEN_HEIGHT - 1
+	ld a, SCREEN_HEIGHT - 3 ; bottom row 14: centered between the version and the copyright
 	sub b
 	ld hl, wTileMap
 	ld de, SCREEN_WIDTH
