@@ -1159,12 +1159,12 @@ HandlePlayerBlackOut:
 .notRival1Battle
 	ld b, SET_PAL_BATTLE_BLACK
 	call RunPaletteCommand
-	ld hl, PlayerBlackedOutText2
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
-	jr nz, .noLinkBattle
+	jr z, .linkBattle
+	farjp NuzlockeGameOver ; Pokémon Reverse: all dead, game over
+.linkBattle
 	ld hl, LinkBattleLostText
-.noLinkBattle
 	call PrintText
 	ld a, [wStatusFlags6]
 	res BIT_ALWAYS_ON_BIKE, a
