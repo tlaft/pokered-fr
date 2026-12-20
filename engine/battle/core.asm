@@ -6357,6 +6357,7 @@ LoadEnemyMonData:
 	inc de
 	ld a, [hl]     ; base exp
 	ld [de], a
+	farcall ReverseModeEnemyBaseExp ; Pokémon Reverse
 	ld a, [wEnemyMonSpecies2]
 	ld [wNamedObjectIndex], a
 	call GetMonName
