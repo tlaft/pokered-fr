@@ -69,6 +69,8 @@ GameboyKidSprite::       INCBIN "gfx/sprites/gameboy_kid.2bpp"
 PUSHS
 SECTION "Claude Sprite", ROMX
 ClaudeSprite::           INCBIN "gfx/sprites/claude.2bpp" ; Pokémon Reverse
+JessieSprite::           INCBIN "gfx/sprites/jessie.2bpp" ; from Pokémon Yellow
+JamesSprite::            INCBIN "gfx/sprites/james.2bpp" ; from Pokémon Yellow
 POPS
 FairySprite::            INCBIN "gfx/sprites/fairy.2bpp"
 AgathaSprite::           INCBIN "gfx/sprites/agatha.2bpp"
