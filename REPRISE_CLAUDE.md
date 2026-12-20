@@ -17,7 +17,9 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   - #37 `cs-automatiques` : CS comme dans Let's Go (CS obtenue une fois +
     badge + Pokémon compatible ; menu et devant l'arbre, l'eau, le rocher) ;
   - #38 `titre-starters` : écran titre avec Carapuce, Bulbizarre, Salamèche
-    côte à côte, centrés, sans le joueur, sans défilement.
+    côte à côte, centrés, sans le joueur, sans défilement ;
+  - #39 `difficulte-stats` : adversaires plus forts (gènes max, points de
+    stats cachés, niveau des dresseurs calé sur le meilleur Pokémon du joueur).
 - On ne livre plus que le patch BETA (plus de « BETA TEST »).
 
 ## Règles de travail avec TLAFT
@@ -73,7 +75,12 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 
 ## Idées en attente
 - Pokémon sauvages qui « débordent » d'une route à l'autre (TLAFT fait les
-  listes à la main ; tableau « Pokémon sauvages – Pokémon Reverse »).
+  listes à la main). Tableau en français, à relire quand il dit que c'est
+  prêt, puis à reporter dans `data/wild/` (noms anglais) :
+  https://claude.ai/artifact/2RJa1JawAsHPe8XkVvZocF
+  Fait avec `outils/sauvages_extraire.py` puis `outils/sauvages_tableur.py`.
+  Les listes de Super Canne sont partagées entre plusieurs lieux.
+- Niveaux des dresseurs +10 ou 20 % (proposé, pas demandé pour l'instant).
 - Attaques choisies à la main pour les champions d'arène.
 - Taux de capture selon le stade d'évolution.
 - Pokémon de la démo Space World.

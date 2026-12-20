@@ -6,7 +6,7 @@ s=s.replace('\tcp OPP_CHIEF ; Miyazawa\n\tcp OPP_PROF_OAK\n','\tcp OPP_CHIEF ; M
 open(p,'w').write(s)
 EOF
 git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm fix >/dev/null 2>&1 || true; }
-BR="regression-starters sans-attaques-inutiles regression-toutes attaques-lignee ligue-2 miyazawa-mew ia-difficile courir skateboard confort-difficulte prof-chen mode-reverse logo-reverse combat-pp-reveil bugs-combat sans-objets-dresseurs boutiques-balls phrases-rival nuzlocke casino-500 starters-jaune rival-premier capture-difficile infirmiere-directe parmanie-barriere random-city pikachu-suit celadon-claude sac-plus-grand jessie-james objet-select chaussures reverse-images cs-automatiques titre-starters"
+BR="regression-starters sans-attaques-inutiles regression-toutes attaques-lignee ligue-2 miyazawa-mew ia-difficile courir skateboard confort-difficulte prof-chen mode-reverse logo-reverse combat-pp-reveil bugs-combat sans-objets-dresseurs boutiques-balls phrases-rival nuzlocke casino-500 starters-jaune rival-premier capture-difficile infirmiere-directe parmanie-barriere random-city pikachu-suit celadon-claude sac-plus-grand jessie-james objet-select chaussures reverse-images cs-automatiques titre-starters difficulte-stats"
 B=/home/claude/patchbuild/base O=/home/claude/out T=outils/make_ips.py
 for v in normal; do
   if [ $v = normal ]; then build build-normal $BR; S=" BETA"; else build build-test $BR version-test; S=" BETA TEST"; fi

@@ -50,6 +50,7 @@ deux.
 | [#28](https://github.com/tlaft/pokered-fr/pull/28) | Parmanie : barrière retirée devant le Centre Pokémon |
 | [#27](https://github.com/tlaft/pokered-fr/pull/27) | Centre Pokémon : l'infirmière soigne directement |
 | [#26](https://github.com/tlaft/pokered-fr/pull/26) | Pikachu suit le joueur et surfe, comme dans Jaune (basée sur `random-city`) |
+| [#39](https://github.com/tlaft/pokered-fr/pull/39) | Adversaires plus forts : gènes parfaits, points de stats cachés, niveau calé sur le joueur (BETA) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
@@ -144,6 +145,16 @@ Idées abandonnées :
   d'efficacité contre les doubles types, attaques qui drainent contre un
   Clone, Vol/Tunnel invulnérables, Soin à 255/511 PV près, Buée Noire et
   gel, IA des Topdresseuses et d'Auguste, etc. Pas corrigé : Riposte.
+- **Adversaires plus forts** (#39, BETA) :
+  - Pokémon des dresseurs : gènes au maximum et points de stats cachés
+    selon leur niveau (60 000 au niv. 100), comme un Pokémon bien entraîné.
+  - Pokémon sauvages : pareil pendant le combat. Une fois capturé, il
+    retrouve ses vrais gènes et des stats normales.
+  - Niveau des dresseurs calé sur le **meilleur Pokémon du joueur** : si le
+    meilleur Pokémon du dresseur est en dessous, toute son équipe monte de
+    la différence (écarts gardés). Un dresseur déjà plus haut ne change pas.
+    Les attaques suivent le niveau, pas les évolutions (un Rattata reste un
+    Rattata).
 - **Bug d'origine corrigé** (#3) : un Pokémon capturé après avoir utilisé
   Morphing garde son espèce (avant, il devenait Métamorph).
 
@@ -296,6 +307,8 @@ Lokhlass, Ronflex, Électhor, Dracolosse).
 5. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
 6. Ce que dit **Miyazawa** quand on le bat.
 7. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
+8. **Niveaux des dresseurs +10 ou 20 %** en plus de #39, si les combats
+   restent trop faciles.
 
 ## Reste à faire
 - **Tester en jeu** toutes les nouveautés ci-dessus, en particulier :
