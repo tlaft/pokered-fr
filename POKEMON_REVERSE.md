@@ -52,6 +52,7 @@ deux.
 | [#26](https://github.com/tlaft/pokered-fr/pull/26) | Pikachu suit le joueur et surfe, comme dans Jaune (basée sur `random-city`) |
 | [#39](https://github.com/tlaft/pokered-fr/pull/39) | Adversaires plus forts : gènes parfaits, points de stats cachés, niveau calé sur le joueur (BETA) |
 | [#40](https://github.com/tlaft/pokered-fr/pull/40) | Niveau des Pokémon sauvages calé sur le joueur (inclut #39, BETA) |
+| [#41](https://github.com/tlaft/pokered-fr/pull/41) | Repousse selon le meilleur Pokémon, Route 1 sans calage (inclut #40, BETA) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
@@ -159,7 +160,10 @@ Idées abandonnées :
   - Niveau des **Pokémon sauvages** calé de la même façon (#40) : le plus
     fort de la liste (herbes, eau, Canne, Bonne Canne, Super Canne du lieu)
     prend le niveau du meilleur Pokémon du joueur, les autres gardent leur
-    écart. Pas pour Random City ni les Pokémon fixes (Ronflex, Mew…).
+    écart. Pas pour Random City, ni la **Route 1** (#41, pour s'entraîner),
+    ni les Pokémon fixes (Ronflex, Mew…).
+  - **Repousse** (#41) : elle bloque tout Pokémon sauvage dont le niveau ne
+    dépasse pas celui du meilleur Pokémon de l'équipe.
 - **Bug d'origine corrigé** (#3) : un Pokémon capturé après avoir utilisé
   Morphing garde son espèce (avant, il devenait Métamorph).
 

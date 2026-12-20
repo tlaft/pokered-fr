@@ -20,7 +20,9 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
     côte à côte, centrés, sans le joueur, sans défilement ;
   - #39 `difficulte-stats` : adversaires plus forts (gènes max, points de
     stats cachés, niveau des dresseurs calé sur le meilleur Pokémon du joueur) ;
-  - #40 `niveau-sauvages` (basée sur #39) : niveau des sauvages calé pareil.
+  - #40 `niveau-sauvages` (basée sur #39) : niveau des sauvages calé pareil ;
+  - #41 `repousse-route1` (basée sur #40) : Repousse selon le meilleur
+    Pokémon, Route 1 garde ses niveaux d'origine.
 - On ne livre plus que le patch BETA (plus de « BETA TEST »).
 
 ## Règles de travail avec TLAFT
@@ -90,6 +92,8 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   https://claude.ai/artifact/2RJa1JawAsHPe8XkVvZocF
   Fait avec `outils/sauvages_extraire.py` puis `outils/sauvages_tableur.py`.
   Les listes de Super Canne sont partagées entre plusieurs lieux.
+  Depuis #40, les niveaux du tableau sont des niveaux de base que le jeu
+  remonte selon l'équipe (sauf Route 1 et Random City).
 - Niveaux des dresseurs +10 ou 20 % (proposé, pas demandé pour l'instant).
 - Faire évoluer les Pokémon des dresseurs et des sauvages dont le niveau
   monte (TLAFT : « on verra après »).
