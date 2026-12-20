@@ -7,7 +7,12 @@
 	const EVENT_HALL_OF_FAME_DEX_RATING
 	const_skip 2
 	const EVENT_PALLET_AFTER_GETTING_POKEBALLS
-	const_skip 17
+; Pokémon Reverse: drinks bought at the Celadon vending machines (4 at most)
+	const EVENT_BOUGHT_FRESH_WATER_1
+	const EVENT_BOUGHT_FRESH_WATER_2
+	const EVENT_BOUGHT_SODA_POP
+	const EVENT_BOUGHT_LEMONADE
+	const_skip 13
 	const EVENT_GOT_TOWN_MAP
 	const EVENT_ENTERED_BLUES_HOUSE
 	const EVENT_DAISY_WALKING
