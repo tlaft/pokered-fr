@@ -52,6 +52,10 @@ Evolution_PartyMonLoop: ; loop over party mons
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	CheckEvent EVENT_REVERSE_MODE_OFF
+	jr z, .gotEvolutions
+	callfar GetOriginalEvolutions ; Pokémon Reverse: original evolutions
+.gotEvolutions
 	push hl
 	ld a, [wCurPartySpecies]
 	push af
