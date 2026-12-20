@@ -165,7 +165,7 @@ TryingToLearn:
 	ld a, [hl]
 	push af
 	push bc
-	call IsMoveHM
+	and a ; clear carry: HM moves can be forgotten like any other move
 	pop bc
 	pop de
 	ld a, d

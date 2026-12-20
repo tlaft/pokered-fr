@@ -18,6 +18,20 @@ AIEnemyTrainerChooseMoves:
 	add hl, bc    ; advance pointer to forbidden move
 	ld [hl], $50  ; forbid (highly discourage) disabled move
 .noMoveDisabled
+; Pokémon Reverse: also forbid moves without PP left
+	ld hl, wBuffer
+	ld de, wEnemyMonPP
+	ld b, NUM_MOVES
+.checkMovePP
+	ld a, [de]
+	inc de
+	and PP_MASK
+	jr nz, .hasPP
+	ld [hl], $50
+.hasPP
+	inc hl
+	dec b
+	jr nz, .checkMovePP
 	ld hl, TrainerClassMoveChoiceModifications
 	ld a, [wTrainerClass]
 	ld b, a
@@ -107,7 +121,7 @@ AIMoveChoiceModificationFunctionPointers:
 	dw AIMoveChoiceModification1
 	dw AIMoveChoiceModification2
 	dw AIMoveChoiceModification3
-	dw AIMoveChoiceModification4 ; unused, does nothing
+	dw AIMoveChoiceModification4
 
 ; discourages moves that cause no damage but only a status ailment if player's mon already has one
 AIMoveChoiceModification1:
@@ -255,7 +269,216 @@ AIMoveChoiceModification3:
 	jr z, .nextMove
 	inc [hl] ; slightly discourage this move
 	jr .nextMove
+; Prefers the moves that should do the most damage to the player's mon
+; (see AIGetMoveDamageScore), heavily discourages moves that would have no
+; effect, and gives useful status moves the same chance as the best attack.
+DEF AI_MOVE_SCORES EQUS "(wBuffer + 20)" ; 2 bytes per move
+DEF AI_BEST_SCORE  EQUS "(wBuffer + 28)" ; 2 bytes
+DEF AI_SCORE_LOW   EQUS "(wBuffer + 19)"
 AIMoveChoiceModification4:
+; first, the damage score of each move, and the best one
+	xor a
+	ld [AI_BEST_SCORE], a
+	ld [AI_BEST_SCORE + 1], a
+	ld hl, AI_MOVE_SCORES
+	ld de, wEnemyMonMoves
+	ld b, NUM_MOVES
+.scoreLoop
+	ld a, [de]
+	inc de
+	and a
+	jr z, .noMove
+	push hl
+	push de
+	push bc
+	call ReadMove
+	callfar AIGetMoveDamageScore
+	pop bc
+	pop de
+	pop hl
+	ldh a, [hProduct + 1]
+	ld [hli], a
+	ld c, a
+	ldh a, [hProduct + 2]
+	ld [hli], a
+; is it better than the best one so far?
+	ld a, [AI_BEST_SCORE]
+	cp c
+	jr c, .newBest
+	jr nz, .nextScore
+	ldh a, [hProduct + 2]
+	ld c, a
+	ld a, [AI_BEST_SCORE + 1]
+	cp c
+	jr nc, .nextScore
+.newBest
+	ldh a, [hProduct + 1]
+	ld [AI_BEST_SCORE], a
+	ldh a, [hProduct + 2]
+	ld [AI_BEST_SCORE + 1], a
+	jr .nextScore
+.noMove
+	ld [hli], a
+	ld [hli], a
+.nextScore
+	dec b
+	jr nz, .scoreLoop
+
+; then, encourage or discourage each move
+	ld hl, wBuffer ; temp move selection array
+	ld de, wEnemyMonMoves
+	ld bc, AI_MOVE_SCORES
+.choiceLoop
+	ld a, [de]
+	and a
+	ret z ; no more moves
+	push bc
+	push de
+	push hl
+	call ReadMove
+	pop hl
+	pop de
+	pop bc
+	ld a, [wEnemyMovePower]
+	and a
+	jr z, .statusMove
+	ld a, [wEnemyMoveEffect]
+	cp EXPLODE_EFFECT
+	jp z, .nextChoice
+; damaging move
+	ld a, [bc]
+	push af
+	inc bc
+	ld a, [bc]
+	dec bc
+	ld [AI_SCORE_LOW], a
+	pop af
+	push hl
+	ld hl, AI_SCORE_LOW
+	or [hl]
+	pop hl
+	jr z, .discourage ; it would have no effect
+	ld a, [AI_BEST_SCORE]
+	push hl
+	ld h, b
+	ld l, c
+	cp [hl]
+	inc hl
+	ld a, [AI_BEST_SCORE + 1]
+	jr nz, .notBestPop
+	cp [hl]
+.notBestPop
+	pop hl
+	jp nz, .nextChoice
+.encourage
+	dec [hl]
+	jp .nextChoice
+.discourage
+	ld a, [hl]
+	add 5
+	ld [hl], a
+	jp .nextChoice
+
+.statusMove
+	ld a, [wEnemyMoveEffect]
+	cp SLEEP_EFFECT
+	jr z, .inflictStatus
+	cp PARALYZE_EFFECT
+	jr z, .paralyze
+	cp POISON_EFFECT
+	jr z, .poison
+	cp CONFUSION_EFFECT
+	jr z, .confuse
+	cp HEAL_EFFECT
+	jr z, .heal
+	cp LEECH_SEED_EFFECT
+	jr z, .leechSeed
+	jr .nextChoice
+.paralyze
+	ld a, [wEnemyMoveType]
+	cp ELECTRIC ; Thunder Wave doesn't affect Ground types
+	jr nz, .inflictStatus
+	ld a, GROUND
+	call .playerHasType
+	jr z, .discourage
+	jr .inflictStatus
+.poison
+	ld a, POISON ; Poison types can't be poisoned
+	call .playerHasType
+	jr z, .discourage
+.inflictStatus
+	ld a, [wBattleMonStatus]
+	and a
+	jr nz, .discourage ; already has a status ailment
+	jr .encourage
+.confuse
+	ld a, [wPlayerBattleStatus1]
+	bit CONFUSED, a
+	jr nz, .discourage
+	jr .encourage
+.leechSeed
+	ld a, [wPlayerBattleStatus2]
+	bit SEEDED, a
+	jr nz, .discourage
+	ld a, GRASS
+	call .playerHasType
+	jr z, .discourage
+	jr .encourage
+.heal
+; heal when below half HP, never at full HP
+	push hl
+	ld hl, wEnemyMonHP
+	ld a, [hli]
+	ld d, a
+	ld e, [hl]
+	ld hl, wEnemyMonMaxHP
+	ld a, [hli]
+	cp d
+	jr nz, .notFullHP
+	ld a, [hl]
+	cp e
+	jr nz, .notFullHP
+	pop hl
+	jr .discourage
+.notFullHP
+	sla e
+	rl d ; HP x 2
+	dec hl
+	ld a, d
+	cp [hl]
+	jr c, .lowHP
+	jr nz, .notLowHP
+	inc hl
+	ld a, e
+	cp [hl]
+	jr c, .lowHP
+.notLowHP
+	pop hl
+	jr .nextChoice
+.lowHP
+	pop hl
+	jp .encourage
+
+.nextChoice
+	inc hl
+	inc de
+	inc bc
+	inc bc
+	ld a, l
+	cp LOW(wBuffer + NUM_MOVES)
+	jp nz, .choiceLoop
+	ret
+
+.playerHasType
+; z if one of the player's mon types is a
+	push hl
+	ld hl, wBattleMonType1
+	cp [hl]
+	inc hl
+	jr z, .hasType
+	cp [hl]
+.hasType
+	pop hl
 	ret
 
 ReadMove:
@@ -342,10 +565,8 @@ CooltrainerMAI:
 	jp AIUseXAttack
 
 CooltrainerFAI:
-	; The intended 25% chance to consider switching will not apply.
-	; Uncomment the line below to fix this.
 	cp 25 percent + 1
-	; ret nc
+	ret nc ; Pokémon Reverse: only a 25% chance to consider it
 	ld a, 10
 	call AICheckIfHPBelowFraction
 	jp c, AIUseHyperPotion
@@ -386,6 +607,9 @@ KogaAI:
 
 BlaineAI:
 	cp 25 percent + 1
+	ret nc
+	ld a, 10 ; Pokémon Reverse: only below 1/10 of its HP
+	call AICheckIfHPBelowFraction
 	ret nc
 	jp AIUseSuperPotion
 
@@ -450,6 +674,11 @@ GenericAI:
 
 ; end of individual trainer AI routines
 
+AINoItem:
+; Pokémon Reverse: trainers don't use items either (no carry: no action taken)
+	and a
+	ret
+
 DecrementAICount:
 	ld hl, wAICount
 	dec [hl]
@@ -461,6 +690,7 @@ AIPlayRestoringSFX:
 	jp PlaySoundWaitForCurrent
 
 AIUseFullRestore:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AICureStatus
 	ld a, FULL_RESTORE
 	ld [wAIItem], a
@@ -485,18 +715,21 @@ AIUseFullRestore:
 	jr AIPrintItemUseAndUpdateHPBar
 
 AIUsePotion:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 ; enemy trainer heals his monster with a potion
 	ld a, POTION
 	ld b, 20
 	jr AIRecoverHP
 
 AIUseSuperPotion:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 ; enemy trainer heals his monster with a super potion
 	ld a, SUPER_POTION
 	ld b, 50
 	jr AIRecoverHP
 
 AIUseHyperPotion:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 ; enemy trainer heals his monster with a hyper potion
 	ld a, HYPER_POTION
 	ld b, 200
@@ -549,6 +782,7 @@ AIPrintItemUseAndUpdateHPBar:
 	xor a
 	ld [wHPBarType], a
 	predef UpdateHPBar2
+	farcall DrawEnemyHUDAndHPBar ; Pokémon Reverse: update the HUD
 	jp DecrementAICount
 
 AISwitchIfEnoughMons:
@@ -617,6 +851,7 @@ AIBattleWithdrawText:
 	text_end
 
 AIUseFullHeal:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	call AICureStatus
 	ld a, FULL_HEAL
@@ -633,9 +868,10 @@ AICureStatus:
 	ld [wEnemyMonStatus], a ; clear status of active enemy
 	ld hl, wEnemyBattleStatus3
 	res BADLY_POISONED, [hl]
-	ret
+	farjp DrawEnemyHUDAndHPBar ; Pokémon Reverse: update the HUD
 
 AIUseXAccuracy: ; unreferenced
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	ld hl, wEnemyBattleStatus2
 	set USING_X_ACCURACY, [hl]
@@ -643,6 +879,7 @@ AIUseXAccuracy: ; unreferenced
 	jp AIPrintItemUse
 
 AIUseGuardSpec:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	ld hl, wEnemyBattleStatus2
 	set PROTECTED_BY_MIST, [hl]
@@ -650,6 +887,7 @@ AIUseGuardSpec:
 	jp AIPrintItemUse
 
 AIUseDireHit: ; unreferenced
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	call AIPlayRestoringSFX
 	ld hl, wEnemyBattleStatus2
 	set GETTING_PUMPED, [hl]
@@ -683,21 +921,25 @@ AICheckIfHPBelowFraction:
 	ret
 
 AIUseXAttack:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, ATTACK_UP1_EFFECT
 	ld a, X_ATTACK
 	jr AIIncreaseStat
 
 AIUseXDefend:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, DEFENSE_UP1_EFFECT
 	ld a, X_DEFEND
 	jr AIIncreaseStat
 
 AIUseXSpeed:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, SPEED_UP1_EFFECT
 	ld a, X_SPEED
 	jr AIIncreaseStat
 
 AIUseXSpecial:
+	jp AINoItem ; Pokémon Reverse: no items in battle, for trainers too
 	ld b, SPECIAL_UP1_EFFECT
 	ld a, X_SPECIAL
 	; fallthrough
