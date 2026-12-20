@@ -388,3 +388,8 @@ INCLUDE "engine/events/nuzlocke.asm"
 SECTION "Jessie James", ROMX
 
 INCLUDE "engine/events/jessie_james.asm"
+
+
+SECTION "Move Tutor", ROMX
+
+INCLUDE "engine/events/move_tutor.asm"
