@@ -22,6 +22,21 @@ _RepelWoreOffText::
 	line "est terminé."
 	done
 
+_RepelWoreOffUseAnotherText::
+	text "L'effet REPOUSSE"
+	line "est terminé."
+
+	para "En utiliser un"
+	line "autre?"
+	done
+
+_UsedAnotherRepelText::
+	text "<PLAYER> utilise"
+	line "@"
+	text_ram wStringBuffer
+	text "!"
+	done
+
 _PokemartBuyingGreetingText::
 	text "Prends ton temps."
 	done
