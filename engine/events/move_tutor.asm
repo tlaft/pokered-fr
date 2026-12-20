@@ -71,7 +71,11 @@ MoveTutor::
 	ld [wCurrentMenuItem], a
 	ld a, MOVESLISTMENU
 	ld [wListMenuID], a
+	call SaveScreenTilesToBuffer1
 	call DisplayListMenuID
+	push af
+	call LoadScreenTilesFromBuffer1 ; remove the list
+	pop af
 	pop bc
 	ld a, b
 	ld [wWhichPokemon], a
