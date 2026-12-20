@@ -18,6 +18,20 @@ AIEnemyTrainerChooseMoves:
 	add hl, bc    ; advance pointer to forbidden move
 	ld [hl], $50  ; forbid (highly discourage) disabled move
 .noMoveDisabled
+; Pokémon Reverse: also forbid moves without PP left
+	ld hl, wBuffer
+	ld de, wEnemyMonPP
+	ld b, NUM_MOVES
+.checkMovePP
+	ld a, [de]
+	inc de
+	and PP_MASK
+	jr nz, .hasPP
+	ld [hl], $50
+.hasPP
+	inc hl
+	dec b
+	jr nz, .checkMovePP
 	ld hl, TrainerClassMoveChoiceModifications
 	ld a, [wTrainerClass]
 	ld b, a
