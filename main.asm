@@ -10,6 +10,7 @@ INCLUDE "data/items/prices.asm"
 INCLUDE "data/items/names.asm"
 INCLUDE "data/text/unused_names.asm"
 INCLUDE "engine/gfx/sprite_oam.asm"
+INCLUDE "engine/overworld/follower_oam.asm"
 INCLUDE "engine/gfx/oam_dma.asm"
 INCLUDE "engine/link/print_waiting_text.asm"
 INCLUDE "engine/overworld/sprite_collisions.asm"
@@ -37,6 +38,12 @@ INCLUDE "engine/battle/move_effects/drain_hp.asm"
 INCLUDE "engine/menus/players_pc.asm"
 INCLUDE "engine/pokemon/remove_mon.asm"
 INCLUDE "engine/events/display_pokedex.asm"
+
+
+SECTION "Reverse Comfort", ROMX
+
+INCLUDE "engine/items/repel_prompt.asm"
+INCLUDE "engine/overworld/field_moves_overworld.asm"
 
 
 SECTION "bank3", ROMX
@@ -251,6 +258,7 @@ INCLUDE "engine/events/hidden_events/indigo_plateau_hq.asm"
 SECTION "Battle Engine 9", ROMX
 
 INCLUDE "engine/battle/experience.asm"
+INCLUDE "engine/gfx/exp_bar.asm"
 
 
 SECTION "Diploma", ROMX
@@ -305,7 +313,6 @@ INCLUDE "engine/events/hidden_events/pokecenter_pc.asm"
 
 SECTION "Battle Engine 11", ROMX
 
-INCLUDE "engine/battle/decrement_pp.asm"
 INCLUDE "gfx/version.asm"
 
 
@@ -319,6 +326,8 @@ INCLUDE "engine/battle/ghost_marowak_anim.asm"
 INCLUDE "engine/battle/battle_transitions.asm"
 INCLUDE "engine/items/town_map.asm"
 INCLUDE "engine/gfx/mon_icons.asm"
+INCLUDE "engine/overworld/follower_gfx.asm"
+INCLUDE "engine/overworld/follower_misc.asm"
 INCLUDE "engine/events/in_game_trades.asm"
 INCLUDE "engine/gfx/palettes.asm"
 INCLUDE "engine/menus/save.asm"
@@ -354,3 +363,27 @@ INCLUDE "data/battle_anims/frame_blocks.asm"
 INCLUDE "engine/movie/evolution.asm"
 INCLUDE "engine/overworld/elevator.asm"
 INCLUDE "engine/items/tm_prices.asm"
+
+
+SECTION "Gym Leader Rematch", ROMX
+
+INCLUDE "engine/events/gym_rematch.asm"
+SECTION "Prof Oak Battle", ROMX
+
+INCLUDE "engine/events/prof_oak_battle.asm"
+
+
+SECTION "Reverse Mode", ROMX
+
+INCLUDE "engine/events/reverse_mode.asm"
+SECTION "Decrement PP", ROMX
+
+INCLUDE "engine/battle/decrement_pp.asm"
+SECTION "Nuzlocke", ROMX
+
+INCLUDE "engine/events/nuzlocke.asm"
+
+
+SECTION "Jessie James", ROMX
+
+INCLUDE "engine/events/jessie_james.asm"

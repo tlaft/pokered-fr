@@ -14,6 +14,171 @@ ReadTrainer:
 	dec a
 	ld [hl], a
 
+; Pokémon Reverse: random teams in RANDOM CITY
+	ld a, [wCurMap]
+	cp RANDOM_CITY
+	jr z, .randomCity
+	cp RANDOM_CAVE
+	jr nz, .notRandomCity
+.randomCity
+	farcall RandomCityTrainerParty
+	jp .FinishUp
+.notRandomCity
+
+; after the first Hall of Fame, the Elite Four, the Champion and the gym
+; leaders pick a random team of level 100 Pokémon in their first stage
+	ld a, [wNumHoFTeams]
+	and a
+	jp z, .notLeagueRematch
+	ld a, [wCurOpponent]
+	sub OPP_ID_OFFSET
+	ld b, a
+	ld hl, .leagueRematchPools
+.findPool
+	ld a, [hli]
+	cp -1
+	jp z, .notLeagueRematch
+	cp b
+	jr z, .foundPool
+	ld e, [hl]
+	inc hl
+	ld d, 0
+	add hl, de
+	jr .findPool
+.foundPool
+; the Elite Four and the Champion only pick these teams once the Pokédex
+; is complete (all Pokémon but Mew caught); gym leaders right after the
+; first Hall of Fame
+	push hl
+	push bc
+	ld a, b
+	ld hl, .eliteFourClasses
+	ld de, 1
+	call IsInArray
+	jr nc, .leagueUnlocked
+	ld hl, wPokedexOwned
+	ld b, wPokedexOwnedEnd - wPokedexOwned
+	call CountSetBits
+	ld a, [wNumSetBits]
+	cp NUM_POKEMON - 1 ; discount Mew, like the diploma
+	jr nc, .leagueUnlocked
+	pop bc
+	pop hl
+	jp .notLeagueRematch
+.leagueUnlocked
+	pop bc
+	pop hl
+	ld a, 100
+	ld [wCurEnemyLevel], a
+	ld d, PARTY_LENGTH
+	ld a, b
+	cp RIVAL3
+	jr nz, .gotTeamSize
+	dec d ; the Champion's last Pokémon is his starter
+.gotTeamSize
+	ld a, [hli]
+	ld c, a ; pool size, hl = pool
+.leagueMonLoop
+	ld a, [wEnemyPartyCount]
+	cp d
+	jr nc, .leagueTeamDone
+.pickLeagueMon
+	call Random
+.modulo
+	cp c
+	jr c, .gotPoolIndex
+	sub c
+	jr .modulo
+.gotPoolIndex
+	push hl
+	add l
+	ld l, a
+	jr nc, .noCarry
+	inc h
+.noCarry
+	ld a, [hl]
+	pop hl
+; pick again if it is already in the team
+	push hl
+	ld e, a
+	ld hl, wEnemyPartySpecies
+.checkDuplicate
+	ld a, [hli]
+	cp $ff
+	jr z, .notDuplicate
+	cp e
+	jr nz, .checkDuplicate
+	pop hl
+	jr .pickLeagueMon
+.notDuplicate
+	pop hl
+	ld a, e
+	push hl
+	push bc
+	push de
+	call .addLeagueMon
+	pop de
+	pop bc
+	pop hl
+	jr .leagueMonLoop
+.leagueTeamDone
+	ld a, b
+	cp RIVAL3
+	jp nz, .FinishUp
+	ld a, [wRivalStarter]
+	ld b, CHARIZARD
+	cp STARTER1
+	jr z, .gotRivalStarter
+	ld b, BLASTOISE
+	cp STARTER2
+	jr z, .gotRivalStarter
+	ld b, VENUSAUR
+.gotRivalStarter
+	ld a, b
+	call .addLeagueMon
+	jp .FinishUp
+.addLeagueMon
+	ld [wCurPartySpecies], a
+	ld a, ENEMY_PARTY_DATA
+	ld [wMonDataLocation], a
+	jp AddPartyMon
+
+; 2nd League: each member picks 6 Pokémon (the Champion 5 + his starter)
+; at random from the first stage of the strongest lines of his types
+.eliteFourClasses:
+	db LORELEI, BRUNO, AGATHA, LANCE, RIVAL3, -1
+
+.leagueRematchPools:
+	db LORELEI, 8
+	db CLOYSTER, STARMIE, DEWGONG, LAPRAS, JYNX, POLIWRATH, BLASTOISE, SEADRA
+	db BRUNO, 9
+	db MACHAMP, PRIMEAPE, HITMONLEE, HITMONCHAN, GOLEM, RHYDON, OMASTAR, KABUTOPS, AERODACTYL
+	db AGATHA, 8
+	db GENGAR, WEEZING, MUK, ARBOK, NIDOQUEEN, NIDOKING, GOLBAT, TENTACRUEL
+	db LANCE, 7
+	db DRAGONITE, CHARIZARD, PIDGEOT, FEAROW, DODRIO, AERODACTYL, LAPRAS
+	db RIVAL3, 8
+	db PIDGEOT, ALAKAZAM, RHYDON, ARCANINE, EXEGGUTOR, SNORLAX, LAPRAS, DRAGONITE
+; gym leader rematches
+	db BROCK, 9
+	db GOLEM, ONIX, RHYDON, OMASTAR, KABUTOPS, AERODACTYL, SANDSLASH, DUGTRIO, MAROWAK
+	db MISTY, 8
+	db STARMIE, CLOYSTER, LAPRAS, BLASTOISE, POLIWRATH, DEWGONG, SEADRA, GOLDUCK
+	db LT_SURGE, 6
+	db RAICHU, ELECTRODE, MAGNETON, ELECTABUZZ, EEVEE, ZAPDOS
+	db ERIKA, 6
+	db VENUSAUR, VILEPLUME, VICTREEBEL, EXEGGUTOR, TANGELA, PARASECT
+	db KOGA, 10
+	db GENGAR, WEEZING, MUK, ARBOK, NIDOQUEEN, NIDOKING, GOLBAT, TENTACRUEL, VENOMOTH, BEEDRILL
+	db SABRINA, 7
+	db ALAKAZAM, HYPNO, SLOWBRO, EXEGGUTOR, MR_MIME, JYNX, STARMIE
+	db BLAINE, 6
+	db CHARIZARD, NINETALES, ARCANINE, RAPIDASH, MAGMAR, EEVEE
+	db GIOVANNI, 8
+	db RHYDON, GOLEM, DUGTRIO, SANDSLASH, MAROWAK, NIDOKING, NIDOQUEEN, ONIX
+	db -1 ; end
+
+.notLeagueRematch
 ; get the pointer to trainer data for this class
 	ld a, [wCurOpponent]
 	sub OPP_ID_OFFSET + 1 ; convert value from pokemon to trainer
@@ -53,7 +218,7 @@ ReadTrainer:
 .LoopTrainerData
 	ld a, [hli]
 	and a ; have we reached the end of the trainer data?
-	jr z, .FinishUp
+	jp z, .FinishUp
 	ld [wCurPartySpecies], a
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
@@ -118,7 +283,29 @@ ReadTrainer:
 	ld a, b
 	cp RIVAL3
 	jr z, .ChampionRival
+	cp CHIEF
+	jr z, .Miyazawa
 	jr .FinishUp ; nope
+.Miyazawa ; give his whole team the moves of his Space World '97 team
+	ld hl, MiyazawaMoves
+	ld de, wEnemyMon1Moves
+	ld b, PARTY_LENGTH
+.miyazawaLoop
+	push bc
+	push de
+	ld bc, NUM_MOVES
+	call CopyData
+	pop de
+	push hl
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	pop bc
+	dec b
+	jr nz, .miyazawaLoop
+	jr .FinishUp
 .GiveTeamMoves
 	ld a, [hl]
 	ld [wEnemyMon5Moves + 2], a
@@ -164,3 +351,11 @@ ReadTrainer:
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLevel times
 	ret
+
+MiyazawaMoves:
+	db DOUBLE_TEAM, LOVELY_KISS, PSYCHIC_M, BLIZZARD   ; Jynx
+	db FLY, ICE_BEAM, BLIZZARD, DOUBLE_TEAM            ; Articuno
+	db HYPER_BEAM, BLIZZARD, BODY_SLAM, EARTHQUAKE     ; Tauros
+	db THUNDERBOLT, EXPLOSION, LIGHT_SCREEN, THUNDER_WAVE ; Electrode
+	db RECOVER, SURF, PSYCHIC_M, MINIMIZE              ; Starmie
+	db HYPER_BEAM, ROCK_SLIDE, BLIZZARD, EARTHQUAKE    ; Kangaskhan

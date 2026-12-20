@@ -1,4 +1,8 @@
 ViridianGym_Script:
+	ld hl, wCurrentMapScriptFlags
+	bit BIT_CUR_MAP_LOADED_1, [hl]
+	res BIT_CUR_MAP_LOADED_1, [hl]
+	call nz, .ShowGiovanniAfterLeague
 	ld hl, .CityName
 	ld de, .LeaderName
 	call LoadGymLeaderAndCityName
@@ -9,6 +13,16 @@ ViridianGym_Script:
 	call ExecuteCurMapScriptInTable
 	ld [wViridianGymCurScript], a
 	ret
+
+.ShowGiovanniAfterLeague:
+; Pokémon Reverse: after the first Hall of Fame, Giovanni has left the gym:
+; he waits in his little house in RANDOM CITY
+	ld a, [wNumHoFTeams]
+	and a
+	ret z
+	ld a, TOGGLE_VIRIDIAN_GYM_GIOVANNI
+	ld [wToggleableObjectIndex], a
+	predef_jump HideObject
 
 .CityName:
 	db "JADIELLE@"
@@ -30,6 +44,7 @@ ViridianGym_ScriptPointers:
 	dw_const EndTrainerBattle,                      SCRIPT_VIRIDIANGYM_END_BATTLE
 	dw_const ViridianGymGiovanniPostBattle,         SCRIPT_VIRIDIANGYM_GIOVANNI_POST_BATTLE
 	dw_const ViridianGymPlayerSpinningScript,       SCRIPT_VIRIDIANGYM_PLAYER_SPINNING
+	dw_const ViridianGymResetScripts, SCRIPT_VIRIDIANGYM_REMATCH_POST_BATTLE
 
 ViridianGymDefaultScript:
 	ld a, [wYCoord]
@@ -214,6 +229,17 @@ ViridianGymGiovanniText:
 	call DisableWaitingAfterTextDisplay
 	jr .text_script_end
 .afterBeat
+	ld a, [wNumHoFTeams]
+	and a
+	jr z, .noRematch
+	ld a, 8
+	ld [wGymLeaderNo], a
+	farcall GymLeaderRematch
+	ld a, SCRIPT_VIRIDIANGYM_REMATCH_POST_BATTLE
+	ld [wViridianGymCurScript], a
+	ld [wCurMapScript], a
+	jp TextScriptEnd
+.noRematch
 	ld a, $1
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
 	ld hl, .PostBattleAdviceText

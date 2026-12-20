@@ -182,8 +182,9 @@ _SilphCo7FRivalDefeatedText::
 	prompt
 
 _SilphCo7FRivalVictoryText::
-	text "<RIVAL>: Quelle"
-	line "perte de temps!"
+	text "Pfff!"
+	line "Quelle perte de"
+	cont "temps!"
 
 	para "Va jouer dans ton"
 	line "bac à sable!"
