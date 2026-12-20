@@ -23,7 +23,7 @@ CeruleanTradeHouseMelanieText:
 	text_asm
 	ld hl, .NurseText
 	ld a, [wPlayerStarter]
-	cp VENUSAUR
+	cp BULBASAUR
 	jr z, .print ; the player already chose it
 	CheckEvent EVENT_GOT_VENUSAUR_IN_CERULEAN
 	ld hl, .DoingWellText
@@ -35,13 +35,13 @@ CeruleanTradeHouseMelanieText:
 	and a
 	ld hl, .RefusedText
 	jr nz, .print
-	ld a, VENUSAUR
+	ld a, BULBASAUR
 	ld [wNamedObjectIndex], a
 	ld [wCurPartySpecies], a
 	call GetMonName
 	ld a, $1
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
-	lb bc, VENUSAUR, 10
+	lb bc, BULBASAUR, 10
 	call GivePokemon
 	jp nc, TextScriptEnd
 	ld a, [wAddedToParty]

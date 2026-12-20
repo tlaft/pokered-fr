@@ -123,7 +123,7 @@ DisplayTitleScreen:
 	call LoadScreenTilesFromBuffer2
 	call EnableLCD
 
-	ld a, VENUSAUR ; which Pokemon to show first on the title screen (Pokémon Reverse)
+	ld a, BULBASAUR ; which Pokemon to show first on the title screen (Pokémon Reverse: shown as VENUSAUR)
 	ld [wTitleMonSpecies], a
 	call LoadTitleMonSprite
 

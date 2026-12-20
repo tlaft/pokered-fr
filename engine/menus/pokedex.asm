@@ -454,8 +454,9 @@ ShowPokedexDataInternal:
 	hlcoord 9, 2
 	call PlaceString
 
-	ld hl, PokedexEntryPointers
 	ld a, [wPokedexNum]
+	call ReverseHook ; Pokémon Reverse: entry of the species it is shown as
+	ld hl, PokedexEntryPointers
 	dec a
 	ld e, a
 	ld d, 0

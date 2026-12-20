@@ -1,9 +1,9 @@
 ; Pokémon Reverse: after the Hall of Fame, Prof. Oak offers three choices in his
 ; lab: rate the Pokédex, fight him, or switch the « REVERSE » mode.
-; With the mode off, every Pokémon (party and PC) takes its final form and
-; evolves like in the original game; with it on again, they all take their
-; base form and regress again. Boxes that aren't loaded are converted when
-; the player switches to them (EVENT_REVERSE_BOX_* = box still to convert).
+; The REVERSE mode only changes how Pokémon look: each one is shown as the
+; other end of its line (ReverseDisplayPartner). Switching it renames the
+; Pokémon that still have their species name; boxes that aren't loaded are
+; renamed when the player switches to them (EVENT_REVERSE_BOX_* = to do).
 
 ; temporary variables (only used in Oak's lab or when switching boxes)
 DEF wReverseMenuResult EQUS "wBuffer"
@@ -117,16 +117,15 @@ ReverseModeSwitch:
 	jp PrintText
 
 .StopText:
-	text "Tes #MON"
-	line "rajeunissent sans"
-	cont "cesse!"
+	text "Tes #MON ont"
+	line "une drôle d'allure"
+	cont "en ce moment!"
 
 	para "Je peux arrêter"
 	line "le mode REVERSE:"
-	cont "ils reprendront"
-	cont "leur forme finale"
-	cont "et évolueront"
-	cont "normalement."
+	cont "ils retrouveront"
+	cont "leur vraie"
+	cont "apparence."
 
 	para "On l'arrête?"
 	done
@@ -136,10 +135,9 @@ ReverseModeSwitch:
 	line "le mode REVERSE?"
 
 	para "Tes #MON"
-	line "reprendront leur"
-	cont "forme de base et"
-	cont "régresseront de"
-	cont "nouveau."
+	line "changeront de"
+	cont "nouveau"
+	cont "d'apparence."
 	done
 
 .MaybeLaterText:
@@ -272,25 +270,7 @@ ReverseModeConvertCurrentBox:
 	jr nz, .loop
 	ret
 
-ReverseModeGetStructPtr:
-	ld a, [wReverseConvStructPtr]
-	ld l, a
-	ld a, [wReverseConvStructPtr + 1]
-	ld h, a
-	ret
-
-; a = species: compute its stats into wLoadedMonStats
-; (for the mon at [wReverseConvStructPtr], level in [wCurEnemyLevel])
-ReverseModeCalcStats:
-	ld [wCurSpecies], a
-	call GetMonHeader
-	call ReverseModeGetStructPtr
-	ld bc, MON_HP_EXP - 1
-	add hl, bc
-	ld de, wLoadedMonStats
-	ld b, 1 ; consider stat exp
-	jp CalcStats
-
+; rename the Pokémon if it still has its species name as shown in the other mode
 ReverseModeConvertMon:
 	ld a, [wReverseConvSpeciesPtr]
 	ld l, a
@@ -301,110 +281,19 @@ ReverseModeConvertMon:
 	dec a
 	ld c, a
 	ld b, 0
-	ld hl, ReverseModeToBaseForm
-	CheckEvent EVENT_REVERSE_MODE_OFF
-	jr z, .gotTable
-	ld hl, ReverseModeToFinalForm
-.gotTable
+	ld hl, ReverseDisplayPartner
 	add hl, bc
 	ld a, [hl]
 	ld hl, wReverseConvOldSpecies
 	cp [hl]
-	ret z ; nothing to change
+	ret z ; shown the same way in both modes
+; the name it had in the other mode is the current name of its partner
 	ld [wReverseConvNewSpecies], a
-; old max HP
-	ld a, [wReverseConvOldSpecies]
-	call ReverseModeCalcStats
-	ld a, [wLoadedMonMaxHP]
-	ld [wReverseConvOldMaxHP], a
-	ld a, [wLoadedMonMaxHP + 1]
-	ld [wReverseConvOldMaxHP + 1], a
-; new stats (and header, for the types)
-	ld a, [wReverseConvNewSpecies]
-	call ReverseModeCalcStats
-; species
-	ld a, [wReverseConvSpeciesPtr]
-	ld l, a
-	ld a, [wReverseConvSpeciesPtr + 1]
-	ld h, a
-	ld a, [wReverseConvNewSpecies]
-	ld [hl], a
-	call ReverseModeGetStructPtr
-	ld [hl], a ; MON_SPECIES
-; types
-	ld bc, MON_TYPE1
-	add hl, bc
-	ld a, [wMonHType1]
-	ld [hli], a
-	ld a, [wMonHType2]
-	ld [hl], a
-; stats (party only)
-	ld a, [wReverseConvIsParty]
-	and a
-	jr z, .adjustHP
-	call ReverseModeGetStructPtr
-	ld bc, MON_STATS
-	add hl, bc
-	ld d, h
-	ld e, l
-	ld hl, wLoadedMonStats
-	ld bc, NUM_STATS * 2
-	call CopyData
-.adjustHP
-; HP += new max HP - old max HP, between 1 and the new max HP (0 stays 0)
-	call ReverseModeGetStructPtr
-	inc hl ; MON_HP
-	ld a, [hli]
-	ld d, a
-	ld e, [hl] ; de = current HP
-	or e
-	jr z, .rename ; fainted
-	ld a, [wLoadedMonMaxHP + 1]
-	add e
-	ld e, a
-	ld a, [wLoadedMonMaxHP]
-	adc d
-	ld d, a ; de = HP + new max HP
-	ld a, [wReverseConvOldMaxHP + 1]
-	ld b, a
-	ld a, e
-	sub b
-	ld e, a
-	ld a, [wReverseConvOldMaxHP]
-	ld b, a
-	ld a, d
-	sbc b
-	ld d, a ; de = HP + new max - old max
-	jr c, .minHP
-	or e
-	jr z, .minHP
-; cap at the new max HP
-	ld a, [wLoadedMonMaxHP]
-	cp d
-	jr c, .maxHP
-	jr nz, .storeHP
-	ld a, [wLoadedMonMaxHP + 1]
-	cp e
-	jr nc, .storeHP
-.maxHP
-	ld a, [wLoadedMonMaxHP]
-	ld d, a
-	ld a, [wLoadedMonMaxHP + 1]
-	ld e, a
-	jr .storeHP
-.minHP
-	ld de, 1
-.storeHP
-	ld a, e
-	ld [hld], a
-	ld [hl], d
-.rename
-; a nickname equal to the old species name becomes the new one
 	ld a, MONSTER_NAME
 	ld [wNameListType], a
 	ld a, BANK(TrainerNames) ; bank is not used for monster names
 	ld [wPredefBank], a
-	ld a, [wReverseConvOldSpecies]
+	ld a, [wReverseConvNewSpecies]
 	ld [wNameListIndex], a
 	call GetName
 	ld a, [wReverseConvNickPtr]
@@ -417,10 +306,10 @@ ReverseModeConvertMon:
 	inc de
 	cp [hl]
 	inc hl
-	jr nz, .dex
+	ret nz ; nicknamed
 	cp '@'
 	jr nz, .compareNames
-	ld a, [wReverseConvNewSpecies]
+	ld a, [wReverseConvOldSpecies]
 	ld [wNameListIndex], a
 	call GetName
 	ld a, [wReverseConvNickPtr]
@@ -429,46 +318,68 @@ ReverseModeConvertMon:
 	ld d, a
 	ld hl, wNameBuffer
 	ld bc, NAME_LENGTH
-	call CopyData
-.dex
-; the new species is seen and owned
+	jp CopyData
+
+; a = species: the species it is shown as (a itself with the REVERSE mode off)
+ReverseDisplaySpecies::
+	and a
+	ret z
+	cp NUM_POKEMON_INDEXES + 1
+	ret nc
+	push hl
+	push bc
+	ld c, a
+	CheckEvent EVENT_REVERSE_MODE_OFF
+	ld a, c
+	jr nz, .done
+	dec a
+	ld b, 0
+	ld c, a
+	ld hl, ReverseDisplayPartner
+	add hl, bc
+	ld a, [hl]
+.done
+	pop bc
+	pop hl
+	ret
+
+; called from the home bank (ReverseHook) with the species in [wReverseHookSpecies]:
+; maps it, and if the loaded Pokémon header is this species, gives it the
+; pictures of the species it is shown as
+ReverseHookBanked::
+	ld a, [wReverseHookSpecies]
+	ld b, a
+	call ReverseDisplaySpecies
+	ld [wReverseHookSpecies], a
+	cp b
+	ret z
+	ld c, a ; shown species
+	ld a, [wMonHIndex]
+	cp b
+	ret nz
+	cp MEW
+	ret z
+; copy the sprite dimensions and pointers of the shown species
 	ld a, [wPokedexNum]
 	push af
-	ld a, [wReverseConvNewSpecies]
+	ld a, c
 	ld [wPokedexNum], a
 	predef IndexToPokedex
 	ld a, [wPokedexNum]
 	dec a
-	ld c, a
-	push bc
-	ld hl, wPokedexOwned
-	ld b, FLAG_SET
-	predef FlagActionPredef
-	pop bc
-	ld hl, wPokedexSeen
-	ld b, FLAG_SET
-	predef FlagActionPredef
+	ld bc, BASE_DATA_SIZE
+	ld hl, BaseStats + (wMonHSpriteDim - wMonHeader)
+	call AddNTimes
+	ld de, wMonHSpriteDim
+	ld bc, wMonHBackSprite + 2 - wMonHSpriteDim
+	ld a, [wBuffer] ; FarCopyData uses it, and it is shared (wEvoOldSpecies...)
+	push af
+	ld a, BANK(BaseStats)
+	call FarCopyData
+	pop af
+	ld [wBuffer], a
 	pop af
 	ld [wPokedexNum], a
 	ret
 
-; with the REVERSE mode off, evolutions are the original ones:
-; hl = evolution entries of species [wEvoOldSpecies] (copied to WRAM)
-GetOriginalEvolutions::
-	ld a, [wEvoOldSpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, OriginalEvolutionsPointerTable
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld de, wEvoDataBuffer
-	ld bc, wEvoDataBufferEnd - wEvoDataBuffer
-	call CopyData
-	ld hl, wEvoDataBuffer
-	ret
-
-INCLUDE "data/pokemon/reverse_mode.asm"
+INCLUDE "data/pokemon/reverse_display.asm"
