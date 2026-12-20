@@ -267,7 +267,7 @@ C'est valable dans le menu et quand on appuie sur A devant un arbre,
 l'eau ou un rocher.
 
 ## Écran titre : les trois starters (#38, BETA)
-Salamèche à gauche, Bulbizarre au milieu, Carapuce à droite, resserrés et
+Carapuce à gauche, Bulbizarre au milieu, Salamèche à droite, resserrés et
 centrés entre « VERSION REVERSE » et le copyright. Ils restent affichés sans défiler ni changer. Le joueur n'est
 plus sur l'écran titre.
 
