@@ -20,7 +20,7 @@ _PokemonTower2FRivalDefeatedText::
 	prompt
 
 _PokemonTower2FRivalVictoryText::
-	text "<RIVAL>: Haha,"
+	text "Haha!"
 	line "Tes #MON sont"
 	cont "minables..."
 	cont "Comme toi!"
