@@ -14,8 +14,9 @@ GroundRoseText::
 	text_end
 
 BoulderText::
-	text_far _BoulderText
-	text_end
+	text_asm
+	farcall BoulderTextScript ; can use Strength (engine/overworld/field_moves_overworld.asm)
+	jp TextScriptEnd
 
 MartSignText::
 	text_far _MartSignText

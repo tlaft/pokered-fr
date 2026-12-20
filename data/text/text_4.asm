@@ -22,6 +22,21 @@ _RepelWoreOffText::
 	line "est terminé."
 	done
 
+_RepelWoreOffUseAnotherText::
+	text "L'effet REPOUSSE"
+	line "est terminé."
+
+	para "En utiliser un"
+	line "autre?"
+	done
+
+_UsedAnotherRepelText::
+	text "<PLAYER> utilise"
+	line "@"
+	text_ram wStringBuffer
+	text "!"
+	done
+
 _PokemartBuyingGreetingText::
 	text "Prends ton temps."
 	done
@@ -230,3 +245,17 @@ ENDC
 	line "ami et revenez"
 	cont "plus tard!"
 	done
+
+_GymLeaderRematchText::
+	text "Tu reviens me"
+	line "défier?"
+
+	para "Cette fois, je"
+	line "donne tout!"
+	done
+
+_GymLeaderRematchEndText::
+	text "Bravo!"
+	line "Tu es vraiment"
+	cont "très fort!"
+	prompt

@@ -8,6 +8,9 @@ PokemonFanClub_CheckBikeInBag:
 	ld b, BICYCLE
 	call IsItemInBag
 	ret nz
+	ld b, SKATEBOARD
+	call IsItemInBag
+	ret nz
 	ld b, BIKE_VOUCHER
 	jp IsItemInBag
 

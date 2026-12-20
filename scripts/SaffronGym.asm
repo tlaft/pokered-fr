@@ -35,6 +35,7 @@ SaffronGym_ScriptPointers:
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_SAFFRONGYM_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_SAFFRONGYM_END_BATTLE
 	dw_const SaffronGymSabrinaPostBattle,           SCRIPT_SAFFRONGYM_SABRINA_POST_BATTLE
+	dw_const SaffronGymResetScripts, SCRIPT_SAFFRONGYM_REMATCH_POST_BATTLE
 
 SaffronGymSabrinaPostBattle:
 	ld a, [wIsInBattle]
@@ -114,6 +115,17 @@ SaffronGymSabrinaText:
 	call DisableWaitingAfterTextDisplay
 	jr .done
 .afterBeat
+	ld a, [wNumHoFTeams]
+	and a
+	jr z, .noRematch
+	ld a, 6
+	ld [wGymLeaderNo], a
+	farcall GymLeaderRematch
+	ld a, SCRIPT_SAFFRONGYM_REMATCH_POST_BATTLE
+	ld [wSaffronGymCurScript], a
+	ld [wCurMapScript], a
+	jp TextScriptEnd
+.noRematch
 	ld hl, .PostBattleAdviceText
 	call PrintText
 	jr .done

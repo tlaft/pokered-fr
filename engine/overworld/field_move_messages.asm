@@ -1,4 +1,4 @@
-PrintStrengthText:
+PrintStrengthText::
 	ld hl, wStatusFlags1
 	set BIT_STRENGTH_ACTIVE, [hl]
 	ld hl, UsedStrengthText
@@ -18,7 +18,7 @@ CanMoveBouldersText:
 	text_far _CanMoveBouldersText
 	text_end
 
-IsSurfingAllowed:
+IsSurfingAllowed::
 ; Returns whether surfing is allowed in BIT_SURF_ALLOWED of wStatusFlags1.
 ; Surfing isn't allowed on the Cycling Road or in the lowest level of the
 ; Seafoam Islands before the current has been slowed with boulders.
