@@ -95,6 +95,9 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   https://claude.ai/artifact/2RJa1JawAsHPe8XkVvZocF
   Fait avec `outils/sauvages_extraire.py` puis `outils/sauvages_tableur.py`.
   Les listes de Super Canne sont partagées entre plusieurs lieux.
+  Carte de Kanto avec les Pokémon de chaque lieu : `outils/carte_rendu.py`
+  (dessine Kanto depuis `maps/*.blk`) puis `outils/carte_pokemon.py`
+  (étiquettes depuis le tableau .xlsx).
   Depuis #40, les niveaux du tableau sont des niveaux de base que le jeu
   remonte selon l'équipe (sauf Route 1 et Random City).
 - Niveaux des dresseurs +10 ou 20 % (proposé, pas demandé pour l'instant).
