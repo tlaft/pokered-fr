@@ -565,10 +565,8 @@ CooltrainerMAI:
 	jp AIUseXAttack
 
 CooltrainerFAI:
-	; The intended 25% chance to consider switching will not apply.
-	; Uncomment the line below to fix this.
 	cp 25 percent + 1
-	; ret nc
+	ret nc ; Pokémon Reverse: only a 25% chance to consider it
 	ld a, 10
 	call AICheckIfHPBelowFraction
 	jp c, AIUseHyperPotion
@@ -609,6 +607,9 @@ KogaAI:
 
 BlaineAI:
 	cp 25 percent + 1
+	ret nc
+	ld a, 10 ; Pokémon Reverse: only below 1/10 of its HP
+	call AICheckIfHPBelowFraction
 	ret nc
 	jp AIUseSuperPotion
 
@@ -772,6 +773,7 @@ AIPrintItemUseAndUpdateHPBar:
 	xor a
 	ld [wHPBarType], a
 	predef UpdateHPBar2
+	farcall DrawEnemyHUDAndHPBar ; Pokémon Reverse: update the HUD
 	jp DecrementAICount
 
 AISwitchIfEnoughMons:
@@ -856,7 +858,7 @@ AICureStatus:
 	ld [wEnemyMonStatus], a ; clear status of active enemy
 	ld hl, wEnemyBattleStatus3
 	res BADLY_POISONED, [hl]
-	ret
+	farjp DrawEnemyHUDAndHPBar ; Pokémon Reverse: update the HUD
 
 AIUseXAccuracy: ; unreferenced
 	call AIPlayRestoringSFX
