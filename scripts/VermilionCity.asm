@@ -45,6 +45,12 @@ VermilionCityDefaultScript:
 	ld hl, SSAnneTicketCheckCoords
 	call ArePlayerCoordsInArray
 	ret nc
+	CheckEvent EVENT_SS_ANNE_LEFT
+	jr z, .checkTicket
+	ld a, [wNumHoFTeams]
+	and a
+	ret nz ; after the League, the dock is open again (Miyazawa and Mew)
+.checkTicket
 	xor a
 	ldh [hJoyHeld], a
 	ld [wSavedCoordIndex], a ; unnecessary
