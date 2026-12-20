@@ -44,6 +44,7 @@ EndOfBattle:
 	ld [wForceEvolution], a
 	predef EvolutionAfterBattle
 .resetVariables
+	callfar NuzlockeRemoveDeadMons ; Pokémon Reverse: fainted Pokémon are dead
 	xor a
 	ld [wLowHealthAlarm], a ;disable low health alarm
 	ld [wChannelSoundIDs + CHAN5], a
