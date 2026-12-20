@@ -382,3 +382,8 @@ INCLUDE "engine/battle/decrement_pp.asm"
 SECTION "Nuzlocke", ROMX
 
 INCLUDE "engine/events/nuzlocke.asm"
+
+
+SECTION "Jessie James", ROMX
+
+INCLUDE "engine/events/jessie_james.asm"

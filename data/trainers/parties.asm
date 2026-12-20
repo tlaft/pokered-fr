@@ -605,6 +605,11 @@ RocketData:
 ; Silph Co. 11F
 	db 25, RATTATA, RATTATA, GOLBAT, RATTATA, ARBOK, 0
 	db 32, MAROWAK, DROWZEE, MAROWAK, 0
+; Pokémon Reverse: JESSIE & JAMES, as in Pokémon Yellow (42 to 45)
+	db 14, EKANS, MEOWTH, KOFFING, 0 ; Mt. Moon B2F
+	db 25, KOFFING, MEOWTH, EKANS, 0 ; Rocket Hideout B4F
+	db 27, MEOWTH, ARBOK, WEEZING, 0 ; Pokémon Tower 7F
+	db 31, WEEZING, ARBOK, MEOWTH, 0 ; Silph Co. 11F
 
 CooltrainerMData:
 ; Viridian Gym
