@@ -22,7 +22,10 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
     stats cachés, niveau des dresseurs calé sur le meilleur Pokémon du joueur) ;
   - #40 `niveau-sauvages` (basée sur #39) : niveau des sauvages calé pareil ;
   - #41 `repousse-route1` (basée sur #40) : Repousse selon le meilleur
-    Pokémon, Route 1 garde ses niveaux d'origine.
+    Pokémon, Route 1 garde ses niveaux d'origine ;
+  - #42 `maitre-capacites` : Maître des Capacités au Centre Pokémon de
+    Céladopole, après l'ouverture de la 2e Ligue. Sa liste d'attaques par
+    niveau vient de `outils/tuteur_gen.py` (données de `master`).
 - On ne livre plus que le patch BETA (plus de « BETA TEST »).
 
 ## Règles de travail avec TLAFT

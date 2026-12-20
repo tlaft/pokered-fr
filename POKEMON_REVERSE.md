@@ -53,6 +53,7 @@ deux.
 | [#39](https://github.com/tlaft/pokered-fr/pull/39) | Adversaires plus forts : gènes parfaits, points de stats cachés, niveau calé sur le joueur (BETA) |
 | [#40](https://github.com/tlaft/pokered-fr/pull/40) | Niveau des Pokémon sauvages calé sur le joueur (inclut #39, BETA) |
 | [#41](https://github.com/tlaft/pokered-fr/pull/41) | Repousse selon le meilleur Pokémon, Route 1 sans calage (inclut #40, BETA) |
+| [#42](https://github.com/tlaft/pokered-fr/pull/42) | Maître des Capacités au Centre Pokémon de Céladopole (BETA) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
@@ -232,6 +233,11 @@ Idées abandonnées :
   Chaque membre tire à chaque combat 6 Pokémon
   niv. 100 au premier stade, au hasard selon ses types. Le rival garde
   son starter (premier stade) en dernier.
+- **Maître des Capacités** (#42, BETA) : un vieil homme au Centre Pokémon
+  de Céladopole, présent dès que la 2e Ligue est ouverte. Gratuit. Il
+  apprend à un Pokémon de l'équipe ses attaques par niveau du jeu d'origine
+  (jusqu'à son niveau, **attaques supprimées comprises** puisque c'est le
+  joueur qui choisit) et les attaques des CT et CS qu'il peut apprendre.
 - **Revanches des champions d'arène** (#6) : on peut les redéfier en leur
   parlant (sans nouveau badge ni CT). Ils tirent 6 Pokémon niv. 100 au
   premier stade dans leur type. Giovanni, lui, est dans Random City.
