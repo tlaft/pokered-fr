@@ -146,7 +146,21 @@ GameCornerClerk1Text:
 	call YesNoChoice
 	ld a, [wCurrentMenuItem]
 	and a
-	jr nz, .declined
+	jp nz, .declined
+; Pokémon Reverse: 50 or 500 coins, the player chooses
+	ld hl, .WouldYouLike500Coins
+	call PrintText
+	call SaveScreenTilesToBuffer1
+	ld a, COINS_MENU
+	ld [wTwoOptionMenuID], a
+	hlcoord 14, 7
+	lb bc, 8, 15
+	ld a, TWO_OPTION_MENU
+	ld [wTextBoxID], a
+	call DisplayTextBoxID
+	ld a, [wCurrentMenuItem] ; 0: 500 coins, 1: 50 coins (also B)
+	xor 1
+	ld [wBuffer], a ; 0 = 50 coins, 1 = 500 coins
 	; Can only get more coins if you
 	; - have the Coin Case
 	ld b, COIN_CASE
@@ -154,34 +168,41 @@ GameCornerClerk1Text:
 	jr z, .no_coin_case
 	; - have room in the Coin Case for at least 9 coins
 	call Has9990Coins
-	jr nc, .coin_case_full
-	; - have at least 1000 yen
-	xor a
-	ldh [hMoney], a
-	ldh [hMoney + 2], a
-	ld a, $10
-	ldh [hMoney + 1], a
+	jp nc, .coin_case_full
+	ld a, [wBuffer]
+	and a
+	jr z, .gotRoom
+	ld a, [wPlayerCoins]
+	cp $95 ; room for 500 coins (at most 9499)
+	jp nc, .coin_case_full
+.gotRoom
+	; - have at least 1000 yen (10000 yen for 500 coins)
+	call .LoadPrice
 	call HasEnoughMoney
 	jr nc, .buy_coins
 	ld hl, .CantAffordTheCoins
 	jr .print_ret
 .buy_coins
-	; Spend 1000 yen
-	xor a
-	ldh [hMoney], a
-	ldh [hMoney + 2], a
-	ld a, $10
-	ldh [hMoney + 1], a
+	; Spend 1000 yen (or 10000)
+	call .LoadPrice
 	ld hl, hMoney + 2
 	ld de, wPlayerMoney + 2
 	ld c, $3
 	predef SubBCDPredef
-	; Receive 50 coins
+	; Receive 50 coins (or 500)
 	xor a
 	ldh [hUnusedCoinsByte], a
 	ldh [hCoins], a
 	ld a, $50
 	ldh [hCoins + 1], a
+	ld a, [wBuffer]
+	and a
+	jr z, .gotCoins
+	ld a, $05
+	ldh [hCoins], a
+	xor a
+	ldh [hCoins + 1], a
+.gotCoins
 	ld de, wPlayerCoins + 1
 	ld hl, hCoins + 1
 	ld c, $2
@@ -189,6 +210,10 @@ GameCornerClerk1Text:
 	; Update display
 	call GameCornerDrawCoinBox
 	ld hl, .ThanksHereAre50Coins
+	ld a, [wBuffer]
+	and a
+	jr z, .print_ret
+	ld hl, .ThanksHereAre500Coins
 	jr .print_ret
 .declined
 	ld hl, .PleaseComePlaySometime
@@ -202,8 +227,31 @@ GameCornerClerk1Text:
 	call PrintText
 	jp TextScriptEnd
 
+.LoadPrice:
+	xor a
+	ldh [hMoney], a
+	ldh [hMoney + 2], a
+	ld a, $10
+	ldh [hMoney + 1], a
+	ld a, [wBuffer]
+	and a
+	ret z
+	ld a, $01 ; 10000 yen
+	ldh [hMoney], a
+	xor a
+	ldh [hMoney + 1], a
+	ret
+
 .DoYouNeedSomeGameCoins:
 	text_far _GameCornerClerk1DoYouNeedSomeGameCoinsText
+	text_end
+
+.WouldYouLike500Coins:
+	text_far _GameCornerClerk1WouldYouLike500CoinsText
+	text_end
+
+.ThanksHereAre500Coins:
+	text_far _GameCornerClerk1ThanksHereAre500CoinsText
 	text_end
 
 .ThanksHereAre50Coins:
