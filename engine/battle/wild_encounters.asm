@@ -84,11 +84,11 @@ TryDoWildEncounter:
 	ld a, [wRepelRemainingSteps]
 	and a
 	jr z, .willEncounter
-	ld a, [wPartyMon1Level]
+	ldh a, [hMultiplier] ; Pokémon Reverse: highest party level + 1
 	ld b, a
 	ld a, [wCurEnemyLevel]
 	cp b
-	jr c, .CantEncounter2 ; repel prevents encounters if the leading party mon's level is higher than the wild mon
+	jr c, .CantEncounter2 ; repel prevents encounters if no party mon's level is lower than the wild mon's
 	jr .willEncounter
 .lastRepelStep
 	ld [wRepelRemainingSteps], a
