@@ -152,6 +152,8 @@ StartMenu_Pokemon::
 .cut
 	bit BIT_CASCADEBADGE, a
 	jp z, .newBadgeRequired
+	xor a
+	ld [wSearchedMove], a ; full Cut routine from the party menu
 	predef UsedCut
 	ld a, [wActionResultOrTookBattleTurn]
 	and a
