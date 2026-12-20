@@ -295,7 +295,7 @@ VermilionCityOfficerJennyText:
 	text_asm
 	ld hl, .WatchText
 	ld a, [wPlayerStarter]
-	cp BLASTOISE
+	cp SQUIRTLE
 	jr z, .print ; the player already chose it
 	CheckEvent EVENT_GOT_BLASTOISE_IN_VERMILION
 	ld hl, .HowIsItText
@@ -311,13 +311,13 @@ VermilionCityOfficerJennyText:
 	and a
 	ld hl, .RefusedText
 	jr nz, .print
-	ld a, BLASTOISE
+	ld a, SQUIRTLE
 	ld [wNamedObjectIndex], a
 	ld [wCurPartySpecies], a
 	call GetMonName
 	ld a, $1
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
-	lb bc, BLASTOISE, 10
+	lb bc, SQUIRTLE, 10
 	call GivePokemon
 	jp nc, TextScriptEnd
 	ld a, [wAddedToParty]
