@@ -87,6 +87,7 @@ Route24_TextPointers:
 	dw_const Route24CooltrainerF2Text, TEXT_ROUTE24_COOLTRAINER_F2
 	dw_const Route24Youngster2Text,    TEXT_ROUTE24_YOUNGSTER2
 	dw_const PickUpItemText,           TEXT_ROUTE24_TM_THUNDER_WAVE
+	dw_const Route24DamianText,        TEXT_ROUTE24_DAMIAN
 
 Route24TrainerHeaders:
 	def_trainers 2
@@ -280,3 +281,77 @@ Route24Youngster2EndBattleText:
 Route24Youngster2AfterBattleText:
 	text_far _Route24Youngster2AfterBattleText
 	text_end
+
+; Pokémon Reverse: Damian gives the CHARIZARD line, like in Pokémon Yellow
+Route24DamianText:
+	text_asm
+	ld hl, .NotGoodText
+	ld a, [wPlayerStarter]
+	cp CHARMANDER
+	jr z, .print ; the player already chose it
+	CheckEvent EVENT_GOT_CHARIZARD_ON_ROUTE_24
+	ld hl, .HowIsItText
+	jr nz, .print
+	ld hl, .OfferText
+	call PrintText
+	call YesNoChoice
+	ld a, [wCurrentMenuItem]
+	and a
+	ld hl, .RefusedText
+	jr nz, .print
+	ld a, CHARMANDER
+	ld [wNamedObjectIndex], a
+	ld [wCurPartySpecies], a
+	call GetMonName
+	ld a, $1
+	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
+	lb bc, CHARMANDER, 10
+	call GivePokemon
+	jp nc, TextScriptEnd
+	ld a, [wAddedToParty]
+	and a
+	call z, WaitForTextScrollButtonPress
+	ld a, $1
+	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
+	SetEvent EVENT_GOT_CHARIZARD_ON_ROUTE_24
+	ld hl, .TakeCareText
+.print
+	call PrintText
+	jp TextScriptEnd
+
+.NotGoodText:
+	text "Je ne suis pas"
+	line "doué pour élever"
+	cont "les #MON..."
+	done
+
+.OfferText:
+	text "Je ne suis pas"
+	line "doué pour élever"
+	cont "les #MON."
+
+	para "Je devrais"
+	line "relâcher mon"
+	cont "DRACAUFEU..."
+
+	para "Si tu promets"
+	line "d'en prendre"
+	cont "soin, il est à"
+	cont "toi."
+	done
+
+.TakeCareText:
+	text "Prends bien soin"
+	line "de mon DRACAUFEU!"
+	done
+
+.RefusedText:
+	text "Oh... Je vais"
+	line "devoir le"
+	cont "relâcher alors."
+	done
+
+.HowIsItText:
+	text "Comment va"
+	line "DRACAUFEU?"
+	done

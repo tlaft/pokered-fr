@@ -39,7 +39,7 @@ RocketHideoutB4FSetDefaultScript:
 
 RocketHideoutB4F_ScriptPointers:
 	def_script_pointers
-	dw_const CheckFightingMapTrainers,              SCRIPT_ROCKETHIDEOUTB4F_DEFAULT
+	dw_const RocketHideoutB4FJessieJamesDefaultScript,              SCRIPT_ROCKETHIDEOUTB4F_DEFAULT
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_ROCKETHIDEOUTB4F_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_ROCKETHIDEOUTB4F_END_BATTLE
 	dw_const RocketHideoutB4FBeatGiovanniScript,    SCRIPT_ROCKETHIDEOUTB4F_BEAT_GIOVANNI
@@ -77,14 +77,19 @@ RocketHideoutB4F_TextPointers:
 	def_text_pointers
 	dw_const RocketHideoutB4FGiovanniText,                TEXT_ROCKETHIDEOUTB4F_GIOVANNI
 	dw_const RocketHideoutB4FRocket1Text,                 TEXT_ROCKETHIDEOUTB4F_ROCKET1
+	dw_const RocketHideoutB4FJessieJamesScript, SCRIPT_ROCKETHIDEOUTB4F_JESSIE_JAMES
 	dw_const RocketHideoutB4FRocket2Text,                 TEXT_ROCKETHIDEOUTB4F_ROCKET2
 	dw_const RocketHideoutB4FRocket3Text,                 TEXT_ROCKETHIDEOUTB4F_ROCKET3
 	dw_const PickUpItemText,                              TEXT_ROCKETHIDEOUTB4F_HP_UP
 	dw_const PickUpItemText,                              TEXT_ROCKETHIDEOUTB4F_TM_RAZOR_WIND
 	dw_const PickUpItemText,                              TEXT_ROCKETHIDEOUTB4F_IRON
 	dw_const PickUpItemText,                              TEXT_ROCKETHIDEOUTB4F_SILPH_SCOPE
+	dw_const RocketHideoutB4FJessieJamesTalkText, TEXT_ROCKETHIDEOUTB4F_JESSIE
+	dw_const RocketHideoutB4FJessieJamesTalkText, TEXT_ROCKETHIDEOUTB4F_JAMES
 	dw_const PickUpItemText,                              TEXT_ROCKETHIDEOUTB4F_LIFT_KEY
 	dw_const RocketHideoutB4FGiovanniHopeWeMeetAgainText, TEXT_ROCKETHIDEOUTB4F_GIOVANNI_HOPE_WE_MEET_AGAIN
+	dw_const RocketHideoutB4FJessieJamesIntroText, TEXT_ROCKETHIDEOUTB4F_JESSIE_JAMES_INTRO
+	dw_const RocketHideoutB4FJessieJamesBlastOffText, TEXT_ROCKETHIDEOUTB4F_JESSIE_JAMES_BLAST_OFF
 
 RocketHideout4TrainerHeaders:
 	def_trainers 2
@@ -200,4 +205,41 @@ RocketHideoutB4FRocket3AfterBattleText:
 
 .Text:
 	text_far _RocketHideoutB4FRocket3AfterBattleText
+	text_end
+
+; Pokémon Reverse: JESSIE and JAMES (see engine/events/jessie_james.asm)
+RocketHideoutB4FJessieJamesDefaultScript:
+	farcall JessieJamesCheckTrigger
+	jp nc, CheckFightingMapTrainers
+	ld a, TEXT_ROCKETHIDEOUTB4F_JESSIE_JAMES_INTRO
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesStartBattle
+	ld a, SCRIPT_ROCKETHIDEOUTB4F_JESSIE_JAMES
+	ld [wCurMapScript], a
+	ret
+
+RocketHideoutB4FJessieJamesScript:
+	ld a, [wIsInBattle]
+	cp $ff ; lost battle
+	jr z, .done
+	ld a, TEXT_ROCKETHIDEOUTB4F_JESSIE_JAMES_BLAST_OFF
+	ldh [hTextID], a
+	call DisplayTextID
+	farcall JessieJamesAfterBattle
+.done
+	ld a, SCRIPT_ROCKETHIDEOUTB4F_DEFAULT
+	ld [wCurMapScript], a
+	ret
+
+RocketHideoutB4FJessieJamesTalkText:
+	text_far JessieJamesTalkText
+	text_end
+
+RocketHideoutB4FJessieJamesIntroText:
+	text_far JessieJamesRocketHideoutText
+	text_end
+
+RocketHideoutB4FJessieJamesBlastOffText:
+	text_far JessieJamesBlastOffText
 	text_end

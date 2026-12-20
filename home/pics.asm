@@ -17,6 +17,7 @@ UncompressMonSprite::
 ; $74 ≤ index < $99:       bank $C ("Pics 4")
 ; $99 ≤ index:             bank $D ("Pics 5")
 	ld a, [wCurPartySpecies]
+	call ReverseHook ; Pokémon Reverse: the pictures are those of this species
 	ld b, a
 	cp MEW
 	ld a, BANK(MewPicFront)

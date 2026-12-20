@@ -4,6 +4,9 @@ DisplayStartMenu::
 	ld [rROMB], a
 	ld a, [wWalkBikeSurfState] ; walking/biking/surfing
 	ld [wWalkBikeSurfStateCopy], a
+	ld a, [wUseRegisteredItem] ; Pokémon Reverse: SELECT
+	and a
+	jp nz, StartMenu_RegisteredItem
 	ld a, SFX_START_MENU
 	call PlaySound
 

@@ -4,13 +4,9 @@ ROM0
 	org $0000
 	"rst0"
 	org $0008
-	"rst8"
-	org $0010
-	"rst10"
+	"rst8" ; also uses the space of rst10
 	org $0018
-	"rst18"
-	org $0020
-	"rst20"
+	"rst18" ; also uses the space of rst20
 	org $0028
 	"rst28"
 	org $0030
@@ -188,6 +184,7 @@ WRAM0
 	"Party Data"
 	"Main Data"
 	"Current Box Data"
+	"Follower RAM"
 	org $df00
 	"Stack"
 VRAM
