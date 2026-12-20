@@ -65,6 +65,16 @@ LoadMainData:
 	ld de, wMainDataStart
 	ld bc, wMainDataEnd - wMainDataStart
 	call CopyData
+; Pokémon Reverse: a save from before the bigger bag has its items in the
+; old bag, and nothing (zeros) in the new one: move them over
+	ld a, [wBagItems]
+	and a
+	jr nz, .bagOK
+	ld hl, wOldNumBagItems
+	ld de, wNumBagItems
+	ld bc, OLD_BAG_ITEM_CAPACITY * 2 + 2
+	call CopyData
+.bagOK
 	ld hl, wCurMapTileset
 	set BIT_NO_PREVIOUS_MAP, [hl]
 	ld hl, sSpriteData
