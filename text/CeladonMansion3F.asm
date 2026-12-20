@@ -65,3 +65,35 @@ _CeladonMansion3FDevRoomSignText::
 	text "GAME FREAK"
 	line "Développement"
 	done
+
+_CeladonMansion3FLeague2Text::
+	text "Au fait! On vient"
+	line "de m'informer"
+	cont "qu'une 2e LIGUE"
+	cont "t'attend au"
+	cont "PLATEAU INDIGO!"
+	done
+
+_CeladonMansion3FLeague2AfterHoFText::
+	text "Au fait! On vient"
+	line "de m'informer"
+	cont "qu'une 2e LIGUE"
+	cont "existe!"
+
+	para "Deviens MAITRE de"
+	line "la LIGUE, et elle"
+	cont "t'attendra au"
+	cont "PLATEAU INDIGO!"
+	done
+
+_CeladonMansion3FClaudeText::
+	text "Salut! Moi, c'est"
+	line "CLAUDE!"
+
+	para "J'ai codé"
+	line "#MON REVERSE"
+	cont "avec les idées"
+	cont "de TLAFT!"
+
+	para "Amuse-toi bien!"
+	done
