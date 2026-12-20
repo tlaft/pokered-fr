@@ -19,6 +19,7 @@ PlayBattleMusic::
 	cp OPP_RIVAL3
 	jr z, .finalBattle
 	cp OPP_CHIEF ; Miyazawa
+	cp OPP_PROF_OAK
 	jr z, .finalBattle
 	cp OPP_LANCE
 	jr nz, .normalTrainerBattle
