@@ -391,4 +391,9 @@ ENDM
 	const TOGGLE_SEAFOAM_ISLANDS_B4F_BOULDER_2 ; E2
 	const TOGGLE_ARTICUNO                      ; E3 X
 
+	toggle_consts_for VERMILION_DOCK
+	const TOGGLE_VERMILION_DOCK_MIYAZAWA       ; E4
+	const TOGGLE_VERMILION_DOCK_MEW1           ; E5
+	const TOGGLE_VERMILION_DOCK_MEW2           ; E6
+
 DEF NUM_TOGGLEABLE_OBJECTS EQU const_value

@@ -68,7 +68,7 @@ TrainerNamePointers:
 .JugglerName:       db "JONGLEUR@"
 .BlackbeltName:     db "KARATEKA@"
 .ProfOakName:       db "PROF.CHEN@"
-.ChiefName:         db "CHIEF@"
+.ChiefName:         db "MIYAZAWA@"
 .ScientistName:     db "SCIENTIFIQUE@"
 .RocketName:        db "ROCKET@"
 .CooltrainerMName:  db "TOPDRESSEUR♂@"

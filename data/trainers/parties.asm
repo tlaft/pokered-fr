@@ -504,7 +504,9 @@ ProfOakData:
 	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, CHARIZARD, 70, GYARADOS, 0
 
 ChiefData:
-; none
+; Miyazawa, winner of the first official Pokémon tournament
+; (Nintendo Cup '97, Space World 1997), Vermilion Dock
+	db $FF, 100, JYNX, 100, ARTICUNO, 100, TAUROS, 100, ELECTRODE, 100, STARMIE, 100, KANGASKHAN, 0
 
 ScientistData:
 ; Unused
