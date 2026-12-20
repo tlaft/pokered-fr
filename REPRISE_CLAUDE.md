@@ -19,7 +19,8 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   - #38 `titre-starters` : écran titre avec Carapuce, Bulbizarre, Salamèche
     côte à côte, centrés, sans le joueur, sans défilement ;
   - #39 `difficulte-stats` : adversaires plus forts (gènes max, points de
-    stats cachés, niveau des dresseurs calé sur le meilleur Pokémon du joueur).
+    stats cachés, niveau des dresseurs calé sur le meilleur Pokémon du joueur) ;
+  - #40 `niveau-sauvages` (basée sur #39) : niveau des sauvages calé pareil.
 - On ne livre plus que le patch BETA (plus de « BETA TEST »).
 
 ## Règles de travail avec TLAFT
@@ -72,6 +73,15 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 - Après `buildall.sh`, le dépôt de travail est sur `build-normal` :
   revenir sur la bonne branche avant de modifier (erreur déjà commise).
 - PyBoy : faire `tick(2, True)` avant une capture, sinon l'écran est noir.
+  Pour marcher ou ouvrir un menu : `button_press`, quelques `tick`, puis
+  `button_release` (un simple `button` est souvent ignoré).
+- Tester un combat sans jouer : sur la version de test, écrire `wCurOpponent`
+  (et `wTrainerNo`, ou `wCurEnemyLevel` pour un sauvage) en RAM dans le
+  monde ; `wNumHoFTeams` à 0 évite les revanches des champions.
+- `wGrassMons`/`wWaterMons` partagent la RAM avec `wEnemyMons` : rechargés
+  à chaque retour sur la carte, mais ne rien y écrire hors combat.
+- `buildall.sh` efface `outils/` en route (une branche le suit) : garder une
+  copie des scripts hors du dépôt et y pointer.
 
 ## Idées en attente
 - Pokémon sauvages qui « débordent » d'une route à l'autre (TLAFT fait les
@@ -81,6 +91,8 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
   Fait avec `outils/sauvages_extraire.py` puis `outils/sauvages_tableur.py`.
   Les listes de Super Canne sont partagées entre plusieurs lieux.
 - Niveaux des dresseurs +10 ou 20 % (proposé, pas demandé pour l'instant).
+- Faire évoluer les Pokémon des dresseurs et des sauvages dont le niveau
+  monte (TLAFT : « on verra après »).
 - Attaques choisies à la main pour les champions d'arène.
 - Taux de capture selon le stade d'évolution.
 - Pokémon de la démo Space World.

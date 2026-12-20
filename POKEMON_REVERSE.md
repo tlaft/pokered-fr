@@ -51,6 +51,7 @@ deux.
 | [#27](https://github.com/tlaft/pokered-fr/pull/27) | Centre Pokémon : l'infirmière soigne directement |
 | [#26](https://github.com/tlaft/pokered-fr/pull/26) | Pikachu suit le joueur et surfe, comme dans Jaune (basée sur `random-city`) |
 | [#39](https://github.com/tlaft/pokered-fr/pull/39) | Adversaires plus forts : gènes parfaits, points de stats cachés, niveau calé sur le joueur (BETA) |
+| [#40](https://github.com/tlaft/pokered-fr/pull/40) | Niveau des Pokémon sauvages calé sur le joueur (inclut #39, BETA) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
@@ -155,6 +156,10 @@ Idées abandonnées :
     la différence (écarts gardés). Un dresseur déjà plus haut ne change pas.
     Les attaques suivent le niveau, pas les évolutions (un Rattata reste un
     Rattata).
+  - Niveau des **Pokémon sauvages** calé de la même façon (#40) : le plus
+    fort de la liste (herbes, eau, Canne, Bonne Canne, Super Canne du lieu)
+    prend le niveau du meilleur Pokémon du joueur, les autres gardent leur
+    écart. Pas pour Random City ni les Pokémon fixes (Ronflex, Mew…).
 - **Bug d'origine corrigé** (#3) : un Pokémon capturé après avoir utilisé
   Morphing garde son espèce (avant, il devenait Métamorph).
 
@@ -306,7 +311,7 @@ Lokhlass, Ronflex, Électhor, Dracolosse).
 4. **CS05** (ancienne Flash) : quelle attaque à la place ?
 5. **Sac plus grand** : rend les anciennes sauvegardes incompatibles.
 6. Ce que dit **Miyazawa** quand on le bat.
-7. **Niveau maximum 150**, et niveau des Pokémon sauvages adapté à l'équipe.
+7. **Niveau maximum 150** (le niveau des sauvages suit l'équipe depuis #40).
 8. **Niveaux des dresseurs +10 ou 20 %** en plus de #39, si les combats
    restent trop faciles.
 
