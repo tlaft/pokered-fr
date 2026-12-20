@@ -69,6 +69,9 @@
 	const CRED_ZEHHUGO        ; $42
 	const CRED_NOAPRODTEST    ; $43
 	const CRED_HUDSONBUECHELE ; $44
+	const CRED_REVERSE        ; $45
+	const CRED_CLAUDE_1       ; $46
+	const CRED_CLAUDE_2       ; $47
 DEF NUM_CRED_STRINGS EQU const_value
 
 	const_def -1, -1

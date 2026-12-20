@@ -37,6 +37,7 @@ FuchsiaGym_ScriptPointers:
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_FUCHSIAGYM_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_FUCHSIAGYM_END_BATTLE
 	dw_const FuchsiaGymKogaPostBattleScript,        SCRIPT_FUCHSIAGYM_KOGA_POST_BATTLE
+	dw_const FuchsiaGymResetScripts, SCRIPT_FUCHSIAGYM_REMATCH_POST_BATTLE
 
 FuchsiaGymKogaPostBattleScript:
 	ld a, [wIsInBattle]
@@ -113,6 +114,17 @@ FuchsiaGymKogaText:
 	call DisableWaitingAfterTextDisplay
 	jr .done
 .afterBeat
+	ld a, [wNumHoFTeams]
+	and a
+	jr z, .noRematch
+	ld a, 5
+	ld [wGymLeaderNo], a
+	farcall GymLeaderRematch
+	ld a, SCRIPT_FUCHSIAGYM_REMATCH_POST_BATTLE
+	ld [wFuchsiaGymCurScript], a
+	ld [wCurMapScript], a
+	jp TextScriptEnd
+.noRematch
 	ld hl, .PostBattleAdviceText
 	call PrintText
 	jr .done

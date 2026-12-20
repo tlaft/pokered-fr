@@ -78,6 +78,9 @@ TryDoWildEncounter:
 	ld a, [hl]
 	ld [wCurPartySpecies], a
 	ld [wEnemyMonSpecies2], a
+	ld d, h
+	ld e, l
+	farcall ReverseWildEncounterLevelBoost ; Pokémon Reverse
 	ld a, [wRepelRemainingSteps]
 	and a
 	jr z, .willEncounter

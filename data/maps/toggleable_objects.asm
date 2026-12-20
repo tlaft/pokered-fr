@@ -418,6 +418,11 @@ ToggleableObjectStates:
 	toggle_object_state SEAFOAMISLANDSB4F_BOULDER2, OFF
 	toggle_object_state SEAFOAMISLANDSB4F_ARTICUNO, ON
 
+	toggleable_objects_for VERMILION_DOCK
+	toggle_object_state VERMILIONDOCK_MIYAZAWA, OFF
+	toggle_object_state VERMILIONDOCK_MEW1, OFF
+	toggle_object_state VERMILIONDOCK_MEW2, OFF
+
 	assert_table_length NUM_TOGGLEABLE_OBJECTS
 
 	db -1, 1, ON ; end
