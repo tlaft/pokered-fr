@@ -211,9 +211,13 @@ ReadTrainer:
 ; - if [wLoneAttackNo] != 0, one pokemon on the team has a special move
 ; else the first byte is the level of every pokemon on the team
 .IterateTrainer
+; Pokémon Reverse: if the trainer's strongest Pokémon is below the player's
+; strongest one, the whole team goes up by the difference (d)
+	call .GetLevelBoost
 	ld a, [hli]
 	cp $FF ; is the trainer special?
 	jr z, .SpecialTrainer ; if so, check for special moves
+	call .AddLevelBoost
 	ld [wCurEnemyLevel], a
 .LoopTrainerData
 	ld a, [hli]
@@ -234,13 +238,16 @@ ReadTrainer:
 	ld a, [hli]
 	and a ; have we reached the end of the trainer data?
 	jr z, .AddLoneMove
+	call .AddLevelBoost
 	ld [wCurEnemyLevel], a
 	ld a, [hli]
 	ld [wCurPartySpecies], a
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
 	push hl
+	push de
 	call AddPartyMon
+	pop de
 	pop hl
 	jr .SpecialTrainer
 .AddLoneMove
@@ -329,6 +336,8 @@ ReadTrainer:
 	ld a, b
 	ld [wEnemyMon6Moves + 2], a
 .FinishUp
+; Pokémon Reverse: perfect DVs and stat exp for every trainer Pokémon
+	farcall ReverseBoostTrainerParty
 ; clear wAmountMoneyWon addresses
 	xor a
 	ld de, wAmountMoneyWon
@@ -350,6 +359,58 @@ ReadTrainer:
 	inc de
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLevel times
+	ret
+
+; Pokémon Reverse: d = highest level of the player's party minus highest level
+; of the trainer's data at hl (0 if not higher); hl is kept
+.GetLevelBoost
+	push hl
+	ld e, 0
+	ld a, [hli]
+	cp $FF
+	jr z, .trainerMaxLoop
+	ld e, a ; the whole team has this level
+	jr .gotTrainerMax
+.trainerMaxLoop
+	ld a, [hli]
+	and a
+	jr z, .gotTrainerMax
+	inc hl ; skip the species
+	cp e
+	jr c, .trainerMaxLoop
+	ld e, a
+	jr .trainerMaxLoop
+.gotTrainerMax
+	ld hl, wPartyMon1Level
+	ld a, [wPartyCount]
+	ld c, a
+	ld d, 0
+.playerMaxLoop
+	ld a, [hl]
+	cp d
+	jr c, .notHigher
+	ld d, a
+.notHigher
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	dec c
+	jr nz, .playerMaxLoop
+	ld a, d
+	sub e
+	jr nc, .gotBoost
+	xor a
+.gotBoost
+	ld d, a
+	pop hl
+	ret
+
+.AddLevelBoost
+	add d
+	cp MAX_LEVEL + 1
+	ret c
+	ld a, MAX_LEVEL
 	ret
 
 MiyazawaMoves:

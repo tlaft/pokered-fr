@@ -4369,22 +4369,18 @@ GetEnemyMonStat:
 	pop de
 	ret
 .notLinkBattle
-	ld a, [wEnemyMonLevel]
-	ld [wCurEnemyLevel], a
-	ld a, [wEnemyMonSpecies]
-	ld [wCurSpecies], a
-	call GetMonHeader
-	ld hl, wEnemyMonDVs
-	ld de, wLoadedMonSpeedExp
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
-	pop bc
+; Pokémon Reverse: the enemy's stats include stat exp and perfect DVs, so they
+; are read (unmodified by stat stages) instead of being calculated again
+	ld hl, wEnemyMonUnmodifiedMaxHP
+	dec c
+	sla c
 	ld b, $0
-	ld hl, wLoadedMonSpeedExp - $b ; this base address makes CalcStat look in [wLoadedMonSpeedExp] for DVs
-	call CalcStat
+	add hl, bc
+	ld a, [hli]
+	ldh [hMultiplicand + 1], a
+	ld a, [hl]
+	ldh [hMultiplicand + 2], a
+	pop bc
 	pop de
 	ret
 
@@ -6241,11 +6237,8 @@ LoadEnemyMonData:
 	ld a, [wCurEnemyLevel]
 	ld [de], a
 	inc de
-	ld b, $0
+	call ReverseCalcEnemyStats ; Pokémon Reverse: stronger opponents
 	ld hl, wEnemyMonHP
-	push hl
-	call CalcStats
-	pop hl
 	ld a, [wIsInBattle]
 	cp $2 ; is it a trainer battle?
 	jr z, .copyHPAndStatusFromPartyData
