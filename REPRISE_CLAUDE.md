@@ -25,9 +25,7 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
     Pokémon, Route 1 garde ses niveaux d'origine ;
   - #42 `maitre-capacites` : Maître des Capacités au Centre Pokémon de
     Céladopole, après l'ouverture de la 2e Ligue. Sa liste d'attaques par
-    niveau vient de `outils/tuteur_gen.py` (données de `master`) ;
-  - #43 `suiveur-151` : le premier POKéMON suit le joueur (les 151), réglage
-    SUIVEUR dans les Options.
+    niveau vient de `outils/tuteur_gen.py` (données de `master`).
 - On ne livre plus que le patch BETA (plus de « BETA TEST »).
 
 ## Règles de travail avec TLAFT
@@ -92,19 +90,21 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 - `buildall.sh` efface `outils/` en route (une branche le suit) : garder une
   copie des scripts hors du dépôt et y pointer.
 
-## Suiveurs des 151 (#43) : terminé le 29 décembre
-- Branche `suiveur-151`, à la fin de `BR` dans `outils/buildall.sh`, incluse
-  dans les patchs BETA. Le premier POKéMON non K.O. suit le joueur ; ligne
-  « SUIVEUR OUI NON » des Options (même réglage que RANGER / SORTIR,
-  `wFollowerHidden`, sauvegardé).
+## Suiveurs des 151 (#43) : prêts mais mis de côté
+- Décision de TLAFT (29 décembre) : **seul Pikachu suit le joueur pour le
+  moment**. La branche `suiveur-151` marche, mais elle n'est pas dans `BR` de
+  `outils/buildall.sh` ni dans les patchs. Ne pas l'activer sans sa demande ;
+  pour l'activer, l'ajouter à la fin de `BR`.
+- Contenu : le premier POKéMON non K.O. suit le joueur ; ligne « SUIVEUR OUI
+  NON » des Options (même réglage que RANGER / SORTIR, `wFollowerHidden`).
 - Code : `engine/overworld/follower_*.asm` ; planches dans `gfx/followers/`
   (ShockSlayer / Crystal Clear, à créditer).
-- La « bank1 » n'a plus que 43 octets libres : mettre le nouveau code ailleurs.
+- Sur cette branche, la « bank1 » n'a plus que 43 octets libres : mettre le nouveau code ailleurs.
 - Testé dans l'émulateur en Bleu (les 151, 4 directions, avec et sans mode
   REVERSE, K.O., combat, changement de carte, vélo, surf, sauvegarde).
   En Rouge : démarrage et Options seulement.
-- En attente du choix de TLAFT : le suiveur sautille en marchant ; les planches
-  ont aussi de vraies images de pas, pas encore utilisées. Lui montrer avant.
+- Le suiveur sautille en marchant ; les planches ont aussi de vraies images de
+  pas, pas utilisées (aperçu montré à TLAFT le 29 décembre).
 
 ## Idées en attente
 - Pokémon sauvages qui « débordent » d'une route à l'autre (TLAFT fait les

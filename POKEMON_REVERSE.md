@@ -54,12 +54,15 @@ deux.
 | [#40](https://github.com/tlaft/pokered-fr/pull/40) | Niveau des Pokémon sauvages calé sur le joueur (inclut #39, BETA) |
 | [#41](https://github.com/tlaft/pokered-fr/pull/41) | Repousse selon le meilleur Pokémon, Route 1 sans calage (inclut #40, BETA) |
 | [#42](https://github.com/tlaft/pokered-fr/pull/42) | Maître des Capacités au Centre Pokémon de Céladopole (BETA) |
-| [#43](https://github.com/tlaft/pokered-fr/pull/43) | Le premier Pokémon de l'équipe suit le joueur (les 151), réglage SUIVEUR dans les Options (BETA) |
 
 Branche `random-city` (sans demande de fusion, elle contient déjà toutes
 les autres) : Random City, voir plus bas. Elle fait partie des patchs.
 
 Idées abandonnées :
+- n'importe quel Pokémon qui suit le joueur ([#2](https://github.com/tlaft/pokered-fr/pull/2),
+  fermée) : seul Pikachu suit le joueur (#26) ;
+  les 151 suiveurs sont prêts dans [#43](https://github.com/tlaft/pokered-fr/pull/43)
+  mais mis de côté, hors des patchs (décision du 29 décembre) ;
 - pour Random City : l'entrée à Bourg-Palette, la petite porte avec un
   panneau, le tunnel du Machoc, la Boutique et l'arène au hasard
   (remplacées par le poste de garde de Carmin et la maison de Giovanni).
@@ -182,16 +185,12 @@ Idées abandonnées :
   elle se remplit de droite à gauche, en gris clair, et rejoint le cadre
   à angle droit.
 - **Icône Poké Ball** ronde en combat sauvage si l'espèce est déjà capturée.
-- **Le premier Pokémon suit le joueur** (#43, BETA) : le premier Pokémon de
-  l'équipe qui n'est pas K.O. marche derrière le joueur, dans les
-  4 directions, pour les 151 espèces (en mode REVERSE, celle qu'il montre).
-  Sprites de ShockSlayer et de l'équipe de Pokémon Crystal Clear (crédits
-  dans `gfx/followers/CREDITS.md`) ; Pikachu garde son sprite de Jaune. On
-  peut lui parler (son nom et son cri). Ligne **SUIVEUR OUI / NON** dans les
-  Options, enregistrée avec la partie : c'est le même réglage que RANGER /
-  SORTIR du menu POKéMON. Il disparaît à vélo et en surf.
-- **Surf sur Pikachu** (#26) : avec un Pikachu dans l'équipe, on surfe sur
-  lui (sprite de Jaune) au lieu du Phoque.
+- **Pikachu suit le joueur** (#26), comme dans Jaune : le premier Pikachu
+  de l'équipe qui n'est pas K.O., avec son sprite de Pokémon Jaune dans
+  les 4 directions. On peut lui parler (« PIKACHU: Pika! » et son cri)
+  et le ranger ou le ressortir depuis le menu POKéMON (RANGER / SORTIR).
+  Il disparaît à vélo et en surf. Avec un Pikachu dans l'équipe, on
+  **surfe sur Pikachu** (sprite de Jaune) au lieu du Phoque.
 - **Objet sur SELECT** (#33) : dans le sac, UTIL. / JETER / SELECT.
   Bicyclette, skateboard, cherch'objet, cannes, corde sortie ou poké flûte
   s'utilisent ensuite d'un appui sur SELECT.
