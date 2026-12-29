@@ -2285,7 +2285,9 @@ wFollowerToY:: db
 wFollowerGfx:: db
 wFollowerAnimCounter:: db
 wFollowerMap:: db
-wFollowerIcon:: db ; party index of the following PIKACHU
+wFollowerIcon:: db ; party index of the following Pokémon
+wFollowerDexNum:: db ; Pokédex number it is shown as
+wFollowerSpecies:: db ; species whose sprite is loaded
 wFollowerFacing:: db ; FOLLOWER_FACING_* (4-direction sprites only)
 
 

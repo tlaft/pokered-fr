@@ -560,13 +560,13 @@ GetMonFieldMoves:
 .done
 	pop hl
 	call AddObtainedHMFieldMoves
-; the PIKACHU following the player can be put back in its Poké Ball or let
+; the Pokémon following the player can be put back in its Poké Ball or let
 ; out again
 	push hl
-	farcall FollowerGetPikachu
+	farcall FollowerGetMon
 	pop hl
 	ret c
-	ld a, [wFollowerIcon] ; party index of the following PIKACHU
+	ld a, [wFollowerIcon] ; party index of the following Pokémon
 	ld c, a
 	ld a, [wWhichPokemon]
 	cp c

@@ -462,7 +462,10 @@ DisplayOptionMenu:
 	hlcoord 1, 11
 	ld de, BattleStyleOptionText
 	call PlaceString
-	hlcoord 2, 16
+	hlcoord 1, 15
+	ld de, FollowerOptionText
+	call PlaceString
+	hlcoord 2, 17
 	ld de, OptionMenuCancelText
 	call PlaceString
 	xor a
@@ -497,7 +500,7 @@ DisplayOptionMenu:
 	jr z, .checkDirectionKeys
 ; A was pressed
 	ld a, [wTopMenuItemY]
-	cp 16 ; is the cursor on Cancel?
+	cp 17 ; is the cursor on Cancel?
 	jr nz, .loop
 .exitMenu
 	ld a, SFX_PRESS_AB
@@ -515,6 +518,67 @@ DisplayOptionMenu:
 	jr nz, .upPressed
 	cp 8 ; cursor in Battle Animation section?
 	jr z, .cursorInBattleAnimation
+	cp 13 ; cursor in Battle Style section?
+	jr z, .cursorInBattleStyle
+	cp 15 ; cursor in Follower section?
+	jr z, .cursorInFollower
+	cp 17 ; cursor on Cancel?
+	jp z, .loop
+; cursor in Text Speed
+	bit B_PAD_LEFT, b
+	jp nz, .pressedLeftInTextSpeed
+	jp .pressedRightInTextSpeed
+.downPressed
+; Y: 3 text speed, 8 animation, 13 style, 15 follower, 17 Cancel
+	cp 17
+	ld b, 3
+	jr z, .moveCursor
+	cp 3
+	ld b, 8
+	jr z, .moveCursor
+	cp 8
+	ld b, 13
+	jr z, .moveCursor
+	cp 13
+	ld b, 15
+	jr z, .moveCursor
+	ld b, 17
+	jr .moveCursor
+.upPressed
+	cp 3
+	ld b, 17
+	jr z, .moveCursor
+	cp 8
+	ld b, 3
+	jr z, .moveCursor
+	cp 13
+	ld b, 8
+	jr z, .moveCursor
+	cp 15
+	ld b, 13
+	jr z, .moveCursor
+	ld b, 15
+.moveCursor
+	ld a, b
+	ld [wTopMenuItemY], a
+	call GetOptionCursorX
+	ld [wTopMenuItemX], a
+	call PlaceUnfilledArrowMenuCursor
+	jp .loop
+.cursorInFollower
+; the same setting as RANGER / SORTIR in the party menu
+	ld a, [wFollowerHidden]
+	and a
+	ld a, 1
+	jr z, .gotHidden
+	xor a
+.gotHidden
+	ld [wFollowerHidden], a
+	farcall FollowerResetPosition
+	ld a, 15
+	call GetOptionCursorX
+	jp .eraseOldMenuCursor
+.cursorInBattleAnimation
 	cp 13 ; cursor in Battle Style section?
 	jr z, .cursorInBattleStyle
 	cp 16 ; cursor on Cancel?
@@ -593,6 +657,33 @@ DisplayOptionMenu:
 	ld [wOptionsTextSpeedCursorX], a ; text speed cursor X coordinate
 	jp .eraseOldMenuCursor
 
+GetOptionCursorX:
+; a = cursor row; returns a = column of the current choice on that row
+	cp 3
+	jr z, .speed
+	cp 8
+	jr z, .anim
+	cp 15
+	jr z, .follower
+	ld a, 1
+	ret
+.speed
+	ld a, [wOptionsTextSpeedCursorX]
+	ret
+.anim
+	ld a, [wOptionsBattleAnimCursorX]
+	ret
+.follower
+	ld a, [wFollowerHidden]
+	and a
+	ld a, 10
+	ret z
+	ld a, 14
+	ret
+
+FollowerOptionText:
+	db " SUIVEUR  OUI NON@"
+
 TextSpeedOptionText:
 	db   "VIT. TEXTE"
 	next " 3     2      1   @"
@@ -665,8 +756,12 @@ SetCursorPositionsFromOptions:
 	ld [wOptionsBattleStyleCursorX], a ; battle style cursor X coordinate
 	hlcoord 0, 13
 	call .placeUnfilledRightArrow
+	ld a, 15
+	call GetOptionCursorX
+	hlcoord 0, 15
+	call .placeUnfilledRightArrow
 ; cursor in front of Cancel
-	hlcoord 0, 16
+	hlcoord 0, 17
 	ld a, 1
 .placeUnfilledRightArrow
 	ld e, a

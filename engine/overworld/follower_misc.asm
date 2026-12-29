@@ -73,7 +73,7 @@ FollowerCheckInFront::
 	ld a, [wWalkCounter]
 	and a
 	ret nz
-	farcall FollowerGetPikachu
+	farcall FollowerGetMon
 	ret c
 ; b, c = offset of the tile in front of the player
 	ld a, [wSpritePlayerStateData1FacingDirection]
@@ -99,23 +99,28 @@ FollowerCheckInFront::
 	ret
 
 FollowerText::
-	farcall FollowerGetPikachu
-	ld a, [wFollowerIcon] ; party index of the following PIKACHU
+; its name and its cry
+	farcall FollowerGetMon
+	ld a, [wFollowerIcon]
 	ld hl, wPartyMonNicks
 	call GetPartyMonName
 	ld hl, .NameText
+	ld a, [wFollowerDexNum]
+	cp DEX_PIKACHU
+	jr nz, .gotText
+	ld hl, .PikachuText
+.gotText
 	call PrintText
-	ld a, PIKACHU ; Pokémon Reverse: PIKACHU's cry in both modes
-	ld b, a
-	CheckEvent EVENT_REVERSE_MODE_OFF
-	ld a, b
-	jr nz, .gotCry
-	ld a, RAICHU ; shown (and heard) as PIKACHU
-.gotCry
+	ld a, [wFollowerSpecies]
 	call PlayCry
 	jp WaitForSoundToFinish
 
 .NameText:
+	text_ram wNameBuffer
+	text " !"
+	done
+
+.PikachuText:
 	text_ram wNameBuffer
 	text ": Pika!"
 	done

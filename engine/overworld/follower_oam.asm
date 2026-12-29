@@ -47,8 +47,15 @@ DrawFollower:
 	ld a, [wSpritePlayerStateData1ImageIndex]
 	inc a ; is the player hidden?
 	ret z
-	call FollowerGetPikachu
-	ret c ; no PIKACHU in the party any more (or fainted)
+	call FollowerGetMon
+	ret c ; no Pokémon able to walk
+; hidden until its sprite is reloaded if the walking Pokémon has changed
+	ld hl, wPartySpecies
+	ld b, 0
+	add hl, bc
+	ld a, [wFollowerSpecies]
+	cp [hl]
+	ret nz
 
 ; make sure there is room left in the OAM buffer
 	ld a, [wMovementFlags]
@@ -307,3 +314,31 @@ FollowerGetPikachu::
 	scf
 	ret
 
+
+FollowerGetMon::
+; Pokémon Reverse: c = party index of the first Pokémon that has not fainted
+; carry if there is none
+	ld a, [wPartyCount]
+	and a
+	jr z, .none
+	ld b, a
+	ld c, 0
+	ld hl, wPartyMon1HP
+	ld de, PARTYMON_STRUCT_LENGTH
+.loop
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr nz, .found
+	add hl, de
+	inc c
+	dec b
+	jr nz, .loop
+.none
+	scf
+	ret
+.found
+	ld a, c
+	ld [wFollowerIcon], a
+	and a
+	ret
