@@ -88,6 +88,20 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 - `buildall.sh` efface `outils/` en route (une branche le suit) : garder une
   copie des scripts hors du dépôt et y pointer.
 
+## En cours au 29 décembre : suiveurs des 151
+
+- Branche `suiveur-151` (basée sur `build-normal`), **ne compile pas** et n'est pas
+  dans la liste de `outils/buildall.sh`. Pas de PR.
+- Demande de TLAFT : le premier POKéMON non K.O. suit le joueur, avec une
+  fonction qu'on peut activer ou désactiver (ligne « SUIVEUR OUI NON » des
+  Options, même réglage que RANGER / SORTIR).
+- Reste à faire : dans `engine/menus/main_menu.asm`, retirer le bloc dupliqué à
+  partir de `.cursorInBattleAnimation` ; la « bank1 » déborde (177 octets avec
+  le doublon), il faudra peut-être déplacer du code ; puis tester dans l'émulateur.
+- Ces sprites (ShockSlayer / Crystal Clear) avaient été mis puis retirés le
+  4 décembre (commits bb0a74b3 puis 8ae5c3a2). TLAFT les a revus en planche le
+  29 décembre avant de demander leur retour. Les créditer.
+
 ## Idées en attente
 - Pokémon sauvages qui « débordent » d'une route à l'autre (TLAFT fait les
   listes à la main). Tableau en français, à relire quand il dit que c'est
