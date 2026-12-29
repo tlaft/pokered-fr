@@ -66,8 +66,44 @@ MomSprite::              INCBIN "gfx/sprites/mom.2bpp"
 BaldingGuySprite::       INCBIN "gfx/sprites/balding_guy.2bpp"
 LittleBoySprite::        INCBIN "gfx/sprites/little_boy.2bpp"
 GameboyKidSprite::       INCBIN "gfx/sprites/gameboy_kid.2bpp"
+PUSHS
+SECTION "Claude Sprite", ROMX
+ClaudeSprite::           INCBIN "gfx/sprites/claude.2bpp" ; Pokémon Reverse
+JessieSprite::           INCBIN "gfx/sprites/jessie.2bpp" ; from Pokémon Yellow
+JamesSprite::            INCBIN "gfx/sprites/james.2bpp" ; from Pokémon Yellow
+POPS
 FairySprite::            INCBIN "gfx/sprites/fairy.2bpp"
 AgathaSprite::           INCBIN "gfx/sprites/agatha.2bpp"
 BrunoSprite::            INCBIN "gfx/sprites/bruno.2bpp"
 LoreleiSprite::          INCBIN "gfx/sprites/lorelei.2bpp"
 SeelSprite::             INCBIN "gfx/sprites/seel.2bpp"
+
+
+SECTION "Skateboard Sprite", ROMX
+
+RedSkateboardSprite::    INCBIN "gfx/sprites/red_skateboard.2bpp"
+
+
+SECTION "Pikachu Sprite", ROMX
+
+; from Pokémon Yellow: the PIKACHU following the player
+PikachuSprite:: INCBIN "gfx/sprites/pikachu.2bpp"
+SurfingPikachuSprite:: INCBIN "gfx/sprites/surfing_pikachu.2bpp" ; the player SURFing on PIKACHU
+
+
+; Pokémon Reverse: walking sprites of the 151 Pokémon for the Pokémon following
+; the player (credits in gfx/followers/CREDITS.md)
+SECTION "Follower Sprites 001", ROMX
+FollowerSprites001:: INCBIN "gfx/followers/001-032.2bpp"
+
+SECTION "Follower Sprites 033", ROMX
+FollowerSprites033:: INCBIN "gfx/followers/033-064.2bpp"
+
+SECTION "Follower Sprites 065", ROMX
+FollowerSprites065:: INCBIN "gfx/followers/065-096.2bpp"
+
+SECTION "Follower Sprites 097", ROMX
+FollowerSprites097:: INCBIN "gfx/followers/097-128.2bpp"
+
+SECTION "Follower Sprites 129", ROMX
+FollowerSprites129:: INCBIN "gfx/followers/129-151.2bpp"

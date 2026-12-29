@@ -7,7 +7,12 @@
 	const EVENT_HALL_OF_FAME_DEX_RATING
 	const_skip 2
 	const EVENT_PALLET_AFTER_GETTING_POKEBALLS
-	const_skip 17
+; Pokémon Reverse: drinks bought at the Celadon vending machines (4 at most)
+	const EVENT_BOUGHT_FRESH_WATER_1
+	const EVENT_BOUGHT_FRESH_WATER_2
+	const EVENT_BOUGHT_SODA_POP
+	const EVENT_BOUGHT_LEMONADE
+	const_skip 13
 	const EVENT_GOT_TOWN_MAP
 	const EVENT_ENTERED_BLUES_HOUSE
 	const EVENT_DAISY_WALKING
@@ -25,7 +30,12 @@
 	const_next $28
 	const EVENT_VIRIDIAN_GYM_OPEN
 	const EVENT_GOT_TM42
-	const_skip 14
+; Pokémon Reverse: REVERSE mode switched off (Prof. Oak), and boxes still to
+; convert to the current mode (EVENT_REVERSE_BOX_1 must stay below 256)
+	const EVENT_REVERSE_MODE_OFF
+	const EVENT_REVERSE_BOX_1
+	const_skip NUM_BOXES - 1
+	const_skip 14 - 1 - NUM_BOXES
 	const EVENT_OAK_GOT_PARCEL
 	const EVENT_GOT_OAKS_PARCEL
 	const_skip 22
@@ -53,7 +63,11 @@
 ; Cerulean City events
 	const_next $98
 	const EVENT_BEAT_CERULEAN_RIVAL
-	const_skip 14
+; Pokémon Reverse: starters given like in Pokémon Yellow
+	const EVENT_GOT_VENUSAUR_IN_CERULEAN
+	const EVENT_GOT_CHARIZARD_ON_ROUTE_24
+	const EVENT_GOT_BLASTOISE_IN_VERMILION
+	const_skip 11
 	const EVENT_BEAT_CERULEAN_ROCKET_THIEF
 	const_skip 18
 	const EVENT_BEAT_CERULEAN_GYM_TRAINER_0
@@ -561,7 +575,13 @@
 	const EVENT_WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT
 	const EVENT_STARTED_WALKING_OUT_OF_DOCK
 	const EVENT_WALKED_OUT_OF_DOCK
-	const_skip 11
+	const EVENT_VERMILION_DOCK_TRUCK_MOVED_LEFT
+	const EVENT_VERMILION_DOCK_TRUCK_MOVED_RIGHT
+	const_skip 1
+	const EVENT_BEAT_MIYAZAWA               ; trainer bit 1 (object VERMILIONDOCK_MIYAZAWA)
+	const EVENT_BEAT_VERMILION_DOCK_MEW1    ; trainer bit 2 (object VERMILIONDOCK_MEW1)
+	const EVENT_BEAT_VERMILION_DOCK_MEW2    ; trainer bit 3 (object VERMILIONDOCK_MEW2)
+	const_skip 5
 	const EVENT_BEAT_SS_ANNE_8_TRAINER_0
 	const EVENT_BEAT_SS_ANNE_8_TRAINER_1
 	const EVENT_BEAT_SS_ANNE_8_TRAINER_2
@@ -772,6 +792,29 @@ DEF INDIGO_PLATEAU_EVENTS_END EQU const_value - 1
 	const_skip 8
 	const EVENT_BEAT_ARTICUNO
 
+; Pokémon Reverse: RANDOM CITY
+	const_next $9E0
+	const EVENT_RANDOM_CITY_VISIT ; reset when going back to Pallet Town
+	const EVENT_BEAT_RANDOM_CAVE_TRAINER_0
+	const EVENT_BEAT_RANDOM_CAVE_TRAINER_1
+	const EVENT_BEAT_RANDOM_CAVE_TRAINER_2
+	const EVENT_TOLD_ABOUT_RANDOM_CITY ; CHEN in the HALL OF FAME (only once)
+	const EVENT_BEAT_RANDOM_CITY_GIOVANNI
+	const_next $9E9
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_0
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_1
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_2
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_3
+	const EVENT_BEAT_RANDOM_CITY_TRAINER_4
+	const_next $9F0
+	const EVENT_RANDOM_CITY_SEED ; 16 bits ($9F0-$9FF): the town of this visit
+
 ; End of events
 	const_next $A00
+; Pokémon Reverse: JESSIE and JAMES (free indices)
+DEF EVENT_BEAT_MT_MOON_B2F_JESSIE_JAMES        EQU $980
+DEF EVENT_BEAT_ROCKET_HIDEOUT_B4F_JESSIE_JAMES EQU $981
+DEF EVENT_BEAT_POKEMON_TOWER_7F_JESSIE_JAMES   EQU $982
+DEF EVENT_BEAT_SILPH_CO_11F_JESSIE_JAMES       EQU $983
+
 DEF NUM_EVENTS EQU const_value

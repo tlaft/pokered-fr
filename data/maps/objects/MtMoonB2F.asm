@@ -8,6 +8,8 @@
 	const_export MTMOONB2F_HELIX_FOSSIL
 	const_export MTMOONB2F_HP_UP
 	const_export MTMOONB2F_TM_MEGA_PUNCH
+	const_export MTMOONB2F_JESSIE
+	const_export MTMOONB2F_JAMES
 
 MtMoonB2F_Object:
 	db $3 ; border block
@@ -30,5 +32,7 @@ MtMoonB2F_Object:
 	object_event 13,  6, SPRITE_FOSSIL, STAY, NONE, TEXT_MTMOONB2F_HELIX_FOSSIL
 	object_event 25, 21, SPRITE_POKE_BALL, STAY, NONE, TEXT_MTMOONB2F_HP_UP, HP_UP
 	object_event 29,  5, SPRITE_POKE_BALL, STAY, NONE, TEXT_MTMOONB2F_TM_MEGA_PUNCH, TM_MEGA_PUNCH
+	object_event  9,  3, SPRITE_JESSIE, STAY, DOWN, TEXT_MTMOONB2F_JESSIE ; Pokémon Reverse
+	object_event  9,  4, SPRITE_JAMES, STAY, DOWN, TEXT_MTMOONB2F_JAMES ; Pokémon Reverse
 
 	def_warps_to MT_MOON_B2F

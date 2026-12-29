@@ -104,7 +104,7 @@ IsObjectHidden:
 .loop
 	ld a, [hli]
 	cp -1
-	jr z, .notHidden ; not toggleable -> not hidden
+	jr z, .notToggleable ; not toggleable -> not hidden
 	cp b
 	ld a, [hli]
 	jr nz, .loop
@@ -120,6 +120,9 @@ IsObjectHidden:
 .hidden
 	ldh [hIsToggleableObjectOff], a
 	ret
+.notToggleable
+; Pokémon Reverse: JESSIE and JAMES, hidden once beaten
+	farjp JessieJamesIsHidden
 
 ; adds toggleable object (items, leg. pokemon, etc.) to the map
 ; [wToggleableObjectIndex]: index of the toggleable object to be added (global index)

@@ -28,20 +28,20 @@ _OaksLabThoseArePokeBallsText::
 _OaksLabYouWantCharmanderText::
 	text "Veux-tu le"
 	line "#MON de feu,"
-	cont "SALAMECHE?"
+	cont "DRACAUFEU?"
 	done
 
 _OaksLabYouWantSquirtleText::
 	text "Veux-tu le"
 	line "#MON de l'eau,"
-	cont "CARAPUCE?"
+	cont "TORTANK?"
 	done
 
 _OaksLabYouWantBulbasaurText::
 	text "Veux-tu le"
 	line "#MON des"
 	cont "plantes,"
-	cont "BULBIZARRE?"
+	cont "FLORIZARRE?"
 	done
 
 _OaksLabMonEnergeticText::
@@ -107,10 +107,23 @@ _OaksLabOak1DeliverParcelText::
 _OaksLabOak1ParcelThanksText::
 	text_start
 
-	para "Ah! C'est la"
-	line "# BALL que"
-	cont "j'ai commandée!"
-	cont "Merci!"
+	para "Ah! C'est pile"
+	line "poil ce que"
+	cont "j'avais commandé!"
+
+	para "Des CHAUSSURES de"
+	line "course! Elles"
+	cont "sont pour toi!"
+
+	para "<PLAYER> reçoit"
+	line "les CHAUSSURES!@"
+	sound_get_key_item
+	text_promptbutton
+	text_start
+
+	para "Maintenant, tu"
+	line "peux courir en"
+	cont "gardant B appuyé!"
 	done
 
 _OaksLabOak1PokemonAroundTheWorldText::
@@ -283,8 +296,9 @@ _OaksLabRivalIPickedTheWrongPokemonText::
 	prompt
 
 _OaksLabRivalAmIGreatOrWhatText::
-	text "<RIVAL>: Yeah! Je"
-	line "suis fort, hein?"
+	text "Yeah!"
+	line "Je suis fort,"
+	cont "hein?"
 	prompt
 
 _OaksLabRivalSmellYouLaterText::
@@ -386,3 +400,36 @@ _OaksLabScientistText::
 	cont "...ta daaa!..."
 	cont "ASSISTANT!"
 	done
+
+_OaksLabOakChallengeText::
+	text "CHEN: Tu es le"
+	line "nouveau MAITRE de"
+	cont "la LIGUE!"
+
+	para "Moi aussi, j'étais"
+	line "un sacré dresseur"
+	cont "dans ma jeunesse."
+
+	para "Ça te dirait"
+	line "d'affronter le"
+	cont "vieux PROF. CHEN?"
+	done
+
+_OaksLabOakAcceptedText::
+	text "CHEN: Parfait!"
+	line "Montre-moi ce que"
+	cont "tu vaux!"
+	done
+
+_OaksLabOakDefeatedText::
+	text "Ouah!"
+	line "Formidable! Tu es"
+	cont "le meilleur!"
+	prompt
+
+_OaksLabOakWonText::
+	text "Hé hé!"
+	line "Le vieux CHEN a"
+	cont "encore du"
+	cont "répondant!"
+	prompt

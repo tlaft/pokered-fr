@@ -35,6 +35,7 @@ CeruleanGym_ScriptPointers:
 	dw_const DisplayEnemyTrainerTextAndStartBattle, SCRIPT_CERULEANGYM_START_BATTLE
 	dw_const EndTrainerBattle,                      SCRIPT_CERULEANGYM_END_BATTLE
 	dw_const CeruleanGymMistyPostBattleScript,      SCRIPT_CERULEANGYM_MISTY_POST_BATTLE
+	dw_const CeruleanGymResetScripts, SCRIPT_CERULEANGYM_REMATCH_POST_BATTLE
 
 CeruleanGymMistyPostBattleScript:
 	ld a, [wIsInBattle]
@@ -99,6 +100,17 @@ CeruleanGymMistyText:
 	call DisableWaitingAfterTextDisplay
 	jr .done
 .afterBeat
+	ld a, [wNumHoFTeams]
+	and a
+	jr z, .noRematch
+	ld a, 2
+	ld [wGymLeaderNo], a
+	farcall GymLeaderRematch
+	ld a, SCRIPT_CERULEANGYM_REMATCH_POST_BATTLE
+	ld [wCeruleanGymCurScript], a
+	ld [wCurMapScript], a
+	jp TextScriptEnd
+.noRematch
 	ld hl, .TM11ExplanationText
 	call PrintText
 	jr .done

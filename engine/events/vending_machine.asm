@@ -36,6 +36,23 @@ VendingMachineMenu::
 	ld a, [wCurrentMenuItem]
 	cp 3 ; chose Cancel?
 	jr z, .notThirsty
+; Pokémon Reverse: only 2 Fresh Waters, 1 Soda Pop and 1 Lemonade in total
+	and a
+	jr nz, .notWater
+	CheckEvent EVENT_BOUGHT_FRESH_WATER_2
+	jr .checkSoldOut
+.notWater
+	dec a
+	jr nz, .notSoda
+	CheckEvent EVENT_BOUGHT_SODA_POP
+	jr .checkSoldOut
+.notSoda
+	CheckEvent EVENT_BOUGHT_LEMONADE
+.checkSoldOut
+	jr z, .notSoldOut
+	ld hl, VendingMachineSoldOutText
+	jp PrintText
+.notSoldOut
 	xor a
 	ldh [hMoney], a
 	ldh [hMoney + 2], a
@@ -64,6 +81,7 @@ VendingMachineMenu::
 	dec b
 	jr nz, .playDeliverySound
 
+	call .countBoughtDrink
 	ld hl, VendingMachineText5
 	call PrintText
 	ld hl, hVendingMachinePrice + 2
@@ -79,6 +97,30 @@ VendingMachineMenu::
 .notThirsty
 	ld hl, VendingMachineText7
 	jp PrintText
+
+.countBoughtDrink
+	ld a, [wCurrentMenuItem]
+	and a
+	jr nz, .boughtNotWater
+	CheckEvent EVENT_BOUGHT_FRESH_WATER_1
+	jr nz, .secondWater
+	SetEvent EVENT_BOUGHT_FRESH_WATER_1
+	ret
+.secondWater
+	SetEvent EVENT_BOUGHT_FRESH_WATER_2
+	ret
+.boughtNotWater
+	dec a
+	jr nz, .boughtLemonade
+	SetEvent EVENT_BOUGHT_SODA_POP
+	ret
+.boughtLemonade
+	SetEvent EVENT_BOUGHT_LEMONADE
+	ret
+
+VendingMachineSoldOutText:
+	text_far _VendingMachineSoldOutText
+	text_end
 
 VendingMachineText1:
 	text_far _VendingMachineText1

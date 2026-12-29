@@ -70,6 +70,9 @@ CreditsTextPointers:
 	dw CredZehAndHugo
 	dw CredNoAProdTest
 	dw CredHudsonAndBuechele
+	dw CredReverse
+	dw CredClaude1
+	dw CredClaude2
 	assert_table_length NUM_CRED_STRINGS
 
 CredVersion:
@@ -215,3 +218,9 @@ CredNoAProdTest:
 	db -9, "NOA PRODUCT TESTING@"
 CredHudsonAndBuechele:
 	db -9, "K.HUDSON+T.BUECHELE@"
+CredReverse:
+	db -7, "POKEMON REVERSE@"
+CredClaude1:
+	db -7, "AVEC L'AIDE DE@"
+CredClaude2:
+	db -9, "CLAUDE (ANTHROPIC)@"

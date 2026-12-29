@@ -6,22 +6,25 @@ SECTION "rst0", ROM0[$0000]
 	ds $08 - @, 0 ; unused
 
 SECTION "rst8", ROM0[$0008]
-	rst $38
-
-	ds $10 - @, 0 ; unused
-
-SECTION "rst10", ROM0[$0010]
-	rst $38
+; rst $08 and rst $10 are unused: this space holds DisplayFollowerText,
+; since the home bank is full
+DisplayFollowerText::
+	farcall FollowerText
+	jp AfterDisplayingTextID
 
 	ds $18 - @, 0 ; unused
 
 SECTION "rst18", ROM0[$0018]
-	rst $38
-
-	ds $20 - @, 0 ; unused
-
-SECTION "rst20", ROM0[$0020]
-	rst $38
+; rst $18 and rst $20 are unused: this space holds PlayerIsRunning,
+; since the home bank is full
+; nz if B is held and the running shoes were in Oak's parcel (delivered)
+PlayerIsRunning::
+	ldh a, [hJoyHeld]
+	and PAD_B
+	ret z
+	ld a, [wEventFlags + EVENT_OAK_GOT_PARCEL / 8]
+	and 1 << (EVENT_OAK_GOT_PARCEL % 8)
+	ret
 
 	ds $28 - @, 0 ; unused
 

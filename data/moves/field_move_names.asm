@@ -9,3 +9,5 @@ FieldMoveNames:
 	db "TUNNEL@"
 	db "TELEPORT@"
 	db "E-COQUE@"
+	db "RANGER@" ; put the follower back in its Poké Ball
+	db "SORTIR@" ; let the follower out again

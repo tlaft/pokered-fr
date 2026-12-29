@@ -7,6 +7,7 @@ CeladonMansion3F_TextPointers:
 	dw_const CeladonMansion3FGraphicArtistText,  TEXT_CELADONMANSION3F_GRAPHIC_ARTIST
 	dw_const CeladonMansion3FWriterText,         TEXT_CELADONMANSION3F_WRITER
 	dw_const CeladonMansion3FGameDesignerText,   TEXT_CELADONMANSION3F_GAME_DESIGNER
+	dw_const CeladonMansion3FClaudeText,         TEXT_CELADONMANSION3F_CLAUDE
 	dw_const CeladonMansion3FGameProgramPCText,  TEXT_CELADONMANSION3F_GAME_PROGRAM_PC
 	dw_const CeladonMansion3FPlayingGamePCText,  TEXT_CELADONMANSION3F_PLAYING_GAME_PC
 	dw_const CeladonMansion3FGameScriptPCText,   TEXT_CELADONMANSION3F_GAME_SCRIPT_PC
@@ -49,9 +50,27 @@ CeladonMansion3FGameDesignerText:
 	text_promptbutton
 	text_asm
 	callfar DisplayDiploma
-	ld a, TRUE
-	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
+; Pokémon Reverse: the 2nd League opens once the Pokédex is complete
+	ld hl, .League2Text
+	ld a, [wNumHoFTeams]
+	and a
+	jr nz, .gotLeague2Text
+	ld hl, .League2AfterHoFText
+.gotLeague2Text
+	call PrintText
 	jp TextScriptEnd
+
+.League2Text:
+	text_far _CeladonMansion3FLeague2Text
+	text_end
+
+.League2AfterHoFText:
+	text_far _CeladonMansion3FLeague2AfterHoFText
+	text_end
+
+CeladonMansion3FClaudeText:
+	text_far _CeladonMansion3FClaudeText
+	text_end
 
 CeladonMansion3FGameProgramPCText:
 	text_far _CeladonMansion3FGameProgramPCText

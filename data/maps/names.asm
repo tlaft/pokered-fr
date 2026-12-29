@@ -1,5 +1,6 @@
 PalletTownName:      db "BOURG PALETTE@"
 ViridianCityName:    db "JADIELLE@"
+RandomCityName:      db "RANDOM CITY@"
 PewterCityName:      db "ARGENTA@"
 CeruleanCityName:    db "AZURIA@"
 LavenderTownName:    db "LAVANVILLE@"
