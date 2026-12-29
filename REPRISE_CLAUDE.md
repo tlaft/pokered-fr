@@ -25,7 +25,9 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
     Pokémon, Route 1 garde ses niveaux d'origine ;
   - #42 `maitre-capacites` : Maître des Capacités au Centre Pokémon de
     Céladopole, après l'ouverture de la 2e Ligue. Sa liste d'attaques par
-    niveau vient de `outils/tuteur_gen.py` (données de `master`).
+    niveau vient de `outils/tuteur_gen.py` (données de `master`) ;
+  - #43 `suiveur-151` : le premier POKéMON suit le joueur (les 151), réglage
+    SUIVEUR dans les Options.
 - On ne livre plus que le patch BETA (plus de « BETA TEST »).
 
 ## Règles de travail avec TLAFT
@@ -77,6 +79,8 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 - Écran titre : les tuiles libres sont $00-$30, $50-$5F et $E0-$FF.
 - Après `buildall.sh`, le dépôt de travail est sur `build-normal` :
   revenir sur la bonne branche avant de modifier (erreur déjà commise).
+- Avant `buildall.sh`, faire `git fetch origin` : le script fusionne les branches
+  `origin/...` et reprend sinon un ancien commit.
 - PyBoy : faire `tick(2, True)` avant une capture, sinon l'écran est noir.
   Pour marcher ou ouvrir un menu : `button_press`, quelques `tick`, puis
   `button_release` (un simple `button` est souvent ignoré).
@@ -88,19 +92,19 @@ conversation. Le détail du jeu lui-même est dans `POKEMON_REVERSE.md`.
 - `buildall.sh` efface `outils/` en route (une branche le suit) : garder une
   copie des scripts hors du dépôt et y pointer.
 
-## En cours au 29 décembre : suiveurs des 151
-
-- Branche `suiveur-151` (basée sur `build-normal`), **ne compile pas** et n'est pas
-  dans la liste de `outils/buildall.sh`. Pas de PR.
-- Demande de TLAFT : le premier POKéMON non K.O. suit le joueur, avec une
-  fonction qu'on peut activer ou désactiver (ligne « SUIVEUR OUI NON » des
-  Options, même réglage que RANGER / SORTIR).
-- Reste à faire : dans `engine/menus/main_menu.asm`, retirer le bloc dupliqué à
-  partir de `.cursorInBattleAnimation` ; la « bank1 » déborde (177 octets avec
-  le doublon), il faudra peut-être déplacer du code ; puis tester dans l'émulateur.
-- Ces sprites (ShockSlayer / Crystal Clear) avaient été mis puis retirés le
-  4 décembre (commits bb0a74b3 puis 8ae5c3a2). TLAFT les a revus en planche le
-  29 décembre avant de demander leur retour. Les créditer.
+## Suiveurs des 151 (#43) : terminé le 29 décembre
+- Branche `suiveur-151`, à la fin de `BR` dans `outils/buildall.sh`, incluse
+  dans les patchs BETA. Le premier POKéMON non K.O. suit le joueur ; ligne
+  « SUIVEUR OUI NON » des Options (même réglage que RANGER / SORTIR,
+  `wFollowerHidden`, sauvegardé).
+- Code : `engine/overworld/follower_*.asm` ; planches dans `gfx/followers/`
+  (ShockSlayer / Crystal Clear, à créditer).
+- La « bank1 » n'a plus que 43 octets libres : mettre le nouveau code ailleurs.
+- Testé dans l'émulateur en Bleu (les 151, 4 directions, avec et sans mode
+  REVERSE, K.O., combat, changement de carte, vélo, surf, sauvegarde).
+  En Rouge : démarrage et Options seulement.
+- En attente du choix de TLAFT : le suiveur sautille en marchant ; les planches
+  ont aussi de vraies images de pas, pas encore utilisées. Lui montrer avant.
 
 ## Idées en attente
 - Pokémon sauvages qui « débordent » d'une route à l'autre (TLAFT fait les
