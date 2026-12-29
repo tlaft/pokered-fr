@@ -1,13 +1,12 @@
-; Pokémon Reverse: PIKACHU follows the player in the overworld, like in
-; Pokémon Yellow, drawn with its overworld sprite (loaded by FollowerLoadTiles).
+; Pokémon Reverse: the first party Pokémon that has not fainted follows the
+; player in the overworld, like PIKACHU in Pokémon Yellow, drawn with its
+; walking sprite (loaded by FollowerLoadTiles).
 ;
 ; The follower is only drawn on screen: it has no sprite slot and no
 ; collision. Its position is kept as an offset in pixels from the player:
 ; wFollowerFrom* at the start of the current step, wFollowerTo* at its end.
 ; At the end of a step, the follower stands where the player was.
 
-DEF FOLLOWER_GFX_SYMMETRIC  EQU 1
-DEF FOLLOWER_GFX_ASYMMETRIC EQU 2
 DEF FOLLOWER_GFX_DIRECTIONAL EQU 3 ; overworld sprite with 4 directions
 	const_def
 	const FOLLOWER_FACING_DOWN  ; 0
@@ -120,25 +119,6 @@ DrawFollower:
 	ldh a, [hOAMBufferOffset]
 	ld l, a
 	ld h, HIGH(wShadowOAM)
-	ld a, [wFollowerGfx]
-	cp FOLLOWER_GFX_DIRECTIONAL
-	jr z, .directional
-	cp FOLLOWER_GFX_ASYMMETRIC
-	jr z, .asymmetric
-
-; symmetric icon: the right half is the left half flipped
-	ld a, FOLLOWER_FIRST_TILE
-	add c
-	ld b, a
-	call .writeSymmetricRow
-	inc b
-	ld a, e
-	add 8
-	ld e, a
-	call .writeSymmetricRow
-	jr .done
-
-.directional
 ; 4-direction sprite (only the frame of the current direction is loaded):
 ; it hops a little while walking
 	ld a, [wWalkCounter]
@@ -161,8 +141,6 @@ DrawFollower:
 	call .writeFlippedRow
 	jr .done
 
-.asymmetric
-	ld b, FOLLOWER_FIRST_TILE
 .asymmetricRows
 	call .writeAsymmetricRow
 	ld a, e
@@ -173,26 +151,6 @@ DrawFollower:
 .done
 	ld a, l
 	ldh [hOAMBufferOffset], a
-	ret
-
-.writeSymmetricRow
-	ld a, e
-	ld [hli], a
-	ld a, d
-	ld [hli], a
-	ld a, b
-	ld [hli], a
-	xor a
-	ld [hli], a
-	ld a, e
-	ld [hli], a
-	ld a, d
-	add 8
-	ld [hli], a
-	ld a, b
-	ld [hli], a
-	ld a, OAM_XFLIP
-	ld [hli], a
 	ret
 
 .writeAsymmetricRow
@@ -264,56 +222,6 @@ DrawFollower:
 	jr nz, .multiply
 	pop de
 	ret
-
-FollowerGetPikachu::
-; c = party index of the first PIKACHU that has not fainted, hl = its HP
-; carry if there is none
-	ld hl, wPartySpecies
-	ld c, 0
-; Pokémon Reverse: the one shown as PIKACHU (a real RAICHU in REVERSE mode)
-	ld b, PIKACHU
-	ld a, [wEventFlags + EVENT_REVERSE_MODE_OFF / 8]
-	bit EVENT_REVERSE_MODE_OFF % 8, a
-	jr nz, .loop
-	ld b, RAICHU
-.loop
-	ld a, [hli]
-	cp -1
-	jr z, .none
-	cp b
-	jr z, .checkHP
-.next
-	inc c
-	jr .loop
-.checkHP
-	push hl
-	ld hl, wPartyMon1HP
-	ld a, c
-	ld de, PARTYMON_STRUCT_LENGTH
-	and a
-	jr z, .gotMon
-.mult
-	add hl, de
-	dec a
-	jr nz, .mult
-.gotMon
-	ld a, [hli]
-	or [hl]
-	dec hl
-	pop de
-	jr nz, .found
-	ld h, d
-	ld l, e
-	jr .next
-.found
-	ld a, c
-	ld [wFollowerIcon], a ; party index of the following PIKACHU
-	and a
-	ret
-.none
-	scf
-	ret
-
 
 FollowerGetMon::
 ; Pokémon Reverse: c = party index of the first Pokémon that has not fainted

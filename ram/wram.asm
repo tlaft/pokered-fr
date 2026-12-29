@@ -1976,7 +1976,7 @@ wMtMoonB2FCurScript:: db
 wSSAnne1FRoomsCurScript:: db
 wSSAnne2FRoomsCurScript:: db
 wRoute22CurScript:: db
-wFollowerHidden:: db ; nz: PIKACHU is put back in its Poké Ball
+wFollowerHidden:: db ; nz: the follower is put back in its Poké Ball
 wRedsHouse2FCurScript:: db
 wViridianMartCurScript:: db
 wRoute22GateCurScript:: db

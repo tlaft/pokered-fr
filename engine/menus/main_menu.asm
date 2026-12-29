@@ -529,37 +529,15 @@ DisplayOptionMenu:
 	jp nz, .pressedLeftInTextSpeed
 	jp .pressedRightInTextSpeed
 .downPressed
-; Y: 3 text speed, 8 animation, 13 style, 15 follower, 17 Cancel
-	cp 17
-	ld b, 3
-	jr z, .moveCursor
-	cp 3
-	ld b, 8
-	jr z, .moveCursor
-	cp 8
-	ld b, 13
-	jr z, .moveCursor
-	cp 13
-	ld b, 15
-	jr z, .moveCursor
-	ld b, 17
-	jr .moveCursor
+	ld hl, .rowsDown
+	jr .findRow
 .upPressed
-	cp 3
-	ld b, 17
-	jr z, .moveCursor
-	cp 8
-	ld b, 3
-	jr z, .moveCursor
-	cp 13
-	ld b, 8
-	jr z, .moveCursor
-	cp 15
-	ld b, 13
-	jr z, .moveCursor
-	ld b, 15
-.moveCursor
-	ld a, b
+	ld hl, .rowsUp
+.findRow
+	cp [hl]
+	inc hl
+	jr nz, .findRow
+	ld a, [hl] ; the row that comes after the current one
 	ld [wTopMenuItemY], a
 	call GetOptionCursorX
 	ld [wTopMenuItemX], a
@@ -578,51 +556,6 @@ DisplayOptionMenu:
 	ld a, 15
 	call GetOptionCursorX
 	jp .eraseOldMenuCursor
-.cursorInBattleAnimation
-	cp 13 ; cursor in Battle Style section?
-	jr z, .cursorInBattleStyle
-	cp 16 ; cursor on Cancel?
-	jr z, .loop
-; cursor in Text Speed
-	bit B_PAD_LEFT, b
-	jp nz, .pressedLeftInTextSpeed
-	jp .pressedRightInTextSpeed
-.downPressed
-	cp 16
-	ld b, -13
-	ld hl, wOptionsTextSpeedCursorX
-	jr z, .updateMenuVariables
-	ld b, 5
-	cp 3
-	inc hl
-	jr z, .updateMenuVariables
-	cp 8
-	inc hl
-	jr z, .updateMenuVariables
-	ld b, 3
-	inc hl
-	jr .updateMenuVariables
-.upPressed
-	cp 8
-	ld b, -5
-	ld hl, wOptionsTextSpeedCursorX
-	jr z, .updateMenuVariables
-	cp 13
-	inc hl
-	jr z, .updateMenuVariables
-	cp 16
-	ld b, -3
-	inc hl
-	jr z, .updateMenuVariables
-	ld b, 13
-	inc hl
-.updateMenuVariables
-	add b
-	ld [wTopMenuItemY], a
-	ld a, [hl]
-	ld [wTopMenuItemX], a
-	call PlaceUnfilledArrowMenuCursor
-	jp .loop
 .cursorInBattleAnimation
 	ld a, [wOptionsBattleAnimCursorX] ; battle animation cursor X coordinate
 	xor 1 ^ 10 ; toggle between 1 and 10
@@ -656,6 +589,12 @@ DisplayOptionMenu:
 .updateTextSpeedXCoord
 	ld [wOptionsTextSpeedCursorX], a ; text speed cursor X coordinate
 	jp .eraseOldMenuCursor
+
+; cursor rows: text speed, animation, style, follower, Cancel, and around
+.rowsDown
+	db 3, 8, 13, 15, 17, 3
+.rowsUp
+	db 3, 17, 15, 13, 8, 3
 
 GetOptionCursorX:
 ; a = cursor row; returns a = column of the current choice on that row

@@ -1,4 +1,4 @@
-; Pokémon Reverse: the following PIKACHU (outside of VBlank; see follower_oam.asm)
+; Pokémon Reverse: the following Pokémon (outside of VBlank; see follower_oam.asm)
 
 FollowerEnterMap::
 ; Called when a map is loaded. Back from a battle on the same map, the
@@ -129,10 +129,57 @@ FollowerText::
 LoadSurfingPlayerSprite::
 ; Pokémon Reverse: with a PIKACHU in the party (not fainted), the player surfs
 ; on PIKACHU, with its sprite from Pokémon Yellow (instead of SEEL)
-	farcall FollowerGetPikachu
+	call FollowerGetPikachu
 	ld hl, vNPCSprites
 	ld de, SeelSprite
 	jp c, LoadPlayerSpriteGraphicsCommon
 	ld de, SurfingPikachuSprite
 	ld b, BANK(SurfingPikachuSprite)
 	jp LoadPlayerSpriteGraphicsFromBank
+
+FollowerGetPikachu:
+; is there a PIKACHU that has not fainted in the party? (to SURF on it)
+; carry if there is none
+	ld hl, wPartySpecies
+	ld c, 0
+; Pokémon Reverse: the one shown as PIKACHU (a real RAICHU in REVERSE mode)
+	ld b, PIKACHU
+	ld a, [wEventFlags + EVENT_REVERSE_MODE_OFF / 8]
+	bit EVENT_REVERSE_MODE_OFF % 8, a
+	jr nz, .loop
+	ld b, RAICHU
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .none
+	cp b
+	jr z, .checkHP
+.next
+	inc c
+	jr .loop
+.checkHP
+	push hl
+	ld hl, wPartyMon1HP
+	ld a, c
+	ld de, PARTYMON_STRUCT_LENGTH
+	and a
+	jr z, .gotMon
+.mult
+	add hl, de
+	dec a
+	jr nz, .mult
+.gotMon
+	ld a, [hli]
+	or [hl]
+	dec hl
+	pop de
+	jr nz, .found
+	ld h, d
+	ld l, e
+	jr .next
+.found
+	and a
+	ret
+.none
+	scf
+	ret
